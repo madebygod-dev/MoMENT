@@ -135,7 +135,8 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 #pv{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;overflow:hidden;transition:opacity .22s ease,visibility 0s .22s}
 #cam.pv #pv{opacity:1;visibility:visible;transition:opacity .22s ease}
 #pvg{position:absolute;inset:0;background:#000}
-#pvg img,#pvg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#pvk{position:absolute;overflow:hidden;background:#000;display:none}
+#pvk img,#pvk video,#pvg img,#pvg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .pvl{position:absolute;inset:0;will-change:transform;transform:translateX(100%)}
 .pvl.mv{transition:transform .36s cubic-bezier(.2,.8,.25,1)}
 #pvW i{position:absolute;background:#fff}
@@ -391,7 +392,7 @@ li:first-child>.nrow{border-top:0}
     <div id="cam" role="dialog" aria-label="Camera" aria-hidden="true">
       <video id="cbg" playsinline muted autoplay></video>
       <div id="crect"><video id="cfg" playsinline muted autoplay></video></div>
-      <div id="pv"><div id="pvg"></div><div class="pvl" id="pvW"><i id="pvwt"></i><i id="pvwb"></i><i id="pvwl"></i><i id="pvwr"></i><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div><div class="pvl" id="pvF"><div id="pvo"></div><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div></div>
+      <div id="pv"><div id="pvg"></div><div id="pvk"></div><div class="pvl" id="pvW"><i id="pvwt"></i><i id="pvwb"></i><i id="pvwl"></i><i id="pvwr"></i><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div><div class="pvl" id="pvF"><div id="pvo"></div><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div></div>
       <div id="chead"><span id="chu"></span><span>MoMENT</span><span id="cht"></span></div>
       <button id="cclose" class="glass" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button>
       <div id="crec" aria-live="off"><b></b><span>0:00</span></div>
@@ -851,10 +852,13 @@ function pvSettle(d,go){
 }
 function pvLabels(){var on=!!pv;$("shutter").setAttribute("aria-label",on?"Add to your moments":(rec?"Stop recording":(cam.classList.contains("vid")?"Record video":"Take photo")));var b=$("bvideo");if(camOpen&&on){b.setAttribute("aria-label","Save to your phone");b.setAttribute("aria-pressed","false")}else camSyncMode()}
 function pvCheck(v,o){
-  setTimeout(function(){if(!pv||pv!==o||!v.isConnected||!o.poster)return;
-    try{var c=document.createElement("canvas");c.width=c.height=8;var x=c.getContext("2d");x.drawImage(v,0,0,8,8);var d=x.getImageData(0,0,8,8).data,t=0;for(var i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];
-      if(t/(d.length/4)/3<3){var h=v.parentNode;h.innerHTML="";var im=document.createElement("img");im.src=o.poster;im.alt="";h.appendChild(im);o.black=1}}catch(e){}
-  },1400);
+  function chk(n){if(!pv||pv!==o||!v.isConnected)return;
+    var ok=false;
+    try{if(v.readyState>=2&&v.videoWidth){var c=document.createElement("canvas");c.width=c.height=8;var x=c.getContext("2d");x.drawImage(v,0,0,8,8);var d=x.getImageData(0,0,8,8).data,t=0;for(var i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];ok=t/(d.length/4)/3>=3}}catch(e){}
+    if(ok){$("pvk").style.display="none";o.good=1;return}
+    if(n<4){setTimeout(function(){chk(n+1)},700);return}
+    if(o.poster){var h=v.parentNode;if(h){h.innerHTML="";var im=document.createElement("img");im.src=o.poster;im.alt="";h.appendChild(im)}}o.black=1}
+  setTimeout(function(){chk(0)},900);
 }
 function pvPlayAll(){[].forEach.call(document.querySelectorAll("#pvg video"),function(v){if(v.paused){var q=v.play();if(q&&q.catch)q.catch(function(){})}})}
 function pvMedia(host,kind,src,poster){host.innerHTML="";var e;if(kind==="video"){e=document.createElement("video");e.muted=true;e.defaultMuted=true;e.loop=true;e.autoplay=true;e.preload="auto";e.setAttribute("playsinline","");e.setAttribute("webkit-playsinline","");e.setAttribute("muted","");if(poster)e.poster=poster;e.src=src;var p=function(){var q=e.play();if(q&&q.catch)q.catch(function(){})};e.addEventListener("loadeddata",p);e.addEventListener("canplay",p);p();
@@ -865,9 +869,10 @@ function pvShow(o){
   var r=camR,Wd=r.W,Hd=r.H;
   function bx(id,l,t,w,h){$(id).style.cssText="left:"+l+"px;top:"+t+"px;width:"+w+"px;height:"+h+"px"}
   bx("pvwt",0,0,Wd,r.t);bx("pvwb",0,r.t+r.h,Wd,Hd-r.t-r.h);bx("pvwl",0,r.t,r.l,r.h);bx("pvwr",r.l+r.w,r.t,Wd-r.l-r.w,r.h);
+  $("pvk").style.cssText="left:"+r.l+"px;top:"+r.t+"px;width:"+r.w+"px;height:"+r.h+"px";$("pvk").innerHTML="";
   $("pvo").style.cssText="left:"+r.l+"px;top:"+r.t+"px;width:"+r.w+"px;height:"+r.h+"px";
   camClock();[].forEach.call(document.querySelectorAll(".pvh"),function(h){h.style.top=(r.t-22)+"px";h.children[0].textContent=$("chu").textContent;h.children[2].textContent=$("cht").textContent});
-  if(o.kind==="video"){var u1=URL.createObjectURL(o.blob);o.urls.push(u1);o.vsrc=u1;var u2=u1;if(o.fullBlob){u2=URL.createObjectURL(o.fullBlob);o.urls.push(u2)}pvMedia($("pvg"),"video",u2,o.poster);pvCheck($("pvg").firstChild,o)}
+  if(o.kind==="video"){var u1=URL.createObjectURL(o.blob);o.urls.push(u1);o.vsrc=u1;var u2=u1;if(o.fullBlob){u2=URL.createObjectURL(o.fullBlob);o.urls.push(u2)}pvMedia($("pvg"),"video",u2,o.poster);pvMedia($("pvk"),"video",u1,o.posterC);$("pvk").style.display="block";pvCheck($("pvg").firstChild,o)}
   else{pvMedia($("pvg"),"img",o.full);pvPrep(o)}
   cam.classList.add("pv");pvSet(0);pvRest();stage.classList.add("camprev");pvLabels();
 }
@@ -897,7 +902,7 @@ function pvFly(){
 function pvClose(){
   if(!pv)return;var o=pv;pv=null;setTimeout(function(){(o.urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(x){}})},1500);
   cam.classList.remove("pv","pv0","pv1","pv2");stage.classList.remove("camprev");
-  stage.classList.remove("camlight");setTimeout(function(){if(!pv){$("pvg").innerHTML=""}},300);pvLabels();
+  stage.classList.remove("camlight");setTimeout(function(){if(!pv){$("pvg").innerHTML="";$("pvk").innerHTML="";$("pvk").style.display="none"}},300);pvLabels();
 }
 function pvUpload(){
   var o=pv;if(!o)return;
