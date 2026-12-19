@@ -948,7 +948,6 @@ function startCam(){
     camStream=st;cam.classList.remove("nocam");
     var fm="";try{fm=st.getVideoTracks()[0].getSettings().facingMode||""}catch(x){}
     cam.classList.toggle("front",fm?fm==="user":camFacing==="user");
-    if(wantA)try{st.getVideoTracks()[0].applyConstraints({frameRate:{ideal:24}}).catch(function(){})}catch(x){}
     camZdetect(st);cbg.srcObject=null;cfg.srcObject=st;
     [cbg,cfg].forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){});v.onplaying=function(){v.classList.add("on");if(v===cfg)camSwapping=false}});
   }).catch(camNone);
@@ -1218,9 +1217,15 @@ function startRec(){
     function fin(){
       if(!(r.mainDone&&r.fullDone&&r.ex.every(function(e){return e.done}))||!r.keep||r.shown)return;r.shown=true;
       var blob=new Blob(r.chunks,{type:(mr.mimeType||mime||"video/mp4").split(";")[0]});
-      if(blob.size<2000||r.el2<500){toast("Hold a little longer to record a video.");return}
       var fb=null;if(r.mrF&&r.chunksF.length){fb=new Blob(r.chunksF,{type:blob.type});if(fb.size<2000)fb=null}
       var vo=[null,null,null];if(!r.xOff)r.ex.forEach(function(e){if(e.ch.length){var eb=new Blob(e.ch,{type:blob.type});if(eb.size>2000)vo[e.st]=eb}});
+      if(r.el2<500){toast("Hold a little longer to record a video.");return}
+      if(blob.size<2000){
+        /* the main recording came back empty: use one of the other recordings made at the same time instead of losing the video */
+        var alt=fb||vo[1]||vo[0];
+        if(alt){blob=alt;fb=null;vo=[null,null,null]}
+        else{toast("The video didn't save (no data came back). main "+Math.round(blob.size/1024)+"KB, frames "+r.nf+", "+Math.round(r.el2/1000)+"s");return}
+      }
       pvShow({kind:"video",blob:blob,fullBlob:fb,poster:r.poster,posterC:r.posterC,vout:vo})}
     r.fin=fin;
     mr.onstop=function(){cancelAnimationFrame(r.raf);vfcOff(r.vf,cfg);[r.cv,r.cvF].concat(r.ex.map(function(e){return e.c})).forEach(function(c){if(c&&c.parentNode)c.parentNode.removeChild(c)});clearInterval(r.tmr);clearInterval(r.gT);clearTimeout(r.timer);if(r.mic)r.mic.getTracks().forEach(function(t){t.stop()});
