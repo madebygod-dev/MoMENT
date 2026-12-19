@@ -116,7 +116,11 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 #bphoto svg,#bphoto img{transition:opacity .3s ease}
 #bvideo svg,#bvideo img{transition:opacity .3s ease}
 .camon #bvideo svg,.camon #bvideo img{opacity:0}
-.camon #row>#bphoto{opacity:0;pointer-events:none;transform:translateX(85px) scale(.08,.3);transition:transform .55s cubic-bezier(.6,-.35,.75,.3),opacity .4s ease .05s}
+.camon #row>#bphoto{border:2px solid transparent;background:rgba(52,52,56,.52);box-shadow:0 3px 12px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:#fff}
+.camon #row>#bphoto::after{content:attr(data-z);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 15px/1 "Jost",system-ui,sans-serif;letter-spacing:.2px;transition:transform .25s ease}
+.camon #row>#bphoto:active::after{transform:scale(.88)}
+.camon.camprev #row>#bphoto::after{display:none}
+.camon.camrec #row>#bphoto{opacity:.4;pointer-events:none}
 .camon #bvideo{border:2px solid transparent;background:rgba(52,52,56,.52) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 9.5a8.5 8.5 0 0 1 14.6-3.2L20.5 9M20.5 4v5h-5M20.5 14.5a8.5 8.5 0 0 1-14.6 3.2L3.5 15M3.5 20v-5h5'/%3E%3C/svg%3E") center/27px no-repeat;box-shadow:0 3px 12px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:#fff}
 /* filter picker: takes the place of the Discover / Rolls / Events tabs while the camera is open */
 #ftabs{position:absolute;left:0;top:0;border-radius:999px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s ease;touch-action:pan-x}
@@ -790,7 +794,7 @@ $("shutter").onclick=snap;
 function noCam(){note.style.display="none"}
 noCam();
 /* ---------- camera section ---------- */
-var camzT=0,cam=$("cam"),cbg=$("cbg"),cfg=$("cfg"),crect=$("crect"),chead=$("chead"),camStream=null,camFacing="environment",camOpen=false,camBusy=false,camClockT=0,camGen=0,camLast=0,camR={l:8,t:0,w:0,h:0};
+var camzT=0,cam=$("cam"),cbg=$("cbg"),cfg=$("cfg"),crect=$("crect"),chead=$("chead"),camStream=null,camFacing="environment",camOpen=false,camBusy=false,camClockT=0,camGen=0,camLast=0,camR={l:8,t:0,w:0,h:0},camZi=0,camZd=1,camUW=null,camUseUW=false,camHWz=false,ZSTEP=[1,.5,2,4],ZTXT=["1\u00d7","0.5\u00d7","2\u00d7","4\u00d7"];
 cam.classList.add("clear");
 var pLab=$("bphoto").getAttribute("aria-label"),vLab=$("bvideo").getAttribute("aria-label"),sLab=$("shutter").getAttribute("aria-label");
 /* ---- filters: each look is a list of layers [blend mode, colour, strength] + optional vignette (v) and grain (g). The same recipe is shown live (CSS blend layers) and baked into photos/videos (canvas blend modes) ---- */
@@ -821,17 +825,17 @@ var lvS={l:0},lvB=$("lvb"),lvF=$("lvf"),lvBx=lvB.getContext("2d"),lvFx=lvF.getCo
 function lvSize(){if(!camR.w)return;lvB.width=Math.max(8,Math.round(camR.W/4));lvB.height=Math.max(8,Math.round(camR.H/4));var q=Math.min(window.devicePixelRatio||2,3);lvF.width=Math.round(camR.w*q);lvF.height=Math.round(camR.h*q);lvBx.imageSmoothingQuality=lvFx.imageSmoothingQuality="high"}
 function lvDraw(){
   var v=cfg,vw=v.videoWidth,vh=v.videoHeight;if(!vw||!camR.w||!lvF.width)return;
-  var W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2,front=cam.classList.contains("front"),f=FX[fxIdx];
+  var W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh)*camZd,ox=(W-vw*s)/2,oy=(H-vh*s)/2,front=cam.classList.contains("front"),f=FX[fxIdx];
   var sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
   lvFx.save();if(front){lvFx.translate(lvF.width,0);lvFx.scale(-1,1);sx=vw-sx-sw}
   lvFx.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,lvF.width,lvF.height);lvFx.restore();fxApply(lvFx,lvF.width,lvF.height,f);
   var fx0=-ox/s;lvBx.save();if(front){lvBx.translate(lvB.width,0);lvBx.scale(-1,1);fx0=vw-fx0-W/s}
   lvBx.drawImage(v,Math.max(0,fx0),Math.max(0,-oy/s),Math.min(W/s,vw),Math.min(H/s,vh),0,0,lvB.width,lvB.height);lvBx.restore();fxApply(lvBx,lvB.width,lvB.height,f);
 }
-function lvLoop(t){lvRaf=requestAnimationFrame(lvLoop);if(!camOpen||pv||rec||fxIdx===0)return;if(!fpsTick(lvS,t))return;lvDraw()}
+function lvLoop(t){lvRaf=requestAnimationFrame(lvLoop);if(!camOpen||pv||rec||(fxIdx===0&&camZd===1))return;if(!fpsTick(lvS,t))return;lvDraw()}
 function lvStart(){cancelAnimationFrame(lvRaf);lvRaf=requestAnimationFrame(lvLoop)}
 function lvStop(){cancelAnimationFrame(lvRaf);lvRaf=0;cam.classList.remove("fxon")}
-function fxLive(){if(fxIdx>0&&camOpen){lvSize();lvDraw();cam.classList.add("fxon")}else cam.classList.remove("fxon")}
+function fxLive(){if((fxIdx>0||camZd!==1)&&camOpen){lvSize();lvDraw();cam.classList.add("fxon")}else cam.classList.remove("fxon")}
 var fxSaveT=0,fxScrollT=0;
 function fxSet(i,fromScroll){
   if(i===fxIdx&&fromScroll)return;fxIdx=i;
@@ -873,13 +877,13 @@ function startCam(){
   if(camStream){camStream.getTracks().forEach(function(t){try{t.stop()}catch(x){}});camStream=null}
   cbg.classList.remove("on");cfg.classList.remove("on");
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camNone();return}
-  var wantA=cam.classList.contains("vid");function gum(a){return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:1920},height:{ideal:1440}},audio:a})}
+  var wantA=cam.classList.contains("vid");function gum(a){var vc={width:{ideal:1920},height:{ideal:1440}};if(camUseUW&&camUW&&camFacing==="environment")vc.deviceId={exact:camUW};else vc.facingMode={ideal:camFacing};return navigator.mediaDevices.getUserMedia({video:vc,audio:a})}
   (wantA?gum(true).catch(function(){return gum(false)}):gum(false)).then(function(st){
     if(g!==camGen||!camOpen){st.getTracks().forEach(function(t){t.stop()});return}
     camStream=st;cam.classList.remove("nocam");
     var fm="";try{fm=st.getVideoTracks()[0].getSettings().facingMode||""}catch(x){}
     cam.classList.toggle("front",fm?fm==="user":camFacing==="user");
-    cbg.srcObject=st;cfg.srcObject=st;
+    camZdetect(st);cbg.srcObject=st;cfg.srcObject=st;
     [cbg,cfg].forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){});v.onplaying=function(){v.classList.add("on")}});
   }).catch(camNone);
 }
@@ -887,19 +891,36 @@ function camNone(){cam.classList.add("nocam");cam.classList.remove("front");if(c
 function openCam(){
   if(camOpen)return;if(searching)closeSearch();closeRx();
   camOpen=true;var vm=mode==="video";cam.classList.toggle("vid",vm);cam.classList.remove("rec");stage.classList.remove("camrec");stage.classList.remove("camrec");stage.classList.add("camon","camz");clearTimeout(camzT);camSyncMode();camLabels();cam.classList.add("open");cam.setAttribute("aria-hidden","false");
-  camLayout();fxOpen();lvStart();camClock();clearInterval(camClockT);camClockT=setInterval(camClock,15000);
+  camZi=0;camZd=1;camUseUW=false;camZlabel();camLayout();fxOpen();lvStart();camClock();clearInterval(camClockT);camClockT=setInterval(camClock,15000);
   startCam();
 }
 function closeCam(){
   if(!camOpen)return;if(pv)pvClose();if(rec)stopRec(false);camOpen=false;stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");var bp=$("bphoto");bp.setAttribute("aria-label",pLab);bp.setAttribute("aria-pressed",mode==="photo"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");lvStop();
   clearInterval(camClockT);var g=camGen;clearTimeout(camzT);camzT=setTimeout(function(){if(!camOpen)stage.classList.remove("camz")},720);setTimeout(function(){if(!camOpen&&g===camGen)stopCam()},700);
 }
-function flipCam(){if(rec||pv)return;camFacing=camFacing==="environment"?"user":"environment";startCam()}
+function flipCam(){if(rec||pv)return;camFacing=camFacing==="environment"?"user":"environment";camZset(0,true);startCam()}
+/* zoom: 1x > 0.5x (ultra-wide lens when the phone has one) > 2x > 4x. 2x and 4x crop the live picture, photos and videos the same way */
+function camZlabel(){var b=$("bphoto");b.setAttribute("data-z",ZTXT[camZi]);if(camOpen&&!pv)b.setAttribute("aria-label","Zoom "+ZTXT[camZi])}
+function camZok(){return camFacing==="environment"&&!!(camUW||camHWz)}
+function camZdetect(st){
+  try{var t=st.getVideoTracks()[0],cp=t.getCapabilities?t.getCapabilities():null;camHWz=!!(cp&&cp.zoom&&cp.zoom.min<1)}catch(e){}
+  try{navigator.mediaDevices.enumerateDevices().then(function(ds){ds.forEach(function(d){if(d.kind==="videoinput"&&/ultra/i.test(d.label)&&!/front|user/i.test(d.label))camUW=d.deviceId})}).catch(function(){})}catch(e){}
+}
+function camZset(i,quiet){
+  var z=ZSTEP[i],needUW=z===.5&&!camHWz&&!!camUW;camZi=i;camZd=z>1?z:1;
+  var hw=camStream&&camStream.getVideoTracks()[0];
+  if(hw&&camHWz&&!quiet)try{hw.applyConstraints({advanced:[{zoom:z<1?z:1}]}).catch(function(){})}catch(e){}
+  var swap=(needUW!==camUseUW);camUseUW=needUW;camZlabel();
+  if(swap&&!quiet&&camOpen)startCam();else fxLive();
+}
+function camZnext(){
+  if(rec||pv||camBusy)return;var n=camZi;do{n=(n+1)%ZSTEP.length}while(ZSTEP[n]===.5&&!camZok());camZset(n)
+}
 function camShoot(){
   if(!camOpen||camBusy||pv)return;camBusy=true;setTimeout(function(){camBusy=false},380);
   var url,full,v=cfg;
   if(camStream&&v.videoWidth&&camR.w){
-    var vw=v.videoWidth,vh=v.videoHeight,W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2;
+    var vw=v.videoWidth,vh=v.videoHeight,W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh)*camZd,ox=(W-vw*s)/2,oy=(H-vh*s)/2;
     var sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
     var front=cam.classList.contains("front"),c=document.createElement("canvas");c.width=800;c.height=640;var x=c.getContext("2d");
     if(front){x.translate(800,0);x.scale(-1,1);sx=vw-sx-sw}
@@ -931,7 +952,7 @@ function pvSettle(d,go){
   if(go)pvSet((o.stage+(d>0?1:2))%3);
   setTimeout(function(){o.mov=0;if(pv===o)pvRest()},400);
 }
-function pvLabels(){var on=!!pv;$("shutter").setAttribute("aria-label",on?"Add to your moments":(rec?"Stop recording":(cam.classList.contains("vid")?"Record video":"Take photo")));$("bphoto").setAttribute("aria-label",camOpen&&on?"Delete and retake":"Photos");var b=$("bvideo");if(camOpen&&on){b.setAttribute("aria-label","Save to your phone");b.setAttribute("aria-pressed","false")}else camSyncMode()}
+function pvLabels(){var on=!!pv;$("shutter").setAttribute("aria-label",on?"Add to your moments":(rec?"Stop recording":(cam.classList.contains("vid")?"Record video":"Take photo")));$("bphoto").setAttribute("aria-label",camOpen?(on?"Delete and retake":"Zoom "+ZTXT[camZi]):"Photos");var b=$("bvideo");if(camOpen&&on){b.setAttribute("aria-label","Save to your phone");b.setAttribute("aria-pressed","false")}else camSyncMode()}
 function pvCheck(v,o){
   function chk(n){if(!pv||pv!==o||!v.isConnected)return;
     var ok=false;
@@ -1019,7 +1040,7 @@ function startRec(){
   var rts={l:0};
   function draw(t){
     r.raf=requestAnimationFrame(draw);if(t&&!fpsTick(rts,t))return;
-    var v=cfg,vw=v.videoWidth,vh=v.videoHeight;if(vw){var W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2,sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
+    var v=cfg,vw=v.videoWidth,vh=v.videoHeight;if(vw){var W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh)*camZd,ox=(W-vw*s)/2,oy=(H-vh*s)/2,sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
       x.save();if(front){x.translate(800,0);x.scale(-1,1);sx=vw-sx-sw}x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,800,640);x.restore();fxApply(x,800,640,FX[fxIdx]);
       xF.save();var fx0=-ox/s;if(front){xF.translate(cvF.width,0);xF.scale(-1,1);fx0=vw-fx0-W/s}xF.drawImage(v,Math.max(0,fx0),Math.max(0,-oy/s),Math.min(W/s,vw),Math.min(H/s,vh),0,0,cvF.width,cvF.height);xF.restore();fxApply(xF,cvF.width,cvF.height,FX[fxIdx]);if(fxIdx>0&&lvF.width){lvFx.drawImage(cv,0,0,lvF.width,lvF.height);lvBx.drawImage(cvF,0,0,lvB.width,lvB.height)}}
   }
@@ -1115,7 +1136,7 @@ function setMode(m){
   try{parent.postMessage({momentMode:m},"*")}catch(e){}
 }
 $("bprofile").onclick=function(e){e.stopPropagation();if(eventView&&eventView.roll)return;enterRoll(MEP)};
-$("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();return}setMode("photo")};
+$("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();else camZnext();return}setMode("photo")};
 $("bvideo").onclick=function(){if(camOpen){if(pv)pvSave();else if(!rec){var bv=$("bvideo");if(bv.animate)try{bv.animate([{transform:"rotate(0)"},{transform:"rotate(180deg)"}],{duration:420,easing:"cubic-bezier(.3,.8,.3,1)"})}catch(e){}flipCam()}return}setMode("video")};
 var PEOPLE=[
  {n:"Maya Okafor",h:"maya.o",f:1,c:128,k:9},{n:"Jordan Reyes",h:"jreyes",f:1,c:94,k:3},{n:"Tariq Bell",h:"tariqb",f:1,c:61,k:7},
