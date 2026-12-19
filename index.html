@@ -871,6 +871,12 @@ function pvPlayAll(){[].forEach.call(document.querySelectorAll("#pvg video"),fun
 function pvMedia(host,kind,src,poster){host.innerHTML="";var e;if(kind==="video"){e=document.createElement("video");e.muted=true;e.defaultMuted=true;e.loop=true;e.autoplay=true;e.preload="auto";e.setAttribute("playsinline","");e.setAttribute("webkit-playsinline","");e.setAttribute("muted","");if(poster)e.poster=poster;e.src=src;var p=function(){var q=e.play();if(q&&q.catch)q.catch(function(){})};e.addEventListener("loadeddata",p);e.addEventListener("canplay",p);p();
   setTimeout(function(){if(e.isConnected&&(e.readyState<2||e.error)){var er=e.error?(e.error.code+(e.error.message?" "+e.error.message:"")):"no data";toast("Preview video can't play here ("+er+"). Tap the picture to retry.")}},3500)}
  else{e=document.createElement("img");e.src=src;e.alt=""}host.appendChild(e)}
+/* the save button springs out of the middle button when the preview opens (like the trash button) and tucks back in when it closes */
+function pvPop(out){
+  var b=$("bvideo");if(!b.animate)return;var c="translateX(-85px) scale(.08,.3)";
+  try{if(out)b.animate([{transform:c,opacity:0},{transform:"none",opacity:1}],{duration:480,easing:"cubic-bezier(.2,.9,.3,1.15)"});
+  else b.animate([{transform:"none",opacity:1,offset:0},{transform:c,opacity:0,offset:.45},{transform:c,opacity:0,offset:.5},{transform:"none",opacity:1,offset:1}],{duration:560,easing:"ease-in-out"})}catch(e){}
+}
 function pvShow(o){
   pv=o;o.stage=0;o.out=[null,null,null];o.urls=[];
   var r=camR,Wd=r.W,Hd=r.H;
@@ -881,7 +887,7 @@ function pvShow(o){
   camClock();[].forEach.call(document.querySelectorAll(".pvh"),function(h){h.style.top=(r.t-22)+"px";h.children[0].textContent=$("chu").textContent;h.children[2].textContent=$("cht").textContent});
   if(o.kind==="video"){var u1=URL.createObjectURL(o.blob);o.urls.push(u1);o.vsrc=u1;var u2=u1;if(o.fullBlob){u2=URL.createObjectURL(o.fullBlob);o.urls.push(u2)}pvMedia($("pvg"),"video",u2,o.poster);pvMedia($("pvk"),"video",u1,o.posterC);$("pvk").style.display="block";pvCheck($("pvg").firstChild,o)}
   else{pvMedia($("pvg"),"img",o.full);pvPrep(o)}
-  cam.classList.add("pv");pvSet(0);pvRest();stage.classList.add("camprev");pvLabels();
+  cam.classList.add("pv");pvSet(0);pvRest();stage.classList.add("camprev");pvLabels();pvPop(true);
 }
 /* pre-render the three looks as image files, so saving is instant (iPhone needs it inside the tap) */
 function pvPrep(o){
@@ -907,7 +913,7 @@ function pvFly(){
   setTimeout(function(){if(clip.parentNode)clip.parentNode.removeChild(clip)},1200);
 }
 function pvClose(){
-  if(!pv)return;var o=pv;pv=null;setTimeout(function(){(o.urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(x){}})},1500);
+  if(!pv)return;var o=pv;pv=null;if(camOpen)pvPop(false);setTimeout(function(){(o.urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(x){}})},1500);
   cam.classList.remove("pv","pv0","pv1","pv2");stage.classList.remove("camprev");
   stage.classList.remove("camlight");setTimeout(function(){if(!pv){$("pvg").innerHTML="";$("pvk").innerHTML="";$("pvk").style.display="none"}},300);pvLabels();
 }
