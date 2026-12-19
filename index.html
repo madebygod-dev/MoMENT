@@ -103,7 +103,7 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 #crect{position:absolute;overflow:hidden;background:rgba(0,0,0,.001)}
 #crect::after{content:"";position:absolute;inset:0;border:1.5px solid #fff;pointer-events:none}
 #chead{position:absolute;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-end;height:16px;font:400 11px/1 "Archivo Black",Arial Black,Arial,sans-serif;letter-spacing:.2px;color:#355794;pointer-events:none;white-space:nowrap}
-#cclose{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 76px);width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer}
+#cclose{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 6px);width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer}
 #crec{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 84px);transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 14px/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
 #cam.rec #crec{display:flex}
 #crec b{width:9px;height:9px;border-radius:50%;background:#ff2b2b;animation:recp 1s ease-in-out infinite}
@@ -133,25 +133,26 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .camon #slot>:not(#ttl):not(#slit){opacity:0!important;pointer-events:none!important;transition:opacity .3s ease}
 #pvfly{position:absolute;overflow:hidden;z-index:2;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .72s cubic-bezier(.5,.02,.85,.4),opacity .22s ease .52s;will-change:transform}
 #pvfly img,#pvfly video{width:100%;height:100%;object-fit:cover;display:block}
-/* photo/video preview (after capture): white framed page -> swipe right: full picture + frame -> swipe right: clean picture */
-#pv{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s}
+/* photo/video preview (after capture): three pages that ROLL past each other (no fades): 0 white page + framed picture, 1 full picture + frame + header, 2 clean picture */
+#pv{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;overflow:hidden;transition:opacity .22s ease,visibility 0s .22s}
 #cam.pv #pv{opacity:1;visibility:visible;transition:opacity .22s ease}
-#pvw{position:absolute;inset:0;background:#fff;transition:opacity .45s ease}
-#pvf{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;background:#000}
-#pvf img,#pvf video,#pvc img,#pvc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#pvr{position:absolute;overflow:hidden;transition:opacity .45s ease}
-#pvr::after{content:"";position:absolute;inset:0;border:2px solid #fff;opacity:0;transition:opacity .45s ease}
+.pvp{position:absolute;inset:0;overflow:hidden;will-change:transform;transform:translateX(100%)}
+.pvp.mv{transition:transform .52s cubic-bezier(.65,.02,.2,1)}
+#pvp0{background:#fff}#pvp1,#pvp2{background:#000}
+.pvm{position:absolute;inset:0}
+.pvm img,.pvm video,#pvc img,#pvc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#pvr{position:absolute;overflow:hidden}
 #pvc{position:absolute;inset:0}
-#cam.pv1 #pvw,#cam.pv2 #pvw{opacity:0}
-#cam.pv1 #pvf,#cam.pv2 #pvf{opacity:1}
-#cam.pv1 #pvr::after{opacity:1}
-#cam.pv2 #pvr{opacity:0}
-#chead{transition:opacity .45s ease,color .45s ease}
-#cam.pv1 #chead{color:#8ea8ea}
-#cam.pv2 #chead{opacity:0}
-#cam.pv #cclose{color:#fff}
+#pvo{position:absolute;border:2px solid #fff;box-sizing:border-box;pointer-events:none}
+.pvh{position:absolute;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-end;height:16px;font:400 11px/1 "Archivo Black",Arial Black,Arial,sans-serif;letter-spacing:.2px;white-space:nowrap}
+#pvp0 .pvh{color:#355794}#pvp1 .pvh{color:#8ea8ea}
+#cam.pv #chead{opacity:0;transition:none}
+#cam.pv #cclose{color:#fff;transition:color .3s ease,background .3s ease}
 #cam.pv0 #cclose{background:rgba(53,87,148,.14);color:#355794}
-#cam.pv #cclose{transition:color .45s ease,background .45s ease}
+/* dispenser is clear while the camera is open; title turns white (dark on the white preview page) */
+.camon #slot{background:transparent!important}
+.camon #ttl{color:#fff}
+.camon.camlight #ttl{color:#111}
 .camprev #shutter,.camprev.camon #shutter{background:#adc3e9;border-color:#adc3e9;box-shadow:none;transition:background .35s ease,border-color .35s ease,box-shadow .35s ease}
 .camprev #shutter i,.camprev.camon #shutter i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V5M5.5 11.5L12 5l6.5 6.5'/%3E%3C/svg%3E") center/50px no-repeat;box-shadow:none;border-radius:0;transform:none}
 .camon.camprev #bvideo,.camon.camprev.camclear #bvideo{border-color:#ff8444;background:#ff8444 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14'/%3E%3C/svg%3E") center/32px no-repeat;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -391,7 +392,7 @@ li:first-child>.nrow{border-top:0}
     <div id="cam" role="dialog" aria-label="Camera" aria-hidden="true">
       <video id="cbg" playsinline muted autoplay></video>
       <div id="crect"><video id="cfg" playsinline muted autoplay></video></div>
-      <div id="pv"><div id="pvw"></div><div id="pvf"></div><div id="pvr"><div id="pvc"></div></div></div>
+      <div id="pv"><div class="pvp" id="pvp0"><div id="pvr"><div id="pvc"></div></div><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div><div class="pvp" id="pvp1"><div class="pvm" id="pvf"></div><div id="pvo"></div><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div><div class="pvp" id="pvp2"><div class="pvm" id="pvg"></div></div></div>
       <div id="chead"><span id="chu"></span><span>MoMENT</span><span id="cht"></span></div>
       <button id="cclose" class="glass" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button>
       <div id="crec" aria-live="off"><b></b><span>0:00</span></div>
@@ -833,15 +834,24 @@ function camShoot(){
 }
 /* ---- preview after a shot: 0 white page with framed picture, 1 full picture + frame, 2 clean picture. Top button = add to moments, right button = save to phone ---- */
 var pv=null;
-function pvSet(n){if(!pv)return;pv.stage=n;cam.classList.remove("pv0","pv1","pv2");cam.classList.add("pv"+n)}
+function pvSet(n){if(!pv)return;pv.stage=n;cam.classList.remove("pv0","pv1","pv2");cam.classList.add("pv"+n);stage.classList.toggle("camlight",n===0)}
+function pvInit(){[0,1,2].forEach(function(i){var p=$("pvp"+i);p.classList.remove("mv");p.style.transform=i===0?"none":"translateX(100%)"})}
+function pvGo(dir){
+  var o=pv;if(!o||o.mov)return;var from=o.stage,to=(from+(dir>0?1:2))%3,a=$("pvp"+from),b=$("pvp"+to);
+  b.classList.remove("mv");b.style.transform="translateX("+(-dir*100)+"%)";b.getBoundingClientRect();
+  a.classList.add("mv");b.classList.add("mv");a.style.transform="translateX("+(dir*100)+"%)";b.style.transform="translateX(0)";
+  pvSet(to);o.mov=1;setTimeout(function(){o.mov=0;a.classList.remove("mv");b.classList.remove("mv")},560);
+}
 function pvLabels(){var on=!!pv;$("shutter").setAttribute("aria-label",on?"Add to your moments":(rec?"Stop recording":(cam.classList.contains("vid")?"Record video":"Take photo")));var b=$("bvideo");if(camOpen&&on){b.setAttribute("aria-label","Save to your phone");b.setAttribute("aria-pressed","false")}else camSyncMode()}
 function pvMedia(host,kind,src){host.innerHTML="";var e;if(kind==="video"){e=document.createElement("video");e.muted=true;e.loop=true;e.autoplay=true;e.setAttribute("playsinline","");e.setAttribute("muted","");e.src=src;var p=function(){var q=e.play();if(q&&q.catch)q.catch(function(){})};e.addEventListener("canplay",p);p()}else{e=document.createElement("img");e.src=src;e.alt=""}host.appendChild(e)}
 function pvShow(o){
   pv=o;o.stage=0;o.out=[null,null,null];o.urls=[];
-  var r=camR;$("pvr").style.cssText="left:"+r.l+"px;top:"+r.t+"px;width:"+r.w+"px;height:"+r.h+"px";
-  if(o.kind==="video"){var u1=URL.createObjectURL(o.blob);o.urls.push(u1);var u2=u1;if(o.fullBlob){u2=URL.createObjectURL(o.fullBlob);o.urls.push(u2)}pvMedia($("pvc"),"video",u1);pvMedia($("pvf"),"video",u2)}
-  else{pvMedia($("pvc"),"img",o.crop);pvMedia($("pvf"),"img",o.full);pvPrep(o)}
-  camClock();cam.classList.add("pv");pvSet(0);stage.classList.add("camprev");pvLabels();
+  var r=camR,g="left:"+r.l+"px;top:"+r.t+"px;width:"+r.w+"px;height:"+r.h+"px";$("pvr").style.cssText=g;$("pvo").style.cssText=g;
+  [].forEach.call(document.querySelectorAll(".pvh"),function(h){h.style.top=(r.t-22)+"px"});
+  camClock();[].forEach.call(document.querySelectorAll(".pvh"),function(h){h.children[0].textContent=$("chu").textContent;h.children[2].textContent=$("cht").textContent});
+  if(o.kind==="video"){var u1=URL.createObjectURL(o.blob);o.urls.push(u1);var u2=u1;if(o.fullBlob){u2=URL.createObjectURL(o.fullBlob);o.urls.push(u2)}pvMedia($("pvc"),"video",u1);pvMedia($("pvf"),"video",u2);pvMedia($("pvg"),"video",u2)}
+  else{pvMedia($("pvc"),"img",o.crop);pvMedia($("pvf"),"img",o.full);pvMedia($("pvg"),"img",o.full);pvPrep(o)}
+  pvInit();cam.classList.add("pv");pvSet(0);stage.classList.add("camprev");pvLabels();
 }
 /* pre-render the three looks as image files, so saving is instant (iPhone needs it inside the tap) */
 function pvPrep(o){
@@ -867,7 +877,7 @@ function pvFly(){
 function pvClose(){
   if(!pv)return;var o=pv;pv=null;setTimeout(function(){(o.urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(x){}})},1500);
   cam.classList.remove("pv","pv0","pv1","pv2");stage.classList.remove("camprev");
-  setTimeout(function(){if(!pv){$("pvc").innerHTML="";$("pvf").innerHTML=""}},300);pvLabels();
+  stage.classList.remove("camlight");setTimeout(function(){if(!pv){$("pvc").innerHTML="";$("pvf").innerHTML="";$("pvg").innerHTML=""}},300);pvLabels();
 }
 function pvUpload(){
   var o=pv;if(!o)return;
@@ -941,7 +951,7 @@ function camToggleClear(){cam.classList.toggle("clear");state.camClear=cam.class
 var pvX=0,pvY=0,pvD=false;
 cam.addEventListener("pointerdown",function(e){e.stopPropagation();pvX=e.clientX;pvY=e.clientY;pvD=true});
 cam.addEventListener("wheel",function(e){e.stopPropagation();e.preventDefault()},{passive:false});
-cam.addEventListener("pointerup",function(e){if(pv){if(pvD&&!e.target.closest("button")){var dx=e.clientX-pvX,dy=e.clientY-pvY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2)pvSet((pv.stage+(dx>0?1:2))%3)}pvD=false;return}pvD=false;if(e.target.closest("button"))return;var n=Date.now();if(n-camLast<320){camLast=0;flipCam()}else camLast=n});
+cam.addEventListener("pointerup",function(e){if(pv){if(pvD&&!e.target.closest("button")){var dx=e.clientX-pvX,dy=e.clientY-pvY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2)pvGo(dx>0?1:-1)}pvD=false;return}pvD=false;if(e.target.closest("button"))return;var n=Date.now();if(n-camLast<320){camLast=0;flipCam()}else camLast=n});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&camOpen)closeCam()});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&camOpen&&!rec)startCam()});
 window.addEventListener("resize",function(){if(camOpen)camLayout()});
