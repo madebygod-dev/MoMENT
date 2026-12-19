@@ -155,6 +155,8 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 #pvfly img,#pvfly video{width:100%;height:100%;object-fit:cover;display:block}
 .camprev #shutter,.camprev.camon #shutter{background:#adc3e9;border-color:#adc3e9;box-shadow:none;transition:background .35s ease,border-color .35s ease,box-shadow .35s ease}
 .camprev #shutter i,.camprev.camon #shutter i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V5M5.5 11.5L12 5l6.5 6.5'/%3E%3C/svg%3E") center/50px no-repeat;box-shadow:none;border-radius:0;transform:none}
+.camon.camprev #row>#bphoto{opacity:1;pointer-events:auto;transform:none;border-color:#9a9aa1;background:#9a9aa1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 13h9.2l.9-13M10 11v5.5M14 11v5.5'/%3E%3C/svg%3E") center/30px no-repeat;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.15),opacity .3s ease}
+.camon.camprev #row>#bphoto svg{opacity:0}
 .camon.camprev #bvideo,.camon.camprev.camclear #bvideo{border-color:#ff8444;background:#ff8444 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14'/%3E%3C/svg%3E") center/32px no-repeat;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #cflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#cam,#cam.open,#cam video,#win{transition-duration:.01s!important}}
@@ -855,7 +857,7 @@ function pvSettle(d,go){
   if(go)pvSet((o.stage+(d>0?1:2))%3);
   setTimeout(function(){o.mov=0;if(pv===o)pvRest()},400);
 }
-function pvLabels(){var on=!!pv;$("shutter").setAttribute("aria-label",on?"Add to your moments":(rec?"Stop recording":(cam.classList.contains("vid")?"Record video":"Take photo")));var b=$("bvideo");if(camOpen&&on){b.setAttribute("aria-label","Save to your phone");b.setAttribute("aria-pressed","false")}else camSyncMode()}
+function pvLabels(){var on=!!pv;$("shutter").setAttribute("aria-label",on?"Add to your moments":(rec?"Stop recording":(cam.classList.contains("vid")?"Record video":"Take photo")));$("bphoto").setAttribute("aria-label",camOpen&&on?"Delete and retake":"Photos");var b=$("bvideo");if(camOpen&&on){b.setAttribute("aria-label","Save to your phone");b.setAttribute("aria-pressed","false")}else camSyncMode()}
 function pvCheck(v,o){
   function chk(n){if(!pv||pv!==o||!v.isConnected)return;
     var ok=false;
@@ -1031,7 +1033,7 @@ function setMode(m){
   try{parent.postMessage({momentMode:m},"*")}catch(e){}
 }
 $("bprofile").onclick=function(e){e.stopPropagation();if(eventView&&eventView.roll)return;enterRoll(MEP)};
-$("bphoto").onclick=function(){setMode("photo")};
+$("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();return}setMode("photo")};
 $("bvideo").onclick=function(){if(camOpen){if(pv)pvSave();else camToggleClear();return}setMode("video")};
 var PEOPLE=[
  {n:"Maya Okafor",h:"maya.o",f:1,c:128,k:9},{n:"Jordan Reyes",h:"jreyes",f:1,c:94,k:3},{n:"Tariq Bell",h:"tariqb",f:1,c:61,k:7},
