@@ -794,7 +794,7 @@ $("shutter").onclick=snap;
 function noCam(){note.style.display="none"}
 noCam();
 /* ---------- camera section ---------- */
-var camzT=0,cam=$("cam"),cbg=$("cbg"),cfg=$("cfg"),crect=$("crect"),chead=$("chead"),camStream=null,camFacing="environment",camOpen=false,camBusy=false,camClockT=0,camGen=0,camLast=0,camR={l:8,t:0,w:0,h:0},camZi=0,camZd=1,camUW=null,camUseUW=false,camHWz=false,ZSTEP=[1,.5,2,4],ZTXT=["1\u00d7","0.5\u00d7","2\u00d7","4\u00d7"];
+var camzT=0,cam=$("cam"),cbg=$("cbg"),cfg=$("cfg"),crect=$("crect"),chead=$("chead"),camStream=null,camFacing="environment",camOpen=false,camBusy=false,camClockT=0,camGen=0,camLast=0,camR={l:8,t:0,w:0,h:0},camZi=0,camZd=1,camUW=null,camMain=null,camUseUW=false,camHWz=false,ZSTEP=[1,.5,2,4],ZTXT=["1\u00d7","0.5\u00d7","2\u00d7","4\u00d7"];
 cam.classList.add("clear");
 var pLab=$("bphoto").getAttribute("aria-label"),vLab=$("bvideo").getAttribute("aria-label"),sLab=$("shutter").getAttribute("aria-label");
 /* ---- filters: each look is a list of layers [blend mode, colour, strength] + optional vignette (v) and grain (g). The same recipe is shown live (CSS blend layers) and baked into photos/videos (canvas blend modes) ---- */
@@ -920,7 +920,7 @@ function startCam(){
   if(camStream){camStream.getTracks().forEach(function(t){try{t.stop()}catch(x){}});camStream=null}
   cbg.classList.remove("on");cfg.classList.remove("on");
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camNone();return}
-  var wantA=cam.classList.contains("vid");function gum(a){var vc={width:{ideal:1920},height:{ideal:1440}};if(camUseUW&&camUW&&camFacing==="environment")vc.deviceId={exact:camUW};else vc.facingMode={ideal:camFacing};return navigator.mediaDevices.getUserMedia({video:vc,audio:a})}
+  var wantA=cam.classList.contains("vid");function gum(a){var vc={width:{ideal:1920},height:{ideal:1440}};if(camUseUW&&camUW&&camFacing==="environment")vc.deviceId={exact:camUW};else if(camMain&&camUW&&camFacing==="environment")vc.deviceId={exact:camMain};else vc.facingMode={ideal:camFacing};return navigator.mediaDevices.getUserMedia({video:vc,audio:a})}
   (wantA?gum(true).catch(function(){return gum(false)}):gum(false)).then(function(st){
     if(g!==camGen||!camOpen){st.getTracks().forEach(function(t){t.stop()});return}
     camStream=st;cam.classList.remove("nocam");
@@ -947,7 +947,7 @@ function camZlabel(){var b=$("bphoto");b.setAttribute("data-z",ZTXT[camZi]);if(c
 function camZok(){return camFacing==="environment"&&!!(camUW||camHWz)}
 function camZdetect(st){
   try{var t=st.getVideoTracks()[0],cp=t.getCapabilities?t.getCapabilities():null;camHWz=!!(cp&&cp.zoom&&cp.zoom.min<1)}catch(e){}
-  try{navigator.mediaDevices.enumerateDevices().then(function(ds){ds.forEach(function(d){if(d.kind==="videoinput"&&/ultra/i.test(d.label)&&!/front|user/i.test(d.label))camUW=d.deviceId})}).catch(function(){})}catch(e){}
+  try{navigator.mediaDevices.enumerateDevices().then(function(ds){ds.forEach(function(d){if(d.kind!=="videoinput"||/front|user/i.test(d.label))return;if(/ultra/i.test(d.label))camUW=d.deviceId;else if(/back/i.test(d.label)&&!/dual|triple|tele/i.test(d.label))camMain=d.deviceId})}).catch(function(){})}catch(e){}
 }
 function camZset(i,quiet){
   var z=ZSTEP[i],needUW=z===.5&&!camHWz&&!!camUW;camZi=i;camZd=z>1?z:1;
@@ -1249,16 +1249,19 @@ cam.addEventListener("pointermove",function(e){
 var pzP={},pzS=null,camPinchT=0;
 function pzCount(){return Object.keys(pzP).length}
 cam.addEventListener("pointerdown",function(e){if(pv||e.target.closest("button"))return;pzP[e.pointerId]={x:e.clientX,y:e.clientY};
-  if(pzCount()===2){var k=Object.keys(pzP),a=pzP[k[0]],b=pzP[k[1]];pzS={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:camZd};camPinchT=Date.now()}});
+  if(pzCount()===2){var k=Object.keys(pzP),a=pzP[k[0]],b=pzP[k[1]];pzS={d:Math.hypot(a.x-b.x,a.y-b.y)||1,E:camUseUW?.5*camZd:camZd,sw:0};camPinchT=Date.now()}});
 cam.addEventListener("pointermove",function(e){
   if(!pzP[e.pointerId])return;pzP[e.pointerId]={x:e.clientX,y:e.clientY};
   if(!pzS||pzCount()!==2||pv)return;
-  var k=Object.keys(pzP),a=pzP[k[0]],b=pzP[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y)||1,ra=d/pzS.d;
-  /* 0.5x: pinch in from 1x switches to the ultra-wide lens, pinch out from 0.5x goes back to 1x (one switch per pinch; not while recording) */
-  if(camUseUW||pzS.sw){if(!rec&&!pzS.sw&&ra>1.25){pzS.sw=1;camZset(0)}return}
-  if(!rec&&pzS.z<=1.02&&ra<.8&&camZok()){pzS.sw=1;camZset(1);camPinchT=Date.now();return}
-  var z=Math.max(1,Math.min(4,pzS.z*ra));
-  camZd=z;camPinchT=Date.now();$("bphoto").setAttribute("data-z",(Math.round(z*10)/10)+"\u00d7");
+  var k=Object.keys(pzP),a=pzP[k[0]],b=pzP[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y)||1;
+  /* one smooth scale from 0.5x to 4x. Below 1x the ultra-wide lens is cropped in (0.5x to 1x); at 1x the main lens takes over, so the picture really looks like 1x. A lens swap restarts the camera, so it never happens while recording and not twice within a moment */
+  var canUW=camZok()&&!!camUW,lo=canUW?.5:1,E=Math.max(lo,Math.min(4,pzS.E*d/pzS.d)),wantUW=E<1&&canUW;
+  if(rec){wantUW=camUseUW;E=camUseUW?Math.max(.5,Math.min(1,E)):Math.max(1,E)}
+  else if(wantUW!==camUseUW){
+    if(Date.now()-pzS.sw<900){E=camUseUW?Math.min(E,1):Math.max(E,1);wantUW=camUseUW}
+    else{pzS.sw=Date.now();camUseUW=wantUW;startCam()}
+  }
+  camZd=camUseUW?E/.5:E;camPinchT=Date.now();$("bphoto").setAttribute("data-z",(Math.round(E*10)/10)+"\u00d7");
 });
 function pzEnd(e){if(!pzP[e.pointerId])return;delete pzP[e.pointerId];
   if(pzS&&pzCount()<2){pzS=null;camPinchT=Date.now();camZi=camUseUW?1:(camZd<1.5?0:(camZd<3?2:3))}}
