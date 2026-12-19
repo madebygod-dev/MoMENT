@@ -462,7 +462,12 @@ function tabs(){
     t.appendChild(b);
   });
 }
-state.reacts=state.reacts||{};state.added=state.added||{};state.myCount=state.myCount||20;
+state.reacts=state.reacts||{};state.added=state.added||{};
+/* reaction log: every reaction someone gives one of YOUR moments (also the ones in the notification center) is counted on that moment, keyed by its time */
+state.rxlog=state.rxlog||{};
+function logRx(ft,rx){if(ft==null||rx==null)return;var a=state.rxlog[ft]||(state.rxlog[ft]=[0,0,0,0,0]);a[rx]=(a[rx]||0)+1}
+if(!state.rxmig){state.rxmig=1;(state.notifs||[]).forEach(function(n){if(n.type==="react")logRx(n.ft,n.rx)})}
+state.myCount=state.myCount||20;
 var RXN=["Love","Fire","Wow","Haha","Amazed"],rxFor=null,rxEl=null;
 function evn(){return eventView?(eventView.roll?eventView.n+"|"+eventView.rt+(eventView.sub?"|"+eventView.sub.n:""):eventView.n):state.cur}
 function rkey(f){return evn()+"|"+f.t+"|"+(f.k!=null?"v"+f.k:"p")}
@@ -479,7 +484,7 @@ function ruser(f,key){return f.me?"@you":f.by?"@"+f.by:"@"+rperson(key).h}
 function rnum(f,key){return f.me?(f.num||state.myCount||1):f.by?f.num:1+((rhash(key)>>>13)%rperson(key).c)}
 function nextNum(){state.myCount=myTotal()+1;return state.myCount}
 function buildBadge(f,key){
-  var c=f.me?[0,0,0,0,0]:rcounts(key),mine=state.reacts[key];if(f.by){var ag=Math.min(1,(Date.now()-f.t)/2400000);c=c.map(function(v){return Math.floor(v*ag)})}if(mine!=null)c[mine]+=1;
+  var c=f.me?[0,0,0,0,0]:rcounts(key),mine=state.reacts[key];if(f.by){var ag=Math.min(1,(Date.now()-f.t)/2400000);c=c.map(function(v){return Math.floor(v*ag)})}var lg=(f.me||f.by===MEP.h)?state.rxlog[f.t]:null;if(lg)c=c.map(function(v,i){return v+(lg[i]||0)});if(mine!=null)c[mine]+=1;
   var idx=[0,1,2,3,4].filter(function(i){return c[i]>0}).sort(function(x,y){return ((y===mine)-(x===mine))||(c[y]-c[x])}).slice(0,3);
   if(!idx.length)return null;
   var b=el("div");b.className="rxb";
@@ -1348,7 +1353,8 @@ function exitMoment(){
 var nmode=false,notifLast=null,nfresh={};
 var NRX=["Love","Fire","Wow","Haha","Amazed"];
 function avOf(P){return rollInfo(P).av||monoAv(P)}
-function addNotif(n){state.notifs=state.notifs||[];n.id=(state.nid=(state.nid||0)+1);n.unread=true;if(searching&&nmode){nfresh[n.id]=1;n.unread=false}state.notifs.unshift(n);if(state.notifs.length>40)state.notifs.length=40;if(n.type==="add")state.nview=(state.nview||0)+1;save();updateBell();if(searching&&nmode)updateSearch();else flashPill()}
+function refreshRxFor(ft){[].forEach.call(strip.querySelectorAll(".fr"),function(d){if(d._f&&d._f.t===ft&&d.querySelector(".fb"))refreshBadge(d)})}
+function addNotif(n){state.notifs=state.notifs||[];n.id=(state.nid=(state.nid||0)+1);n.unread=true;if(searching&&nmode){nfresh[n.id]=1;n.unread=false}state.notifs.unshift(n);if(state.notifs.length>40)state.notifs.length=40;if(n.type==="react"){logRx(n.ft,n.rx);refreshRxFor(n.ft)}if(n.type==="add")state.nview=(state.nview||0)+1;save();updateBell();if(searching&&nmode)updateSearch();else flashPill()}
 /* first-frame picture of a video (used for notification thumbnails) */
 var VTH={},VBLANK="data:image/gif;base64,R0lGODlhAQABAIAAAMLCwgAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
 function vthumb(k,cb){
@@ -1372,7 +1378,7 @@ function seedNotifs(){
   var ps=PEOPLE.concat(DEMOS),fr=rollFrames(MEP).slice(0,8),now=Date.now(),H=3600000,spec=[["react",9*60000,1],["add",25*60000,1],["react",70*60000,1],["react",3*H,0],["add",5*H,0],["react",9*H,0],["react",22*H,0]];
   spec.forEach(function(s,i){var P=ps[(i*5+3)%ps.length],f=fr[(i*2)%fr.length];
     var n=s[0]==="react"?{type:"react",h:P.h,rx:(i*2)%5,ft:f.t}:{type:"add",h:P.h};
-    n.t=now-s[1];n.unread=!!s[2];n.id=++state.nid;state.notifs.push(n)});
+    n.t=now-s[1];n.unread=!!s[2];n.id=++state.nid;state.notifs.push(n);if(n.type==="react")logRx(n.ft,n.rx)});
   save();
 }
 function nCounts(){var r=0,v=0;(state.notifs||[]).forEach(function(n){if(n.unread){if(n.type==="react")r++;else v++}});return[r,v]}
