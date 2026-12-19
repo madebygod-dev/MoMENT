@@ -871,9 +871,12 @@ function lvDraw(){
   if(vmode)fxApply(CSx,CS.width,CS.height,f);
   lvFx.drawImage(CS,r[0],r[1],r[2],r[3],0,0,lvF.width,lvF.height);if(!vmode)fxApply(lvFx,lvF.width,lvF.height,f);
   if(vmode)glowPut(lvFx,lvF.width,lvF.height,gg,camR.l/camR.W,camR.t/camR.H,camR.w/camR.W,camR.h/camR.H);
+  if(pzS&&(++lvN%3))return;
   lvBx.drawImage(CS,0,0,CS.width,CS.height,0,0,lvB.width,lvB.height);if(!vmode)fxApply(lvBx,lvB.width,lvB.height,f);
 }
-function lvGo(){if(!camOpen||pv||rec)return;lvDraw()}
+var camSwapping=false,pzRq=0,lvN=0;
+function lvGo(){if(!camOpen||pv||rec||camSwapping)return;lvDraw()}
+function pzRedraw(){if(pzRq)return;pzRq=requestAnimationFrame(function(){pzRq=0;if(camOpen&&!pv&&!rec&&!camSwapping)lvDraw()})}
 var lvVf=null;
 function lvLoop(t){lvRaf=requestAnimationFrame(lvLoop);if(lvVf&&performance.now()-lvVf.last<150)return;lvGo()}
 function lvStart(){cancelAnimationFrame(lvRaf);vfcOff(lvVf,cfg);lvVf=vfcOn(cfg,lvGo);lvRaf=requestAnimationFrame(lvLoop)}
@@ -916,7 +919,7 @@ function stopCam(){
   cbg.srcObject=null;cfg.srcObject=null;cbg.classList.remove("on");cfg.classList.remove("on");
 }
 function startCam(){
-  var g=++camGen;
+  var g=++camGen;camSwapping=true;
   if(camStream){camStream.getTracks().forEach(function(t){try{t.stop()}catch(x){}});camStream=null}
   cbg.classList.remove("on");cfg.classList.remove("on");
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camNone();return}
@@ -927,10 +930,10 @@ function startCam(){
     var fm="";try{fm=st.getVideoTracks()[0].getSettings().facingMode||""}catch(x){}
     cam.classList.toggle("front",fm?fm==="user":camFacing==="user");
     camZdetect(st);cbg.srcObject=null;cfg.srcObject=st;
-    [cbg,cfg].forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){});v.onplaying=function(){v.classList.add("on")}});
+    [cbg,cfg].forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){});v.onplaying=function(){v.classList.add("on");if(v===cfg)camSwapping=false}});
   }).catch(camNone);
 }
-function camNone(){cam.classList.add("nocam");cam.classList.remove("front");if(camOpen)toast("Camera unavailable here, so shots will be demo photos.")}
+function camNone(){camSwapping=false;cam.classList.add("nocam");cam.classList.remove("front");if(camOpen)toast("Camera unavailable here, so shots will be demo photos.")}
 function openCam(){
   if(camOpen)return;if(searching)closeSearch();closeRx();
   camOpen=true;var vm=mode==="video";cam.classList.toggle("vid",vm);cam.classList.remove("rec");stage.classList.remove("camrec");stage.classList.remove("camrec");stage.classList.add("camon","camz");clearTimeout(camzT);camSyncMode();camLabels();cam.classList.add("open");cam.setAttribute("aria-hidden","false");
@@ -1255,16 +1258,14 @@ cam.addEventListener("pointermove",function(e){
   if(!pzS||pzCount()!==2||pv)return;
   var k=Object.keys(pzP),a=pzP[k[0]],b=pzP[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y)||1;
   /* one smooth scale from 0.5x to 4x. Below 1x the ultra-wide lens is cropped in (0.5x to 1x); at 1x the main lens takes over, so the picture really looks like 1x. A lens swap restarts the camera, so it never happens while recording and not twice within a moment */
-  var canUW=camZok()&&!!camUW,lo=canUW?.5:1,E=Math.max(lo,Math.min(4,pzS.E*d/pzS.d)),wantUW=E<1&&canUW;
-  if(rec){wantUW=camUseUW;E=camUseUW?Math.max(.5,Math.min(1,E)):Math.max(1,E)}
-  else if(wantUW!==camUseUW){
-    if(Date.now()-pzS.sw<900){E=camUseUW?Math.min(E,1):Math.max(E,1);wantUW=camUseUW}
-    else{pzS.sw=Date.now();camUseUW=wantUW;startCam()}
-  }
-  camZd=camUseUW?E/.5:E;camPinchT=Date.now();$("bphoto").setAttribute("data-z",(Math.round(E*10)/10)+"\u00d7");
+  var canUW=camZok()&&!!camUW,lo=canUW?.5:1,E=Math.max(lo,Math.min(4,pzS.E*d/pzS.d));
+  if(rec)E=camUseUW?Math.min(2,E):Math.max(1,E);
+  else if(E<1&&canUW&&!camUseUW){camUseUW=true;startCam()}
+  else if(!camUseUW)E=Math.max(1,E);
+  camZd=camUseUW?E/.5:E;camPinchT=Date.now();$("bphoto").setAttribute("data-z",(Math.round(E*10)/10)+"\u00d7");pzRedraw();
 });
 function pzEnd(e){if(!pzP[e.pointerId])return;delete pzP[e.pointerId];
-  if(pzS&&pzCount()<2){pzS=null;camPinchT=Date.now();camZi=camUseUW?1:(camZd<1.5?0:(camZd<3?2:3))}}
+  if(pzS&&pzCount()<2){pzS=null;camPinchT=Date.now();if(!rec&&camUseUW&&camZd>=2){camZd=camZd*.5;camUseUW=false;startCam()}camZi=camUseUW?1:(camZd<1.5?0:(camZd<3?2:3))}}
 cam.addEventListener("pointerup",pzEnd);cam.addEventListener("pointercancel",pzEnd);
 cam.addEventListener("wheel",function(e){e.stopPropagation();e.preventDefault()},{passive:false});
 cam.addEventListener("pointerup",function(e){if(pv){if(pvD&&pvDir&&!pv.mov){var dx=e.clientX-pvX,d=dx>0?1:-1,p=Math.abs(dx)/cam.clientWidth;pvSettle(d,p>.3||(Math.abs(dx)>28&&Math.abs(pvV)>.55&&pvV*d>0))}if(pvD&&!pvDir&&!e.target.closest("button"))pvPlayAll();pvD=false;pvDir=0;return}pvD=false;if(e.target.closest("button"))return;var n=Date.now();if(n-camPinchT<500){camLast=0;return}if(n-camLast<320){camLast=0;flipCam()}else camLast=n});
