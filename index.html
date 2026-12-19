@@ -923,12 +923,13 @@ function startCam(){
   if(camStream){camStream.getTracks().forEach(function(t){try{t.stop()}catch(x){}});camStream=null}
   cbg.classList.remove("on");cfg.classList.remove("on");
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camNone();return}
-  var wantA=cam.classList.contains("vid");function gum(a){var vc=wantA?{width:{ideal:1280},height:{ideal:960}}:{width:{ideal:1920},height:{ideal:1440}};if(camUseUW&&camUW&&camFacing==="environment")vc.deviceId={exact:camUW};else if(camMain&&camUW&&camFacing==="environment")vc.deviceId={exact:camMain};else vc.facingMode={ideal:camFacing};return navigator.mediaDevices.getUserMedia({video:vc,audio:a})}
+  var wantA=cam.classList.contains("vid");function gum(a){var vc=wantA?{width:{ideal:1280},height:{ideal:960},frameRate:{ideal:24}}:{width:{ideal:1920},height:{ideal:1440}};if(camUseUW&&camUW&&camFacing==="environment")vc.deviceId={exact:camUW};else if(camMain&&camUW&&camFacing==="environment")vc.deviceId={exact:camMain};else vc.facingMode={ideal:camFacing};return navigator.mediaDevices.getUserMedia({video:vc,audio:a})}
   (wantA?gum(true).catch(function(){return gum(false)}):gum(false)).then(function(st){
     if(g!==camGen||!camOpen){st.getTracks().forEach(function(t){t.stop()});return}
     camStream=st;cam.classList.remove("nocam");
     var fm="";try{fm=st.getVideoTracks()[0].getSettings().facingMode||""}catch(x){}
     cam.classList.toggle("front",fm?fm==="user":camFacing==="user");
+    if(wantA)try{st.getVideoTracks()[0].applyConstraints({frameRate:{ideal:24}}).catch(function(){})}catch(x){}
     camZdetect(st);cbg.srcObject=null;cfg.srcObject=st;
     [cbg,cfg].forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){});v.onplaying=function(){v.classList.add("on");if(v===cfg)camSwapping=false}});
   }).catch(camNone);
