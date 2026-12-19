@@ -791,7 +791,8 @@ function startCam(){
   if(camStream){camStream.getTracks().forEach(function(t){try{t.stop()}catch(x){}});camStream=null}
   cbg.classList.remove("on");cfg.classList.remove("on");
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camNone();return}
-  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:1920},height:{ideal:1440}},audio:false}).then(function(st){
+  var wantA=cam.classList.contains("vid");function gum(a){return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:1920},height:{ideal:1440}},audio:a})}
+  (wantA?gum(true).catch(function(){return gum(false)}):gum(false)).then(function(st){
     if(g!==camGen||!camOpen){st.getTracks().forEach(function(t){t.stop()});return}
     camStream=st;cam.classList.remove("nocam");
     var fm="";try{fm=st.getVideoTracks()[0].getSettings().facingMode||""}catch(x){}
@@ -849,6 +850,12 @@ function pvSettle(d,go){
   setTimeout(function(){o.mov=0;if(pv===o)pvRest()},400);
 }
 function pvLabels(){var on=!!pv;$("shutter").setAttribute("aria-label",on?"Add to your moments":(rec?"Stop recording":(cam.classList.contains("vid")?"Record video":"Take photo")));var b=$("bvideo");if(camOpen&&on){b.setAttribute("aria-label","Save to your phone");b.setAttribute("aria-pressed","false")}else camSyncMode()}
+function pvCheck(v,o){
+  setTimeout(function(){if(!pv||pv!==o||!v.isConnected||!o.poster)return;
+    try{var c=document.createElement("canvas");c.width=c.height=8;var x=c.getContext("2d");x.drawImage(v,0,0,8,8);var d=x.getImageData(0,0,8,8).data,t=0;for(var i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];
+      if(t/(d.length/4)/3<3){var h=v.parentNode;h.innerHTML="";var im=document.createElement("img");im.src=o.poster;im.alt="";h.appendChild(im);o.black=1}}catch(e){}
+  },1400);
+}
 function pvPlayAll(){[].forEach.call(document.querySelectorAll("#pvg video"),function(v){if(v.paused){var q=v.play();if(q&&q.catch)q.catch(function(){})}})}
 function pvMedia(host,kind,src,poster){host.innerHTML="";var e;if(kind==="video"){e=document.createElement("video");e.muted=true;e.defaultMuted=true;e.loop=true;e.autoplay=true;e.preload="auto";e.setAttribute("playsinline","");e.setAttribute("webkit-playsinline","");e.setAttribute("muted","");if(poster)e.poster=poster;e.src=src;var p=function(){var q=e.play();if(q&&q.catch)q.catch(function(){})};e.addEventListener("loadeddata",p);e.addEventListener("canplay",p);p();
   setTimeout(function(){if(e.isConnected&&(e.readyState<2||e.error)){var er=e.error?(e.error.code+(e.error.message?" "+e.error.message:"")):"no data";toast("Preview video can't play here ("+er+"). Tap the picture to retry.")}},3500)}
@@ -860,7 +867,7 @@ function pvShow(o){
   bx("pvwt",0,0,Wd,r.t);bx("pvwb",0,r.t+r.h,Wd,Hd-r.t-r.h);bx("pvwl",0,r.t,r.l,r.h);bx("pvwr",r.l+r.w,r.t,Wd-r.l-r.w,r.h);
   $("pvo").style.cssText="left:"+r.l+"px;top:"+r.t+"px;width:"+r.w+"px;height:"+r.h+"px";
   camClock();[].forEach.call(document.querySelectorAll(".pvh"),function(h){h.style.top=(r.t-22)+"px";h.children[0].textContent=$("chu").textContent;h.children[2].textContent=$("cht").textContent});
-  if(o.kind==="video"){var u1=URL.createObjectURL(o.blob);o.urls.push(u1);o.vsrc=u1;var u2=u1;if(o.fullBlob){u2=URL.createObjectURL(o.fullBlob);o.urls.push(u2)}pvMedia($("pvg"),"video",u2,o.poster)}
+  if(o.kind==="video"){var u1=URL.createObjectURL(o.blob);o.urls.push(u1);o.vsrc=u1;var u2=u1;if(o.fullBlob){u2=URL.createObjectURL(o.fullBlob);o.urls.push(u2)}pvMedia($("pvg"),"video",u2,o.poster);pvCheck($("pvg").firstChild,o)}
   else{pvMedia($("pvg"),"img",o.full);pvPrep(o)}
   cam.classList.add("pv");pvSet(0);pvRest();stage.classList.add("camprev");pvLabels();
 }
@@ -916,7 +923,7 @@ function startRec(){
   if(!camStream||!cfg.videoWidth||!window.MediaRecorder){toast("Recording isn't available here yet.");return}
   camBusy=true;var mime=recMime(),r={chunks:[],t0:0,raf:0,timer:0,keep:true,mime:mime,tmr:0,mic:null};rec=r;
   var cv=document.createElement("canvas");cv.width=960;cv.height=768;var x=cv.getContext("2d"),front=cam.classList.contains("front");
-  var cvF=document.createElement("canvas");cvF.width=540;cvF.height=Math.round(540*camR.H/camR.W);var xF=cvF.getContext("2d");r.cvF=cvF;r.cv=cv;
+  var cvF=document.createElement("canvas");cvF.width=540;cvF.height=2*Math.round(540*camR.H/camR.W/2);var xF=cvF.getContext("2d");r.cvF=cvF;r.cv=cv;[cv,cvF].forEach(function(c){c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c)});
   function draw(){
     var v=cfg,vw=v.videoWidth,vh=v.videoHeight;if(vw){var W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2,sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
       x.save();if(front){x.translate(960,0);x.scale(-1,1);sx=vw-sx-sw}x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,960,768);x.restore();
@@ -924,9 +931,9 @@ function startRec(){
     r.raf=requestAnimationFrame(draw)}
   draw();
   var vs=cv.captureStream?cv.captureStream(30):camStream;
-  function go(mic){
+  function go(mic,own){
     if(rec!==r)return;
-    var tracks=vs.getVideoTracks().slice();if(mic)mic.getAudioTracks().forEach(function(t){tracks.push(t)});r.mic=mic;
+    var tracks=vs.getVideoTracks().slice();if(mic)mic.getAudioTracks().forEach(function(t){tracks.push(t)});r.mic=own?mic:null;
     var mr;try{mr=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:3000000}:{videoBitsPerSecond:3000000})}catch(e){try{mr=new MediaRecorder(new MediaStream(tracks))}catch(e2){camBusy=false;cancelAnimationFrame(r.raf);rec=null;toast("Recording isn't available here yet.");return}}
     r.mr=mr;mr.ondataavailable=function(e){if(e.data&&e.data.size)r.chunks.push(e.data)};
     r.fullDone=true;r.chunksF=[];try{var vsF=cvF.captureStream(30),tF=vsF.getVideoTracks().slice();if(mic)mic.getAudioTracks().forEach(function(t){tF.push(t)});var mrF=new MediaRecorder(new MediaStream(tF),mime?{mimeType:mime,videoBitsPerSecond:2000000}:{videoBitsPerSecond:2000000});r.mrF=mrF;r.fullDone=false;mrF.ondataavailable=function(e){if(e.data&&e.data.size)r.chunksF.push(e.data)};mrF.onstop=function(){r.fullDone=true;fin()}}catch(eF){r.mrF=null;r.fullDone=true}
@@ -937,13 +944,15 @@ function startRec(){
       var fb=null;if(r.mrF&&r.chunksF.length){fb=new Blob(r.chunksF,{type:blob.type});if(fb.size<2000)fb=null}
       pvShow({kind:"video",blob:blob,fullBlob:fb,poster:r.poster,posterC:r.posterC})}
     r.fin=fin;
-    mr.onstop=function(){cancelAnimationFrame(r.raf);clearInterval(r.tmr);clearTimeout(r.timer);if(r.mic)r.mic.getTracks().forEach(function(t){t.stop()});
+    mr.onstop=function(){cancelAnimationFrame(r.raf);[r.cv,r.cvF].forEach(function(c){if(c&&c.parentNode)c.parentNode.removeChild(c)});clearInterval(r.tmr);clearTimeout(r.timer);if(r.mic)r.mic.getTracks().forEach(function(t){t.stop()});
       r.el2=Date.now()-r.t0;rec=null;cam.classList.remove("rec");stage.classList.remove("camrec");camBusy=false;r.mainDone=true;fin()};
     r.t0=Date.now();mr.start(250);if(r.mrF)try{r.mrF.start(250)}catch(eS){r.mrF=null;r.fullDone=true}cam.classList.add("rec");stage.classList.add("camrec");camBusy=false;camLabels();
     $("crec").lastChild.textContent="0:00";r.tmr=setInterval(function(){$("crec").lastChild.textContent=recTime(Math.floor((Date.now()-r.t0)/1000))},250);
     r.timer=setTimeout(function(){stopRec(true)},30000);
   }
-  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)navigator.mediaDevices.getUserMedia({audio:true,video:false}).then(go,function(){toast("Mic is blocked, so this video will have no sound.");go(null)});else go(null);
+  var at=camStream&&camStream.getAudioTracks?camStream.getAudioTracks().filter(function(t){return t.readyState==="live"}):[];
+  if(at.length)go(new MediaStream(at),false);
+  else if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)navigator.mediaDevices.getUserMedia({audio:true,video:false}).then(function(m){go(m,true)},function(){toast("Mic is blocked, so this video will have no sound.");go(null,false)});else go(null,false);
 }
 function stopRec(keep){
   var r=rec;if(!r)return;r.keep=keep;
