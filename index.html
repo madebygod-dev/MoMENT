@@ -131,28 +131,27 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .camz #slot{z-index:41}
 .camon #slot{height:calc(var(--sat) + 62px);pointer-events:none}
 .camon #slot>:not(#ttl):not(#slit){opacity:0!important;pointer-events:none!important;transition:opacity .3s ease}
-#pvfly{position:absolute;overflow:hidden;z-index:2;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .72s cubic-bezier(.5,.02,.85,.4),opacity .22s ease .52s;will-change:transform}
-#pvfly img,#pvfly video{width:100%;height:100%;object-fit:cover;display:block}
-/* photo/video preview (after capture): three pages that ROLL past each other (no fades): 0 white page + framed picture, 1 full picture + frame + header, 2 clean picture */
+/* photo/video preview (after capture): the PICTURE (#pvg) never moves. The white page (#pvW, white bands around a window + dark header) and the frame layer (#pvF, outline + light header) are loose layers you drag with your finger */
 #pv{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;overflow:hidden;transition:opacity .22s ease,visibility 0s .22s}
 #cam.pv #pv{opacity:1;visibility:visible;transition:opacity .22s ease}
-.pvp{position:absolute;inset:0;overflow:hidden;will-change:transform;transform:translateX(100%)}
-.pvp.mv{transition:transform .52s cubic-bezier(.65,.02,.2,1)}
-#pvp0{background:#fff}#pvp1,#pvp2{background:#000}
-.pvm{position:absolute;inset:0}
-.pvm img,.pvm video,#pvc img,#pvc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#pvr{position:absolute;overflow:hidden}
-#pvc{position:absolute;inset:0}
+#pvg{position:absolute;inset:0;background:#000}
+#pvg img,#pvg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pvl{position:absolute;inset:0;will-change:transform;transform:translateX(100%)}
+.pvl.mv{transition:transform .36s cubic-bezier(.2,.8,.25,1)}
+#pvW i{position:absolute;background:#fff}
 #pvo{position:absolute;border:2px solid #fff;box-sizing:border-box;pointer-events:none}
 .pvh{position:absolute;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-end;height:16px;font:400 11px/1 "Archivo Black",Arial Black,Arial,sans-serif;letter-spacing:.2px;white-space:nowrap}
-#pvp0 .pvh{color:#355794}#pvp1 .pvh{color:#8ea8ea}
+#pvW .pvh{color:#355794}#pvF .pvh{color:#8ea8ea}
 #cam.pv #chead{opacity:0;transition:none}
 #cam.pv #cclose{color:#fff;transition:color .3s ease,background .3s ease}
 #cam.pv0 #cclose{background:rgba(53,87,148,.14);color:#355794}
-/* dispenser is clear while the camera is open; title turns white (dark on the white preview page) */
+/* dispenser is clear while the camera is open; title turns white (dark on the white preview page via stage class camlight) */
 .camon #slot{background:transparent!important}
 .camon #ttl{color:#fff}
 .camon.camlight #ttl{color:#111}
+#pvclip{position:absolute;left:0;right:0;bottom:0;overflow:hidden;z-index:2;pointer-events:none}
+#pvfly{position:absolute;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25);will-change:transform;transition:transform .95s cubic-bezier(.45,.05,.72,.6)}
+#pvfly img,#pvfly video{width:100%;height:100%;object-fit:cover;display:block}
 .camprev #shutter,.camprev.camon #shutter{background:#adc3e9;border-color:#adc3e9;box-shadow:none;transition:background .35s ease,border-color .35s ease,box-shadow .35s ease}
 .camprev #shutter i,.camprev.camon #shutter i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V5M5.5 11.5L12 5l6.5 6.5'/%3E%3C/svg%3E") center/50px no-repeat;box-shadow:none;border-radius:0;transform:none}
 .camon.camprev #bvideo,.camon.camprev.camclear #bvideo{border-color:#ff8444;background:#ff8444 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14'/%3E%3C/svg%3E") center/32px no-repeat;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -392,7 +391,7 @@ li:first-child>.nrow{border-top:0}
     <div id="cam" role="dialog" aria-label="Camera" aria-hidden="true">
       <video id="cbg" playsinline muted autoplay></video>
       <div id="crect"><video id="cfg" playsinline muted autoplay></video></div>
-      <div id="pv"><div class="pvp" id="pvp0"><div id="pvr"><div id="pvc"></div></div><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div><div class="pvp" id="pvp1"><div class="pvm" id="pvf"></div><div id="pvo"></div><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div><div class="pvp" id="pvp2"><div class="pvm" id="pvg"></div></div></div>
+      <div id="pv"><div id="pvg"></div><div class="pvl" id="pvW"><i id="pvwt"></i><i id="pvwb"></i><i id="pvwl"></i><i id="pvwr"></i><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div><div class="pvl" id="pvF"><div id="pvo"></div><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div></div>
       <div id="chead"><span id="chu"></span><span>MoMENT</span><span id="cht"></span></div>
       <button id="cclose" class="glass" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button>
       <div id="crec" aria-live="off"><b></b><span>0:00</span></div>
@@ -835,23 +834,32 @@ function camShoot(){
 /* ---- preview after a shot: 0 white page with framed picture, 1 full picture + frame, 2 clean picture. Top button = add to moments, right button = save to phone ---- */
 var pv=null;
 function pvSet(n){if(!pv)return;pv.stage=n;cam.classList.remove("pv0","pv1","pv2");cam.classList.add("pv"+n);stage.classList.toggle("camlight",n===0)}
-function pvInit(){[0,1,2].forEach(function(i){var p=$("pvp"+i);p.classList.remove("mv");p.style.transform=i===0?"none":"translateX(100%)"})}
-function pvGo(dir){
-  var o=pv;if(!o||o.mov)return;var from=o.stage,to=(from+(dir>0?1:2))%3,a=$("pvp"+from),b=$("pvp"+to);
-  b.classList.remove("mv");b.style.transform="translateX("+(-dir*100)+"%)";b.getBoundingClientRect();
-  a.classList.add("mv");b.classList.add("mv");a.style.transform="translateX("+(dir*100)+"%)";b.style.transform="translateX(0)";
-  pvSet(to);o.mov=1;setTimeout(function(){o.mov=0;a.classList.remove("mv");b.classList.remove("mv")},560);
+/* layer W (white page) is on at stage 0, layer F (frame + header) at stage 1, stage 2 = neither. Position = drag progress p (0..1) in direction d */
+function pvOn(L,st){return L==="W"?st===0:st===1}
+function pvPlace(d,p,anim){
+  var o=pv;if(!o)return;var from=o.stage,to=(from+(d>0?1:2))%3,Wd=cam.clientWidth;
+  ["W","F"].forEach(function(L){var e=$("pv"+L),a=pvOn(L,from),b=pvOn(L,to),x;
+    if(a&&!b)x=d*p*Wd;else if(!a&&b)x=-d*(1-p)*Wd;else x=a?0:Wd;
+    e.classList.toggle("mv",!!anim);e.style.transform="translateX("+x+"px)"})
+}
+function pvRest(){[["W",0],["F",1]].forEach(function(z){var e=$("pv"+z[0]);e.classList.remove("mv");e.style.transform=(pv&&pv.stage===z[1])?"none":"translateX(100%)"})}
+function pvSettle(d,go){
+  var o=pv;if(!o)return;o.mov=1;pvPlace(d,go?1:0,true);
+  if(go)pvSet((o.stage+(d>0?1:2))%3);
+  setTimeout(function(){o.mov=0;if(pv===o)pvRest()},400);
 }
 function pvLabels(){var on=!!pv;$("shutter").setAttribute("aria-label",on?"Add to your moments":(rec?"Stop recording":(cam.classList.contains("vid")?"Record video":"Take photo")));var b=$("bvideo");if(camOpen&&on){b.setAttribute("aria-label","Save to your phone");b.setAttribute("aria-pressed","false")}else camSyncMode()}
 function pvMedia(host,kind,src){host.innerHTML="";var e;if(kind==="video"){e=document.createElement("video");e.muted=true;e.loop=true;e.autoplay=true;e.setAttribute("playsinline","");e.setAttribute("muted","");e.src=src;var p=function(){var q=e.play();if(q&&q.catch)q.catch(function(){})};e.addEventListener("canplay",p);p()}else{e=document.createElement("img");e.src=src;e.alt=""}host.appendChild(e)}
 function pvShow(o){
   pv=o;o.stage=0;o.out=[null,null,null];o.urls=[];
-  var r=camR,g="left:"+r.l+"px;top:"+r.t+"px;width:"+r.w+"px;height:"+r.h+"px";$("pvr").style.cssText=g;$("pvo").style.cssText=g;
-  [].forEach.call(document.querySelectorAll(".pvh"),function(h){h.style.top=(r.t-22)+"px"});
-  camClock();[].forEach.call(document.querySelectorAll(".pvh"),function(h){h.children[0].textContent=$("chu").textContent;h.children[2].textContent=$("cht").textContent});
-  if(o.kind==="video"){var u1=URL.createObjectURL(o.blob);o.urls.push(u1);var u2=u1;if(o.fullBlob){u2=URL.createObjectURL(o.fullBlob);o.urls.push(u2)}pvMedia($("pvc"),"video",u1);pvMedia($("pvf"),"video",u2);pvMedia($("pvg"),"video",u2)}
-  else{pvMedia($("pvc"),"img",o.crop);pvMedia($("pvf"),"img",o.full);pvMedia($("pvg"),"img",o.full);pvPrep(o)}
-  pvInit();cam.classList.add("pv");pvSet(0);stage.classList.add("camprev");pvLabels();
+  var r=camR,Wd=r.W,Hd=r.H;
+  function bx(id,l,t,w,h){$(id).style.cssText="left:"+l+"px;top:"+t+"px;width:"+w+"px;height:"+h+"px"}
+  bx("pvwt",0,0,Wd,r.t);bx("pvwb",0,r.t+r.h,Wd,Hd-r.t-r.h);bx("pvwl",0,r.t,r.l,r.h);bx("pvwr",r.l+r.w,r.t,Wd-r.l-r.w,r.h);
+  $("pvo").style.cssText="left:"+r.l+"px;top:"+r.t+"px;width:"+r.w+"px;height:"+r.h+"px";
+  camClock();[].forEach.call(document.querySelectorAll(".pvh"),function(h){h.style.top=(r.t-22)+"px";h.children[0].textContent=$("chu").textContent;h.children[2].textContent=$("cht").textContent});
+  if(o.kind==="video"){var u1=URL.createObjectURL(o.blob);o.urls.push(u1);o.vsrc=u1;var u2=u1;if(o.fullBlob){u2=URL.createObjectURL(o.fullBlob);o.urls.push(u2)}pvMedia($("pvg"),"video",u2)}
+  else{pvMedia($("pvg"),"img",o.full);pvPrep(o)}
+  cam.classList.add("pv");pvSet(0);pvRest();stage.classList.add("camprev");pvLabels();
 }
 /* pre-render the three looks as image files, so saving is instant (iPhone needs it inside the tap) */
 function pvPrep(o){
@@ -867,17 +875,19 @@ function pvPrep(o){
   a.onload=b.onload=go;a.src=o.crop;b.src=o.full;
 }
 function pvFly(){
-  var src=$("pvc").firstChild;if(!src)return;
-  var f=document.createElement("div");f.id="pvfly";f.style.cssText="left:"+camR.l+"px;top:"+camR.t+"px;width:"+camR.w+"px;height:"+camR.h+"px";
-  var c=src.cloneNode(true);if(c.tagName==="VIDEO"){c.muted=true;c.loop=true;c.autoplay=true;var q=c.play();if(q&&q.catch)q.catch(function(){})}
-  f.appendChild(c);cam.appendChild(f);f.getBoundingClientRect();
-  f.style.transform="translateY("+(-(camR.t+camR.h*.95))+"px) scale(.84)";f.style.opacity="0";
-  setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f)},1000);
+  var o=pv;if(!o)return;
+  var sl=$("slit").getBoundingClientRect(),cr=cam.getBoundingClientRect(),mid=Math.round(sl.top-cr.top+sl.height*.5);
+  var clip=document.createElement("div");clip.id="pvclip";clip.style.top=mid+"px";
+  var f=document.createElement("div");f.id="pvfly";f.style.cssText="left:"+camR.l+"px;top:"+(camR.t-mid)+"px;width:"+camR.w+"px;height:"+camR.h+"px";
+  var e;if(o.kind==="video"){e=document.createElement("video");e.muted=true;e.loop=true;e.autoplay=true;e.setAttribute("playsinline","");e.src=o.vsrc;var q=e.play();if(q&&q.catch)q.catch(function(){})}else{e=document.createElement("img");e.src=o.crop}
+  f.appendChild(e);clip.appendChild(f);cam.appendChild(clip);f.getBoundingClientRect();
+  f.style.transform="translateY("+(-(camR.t-mid+camR.h)-8)+"px)";
+  setTimeout(function(){if(clip.parentNode)clip.parentNode.removeChild(clip)},1200);
 }
 function pvClose(){
   if(!pv)return;var o=pv;pv=null;setTimeout(function(){(o.urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(x){}})},1500);
   cam.classList.remove("pv","pv0","pv1","pv2");stage.classList.remove("camprev");
-  stage.classList.remove("camlight");setTimeout(function(){if(!pv){$("pvc").innerHTML="";$("pvf").innerHTML="";$("pvg").innerHTML=""}},300);pvLabels();
+  stage.classList.remove("camlight");setTimeout(function(){if(!pv){$("pvg").innerHTML=""}},300);pvLabels();
 }
 function pvUpload(){
   var o=pv;if(!o)return;
@@ -948,10 +958,17 @@ function addVideo(blob){
 
 $("cclose").onclick=function(){if(pv){pvClose();return}closeCam()};
 function camToggleClear(){cam.classList.toggle("clear");state.camClear=cam.classList.contains("clear");save();camSyncMode()}
-var pvX=0,pvY=0,pvD=false;
-cam.addEventListener("pointerdown",function(e){e.stopPropagation();pvX=e.clientX;pvY=e.clientY;pvD=true});
+var pvX=0,pvY=0,pvD=false,pvT=0,pvLX=0,pvLT=0,pvV=0,pvDir=0;
+cam.addEventListener("pointerdown",function(e){e.stopPropagation();pvX=pvLX=e.clientX;pvY=e.clientY;pvT=pvLT=Date.now();pvV=0;pvDir=0;pvD=!e.target.closest("button")})
+cam.addEventListener("pointermove",function(e){
+  if(!pv||!pvD||pv.mov)return;var dx=e.clientX-pvX,dy=e.clientY-pvY;
+  if(!pvDir){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;pvDir=1}
+  var now=Date.now();if(now>pvLT){pvV=.7*pvV+.3*((e.clientX-pvLX)/(now-pvLT))}pvLX=e.clientX;pvLT=now;
+  if(dx)pvPlace(dx>0?1:-1,Math.min(1,Math.abs(dx)/cam.clientWidth),false);
+});
 cam.addEventListener("wheel",function(e){e.stopPropagation();e.preventDefault()},{passive:false});
-cam.addEventListener("pointerup",function(e){if(pv){if(pvD&&!e.target.closest("button")){var dx=e.clientX-pvX,dy=e.clientY-pvY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2)pvGo(dx>0?1:-1)}pvD=false;return}pvD=false;if(e.target.closest("button"))return;var n=Date.now();if(n-camLast<320){camLast=0;flipCam()}else camLast=n});
+cam.addEventListener("pointerup",function(e){if(pv){if(pvD&&pvDir&&!pv.mov){var dx=e.clientX-pvX,d=dx>0?1:-1,p=Math.abs(dx)/cam.clientWidth;pvSettle(d,p>.3||(Math.abs(dx)>28&&Math.abs(pvV)>.55&&pvV*d>0))}pvD=false;pvDir=0;return}pvD=false;if(e.target.closest("button"))return;var n=Date.now();if(n-camLast<320){camLast=0;flipCam()}else camLast=n});
+cam.addEventListener("pointercancel",function(){if(pv&&pvD&&pvDir&&!pv.mov){pvSettle(1,false)}pvD=false;pvDir=0});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&camOpen)closeCam()});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&camOpen&&!rec)startCam()});
 window.addEventListener("resize",function(){if(camOpen)camLayout()});
