@@ -807,7 +807,7 @@ var FX=[
  {n:"FADED",L:[["screen","#3b3a40",.55],["saturation","#808080",.22],["soft-light","#ffd9b0",.2]]},
  {n:"SILVER",L:[["saturation","#808080",1],["screen","#34343a",.38]]},
  {n:"NOIR",L:[["saturation","#808080",1],["multiply","#bdbdbd",.5]],v:.5},
- {n:"8MM",L:[["soft-light","#ff8a2e",.4],["screen","#2a1a28",.5],["saturation","#808080",.28]],v:.42,g:.2}
+ {n:"8MM",L:[["soft-light","#ff8a2e",.55],["screen","#0b2236",.4],["saturation","#808080",.04]],v:.42,g:.2,h:1,d:1}
 ];
 var fxIdx=Math.max(0,Math.min(FX.length-1,(state.camFx|0))),FXTILE=null,FXURL="";
 function fxTile(){if(FXTILE)return FXTILE;var c=document.createElement("canvas");c.width=c.height=128;var x=c.getContext("2d"),d=x.createImageData(128,128);for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);FXURL=c.toDataURL("image/png");return FXTILE=c}
@@ -816,9 +816,24 @@ function fxApply(x,w,h,f){
   x.save();x.setTransform(1,0,0,1,0,0);
   f.L.forEach(function(l){x.globalCompositeOperation=l[0];x.globalAlpha=l[2];x.fillStyle=l[1];x.fillRect(0,0,w,h)});
   x.globalCompositeOperation="source-over";x.globalAlpha=1;
+  if(f.h)halate(x,w,h);
   if(f.v){var g=x.createRadialGradient(w/2,h/2,Math.min(w,h)*.28,w/2,h/2,Math.max(w,h)*.72);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,"+f.v+")");x.fillStyle=g;x.fillRect(0,0,w,h)}
   if(f.g){var k=w/380,rx=Math.random()*128|0,ry=Math.random()*128|0,p=x.createPattern(fxTile(),"repeat");x.globalCompositeOperation="soft-light";x.globalAlpha=Math.min(1,f.g*1.25);x.translate(-rx*k,-ry*k);x.scale(k,k);x.fillStyle=p;x.fillRect(0,0,(w+rx*k)/k+128,(h+ry*k)/k+128)}
+  if(f.d){x.globalCompositeOperation="source-over";var kk=w/380;for(var i=0;i<14;i++){x.globalAlpha=1;x.fillStyle=Math.random()<.65?"rgba(12,7,5,.55)":"rgba(255,238,215,.6)";x.beginPath();x.arc(Math.random()*w,Math.random()*h,(.4+Math.random()*1.1)*kk,0,6.2832);x.fill()}}
   x.restore();
+}
+/* film halation (8MM): the brightest parts of the picture bleed a warm orange-red glow into their surroundings. Built from two tiny copies of the picture (a tight one and a wide one), so it costs almost nothing */
+var HC={};
+function halate(x,w,h){
+  var a=Math.max(8,Math.round(w/12)),b=Math.max(8,Math.round(h/12)),k=a+"x"+b,o=HC[k];
+  if(!o){var t=document.createElement("canvas"),u=document.createElement("canvas");t.width=a;t.height=b;u.width=Math.max(4,Math.round(a/4));u.height=Math.max(4,Math.round(b/4));o=HC[k]={t:t,u:u,tx:t.getContext("2d"),ux:u.getContext("2d")}}
+  var tx=o.tx,ux=o.ux;tx.setTransform(1,0,0,1,0,0);tx.globalAlpha=1;tx.globalCompositeOperation="source-over";tx.imageSmoothingQuality="medium";
+  tx.drawImage(x.canvas,0,0,w,h,0,0,a,b);
+  tx.globalCompositeOperation="multiply";tx.drawImage(o.t,0,0);tx.drawImage(o.t,0,0);tx.fillStyle="#ff4a1c";tx.fillRect(0,0,a,b);
+  tx.globalCompositeOperation="source-over";
+  ux.setTransform(1,0,0,1,0,0);ux.globalAlpha=1;ux.globalCompositeOperation="source-over";ux.imageSmoothingQuality="medium";ux.drawImage(o.t,0,0,a,b,0,0,o.u.width,o.u.height);
+  x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation="screen";x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  x.globalAlpha=1;x.drawImage(o.u,0,0,w,h);x.globalAlpha=.8;x.drawImage(o.t,0,0,w,h);x.restore();
 }
 /* halation + glow for video: bright areas bleed a soft warm halo. Built from a tiny copy of the camera frame (cheap, nothing is read back from the big canvas), then spread over the picture */
 var GLC={};
@@ -844,6 +859,7 @@ function csDraw(v,front){
 function csRect(){return [camR.l/camR.W*CS.width,camR.t/camR.H*CS.height,camR.w/camR.W*CS.width,camR.h/camR.H*CS.height]}
 /* halation + glow for video: a tiny copy of the frame keeps only the bright parts, tints them warm, and is spread back over the picture */
 function glowMake(){
+  if(FX[fxIdx].h)return null;
   try{var gw=Math.max(8,Math.round(CS.width/10)),gh=Math.max(8,Math.round(CS.height/10));
   if(!GLm||GLm.width!==gw||GLm.height!==gh){GLm=document.createElement("canvas");GLm.width=gw;GLm.height=gh}
   var gx=GLm.getContext("2d");gx.setTransform(1,0,0,1,0,0);gx.globalAlpha=1;gx.globalCompositeOperation="source-over";
