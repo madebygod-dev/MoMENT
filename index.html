@@ -829,11 +829,11 @@ function halate(x,w,h){
   if(!o){var t=document.createElement("canvas"),u=document.createElement("canvas");t.width=a;t.height=b;u.width=Math.max(4,Math.round(a/4));u.height=Math.max(4,Math.round(b/4));o=HC[k]={t:t,u:u,tx:t.getContext("2d"),ux:u.getContext("2d")}}
   var tx=o.tx,ux=o.ux;tx.setTransform(1,0,0,1,0,0);tx.globalAlpha=1;tx.globalCompositeOperation="source-over";tx.imageSmoothingQuality="medium";
   tx.drawImage(x.canvas,0,0,w,h,0,0,a,b);
-  tx.globalCompositeOperation="multiply";tx.drawImage(o.t,0,0);tx.drawImage(o.t,0,0);tx.fillStyle="#ff5a2e";tx.fillRect(0,0,a,b);
+  tx.globalCompositeOperation="multiply";tx.drawImage(o.t,0,0);tx.fillStyle="#ff6a38";tx.fillRect(0,0,a,b);
   tx.globalCompositeOperation="source-over";
   ux.setTransform(1,0,0,1,0,0);ux.globalAlpha=1;ux.globalCompositeOperation="source-over";ux.imageSmoothingQuality="medium";ux.drawImage(o.t,0,0,a,b,0,0,o.u.width,o.u.height);
   x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation="screen";x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
-  x.globalAlpha=.85;x.drawImage(o.u,0,0,w,h);x.globalAlpha=.65;x.drawImage(o.t,0,0,w,h);x.restore();
+  x.globalAlpha=1;x.drawImage(o.u,0,0,w,h);x.globalAlpha=.9;x.drawImage(o.t,0,0,w,h);x.restore();
 }
 /* halation + glow for video: bright areas bleed a soft warm halo. Built from a tiny copy of the camera frame (cheap, nothing is read back from the big canvas), then spread over the picture */
 var GLC={};
