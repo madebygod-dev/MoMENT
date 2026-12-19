@@ -1252,12 +1252,16 @@ cam.addEventListener("pointerdown",function(e){if(pv||e.target.closest("button")
   if(pzCount()===2){var k=Object.keys(pzP),a=pzP[k[0]],b=pzP[k[1]];pzS={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:camZd};camPinchT=Date.now()}});
 cam.addEventListener("pointermove",function(e){
   if(!pzP[e.pointerId])return;pzP[e.pointerId]={x:e.clientX,y:e.clientY};
-  if(!pzS||pzCount()!==2||camUseUW||pv)return;
-  var k=Object.keys(pzP),a=pzP[k[0]],b=pzP[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y)||1,z=Math.max(1,Math.min(4,pzS.z*d/pzS.d));
+  if(!pzS||pzCount()!==2||pv)return;
+  var k=Object.keys(pzP),a=pzP[k[0]],b=pzP[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y)||1,ra=d/pzS.d;
+  /* 0.5x: pinch in from 1x switches to the ultra-wide lens, pinch out from 0.5x goes back to 1x (one switch per pinch; not while recording) */
+  if(camUseUW||pzS.sw){if(!rec&&!pzS.sw&&ra>1.25){pzS.sw=1;camZset(0)}return}
+  if(!rec&&pzS.z<=1.02&&ra<.8&&camZok()){pzS.sw=1;camZset(1);camPinchT=Date.now();return}
+  var z=Math.max(1,Math.min(4,pzS.z*ra));
   camZd=z;camPinchT=Date.now();$("bphoto").setAttribute("data-z",(Math.round(z*10)/10)+"\u00d7");
 });
 function pzEnd(e){if(!pzP[e.pointerId])return;delete pzP[e.pointerId];
-  if(pzS&&pzCount()<2){pzS=null;camPinchT=Date.now();camZi=camZd<1.5?0:(camZd<3?2:3)}}
+  if(pzS&&pzCount()<2){pzS=null;camPinchT=Date.now();camZi=camUseUW?1:(camZd<1.5?0:(camZd<3?2:3))}}
 cam.addEventListener("pointerup",pzEnd);cam.addEventListener("pointercancel",pzEnd);
 cam.addEventListener("wheel",function(e){e.stopPropagation();e.preventDefault()},{passive:false});
 cam.addEventListener("pointerup",function(e){if(pv){if(pvD&&pvDir&&!pv.mov){var dx=e.clientX-pvX,d=dx>0?1:-1,p=Math.abs(dx)/cam.clientWidth;pvSettle(d,p>.3||(Math.abs(dx)>28&&Math.abs(pvV)>.55&&pvV*d>0))}if(pvD&&!pvDir&&!e.target.closest("button"))pvPlayAll();pvD=false;pvDir=0;return}pvD=false;if(e.target.closest("button"))return;var n=Date.now();if(n-camPinchT<500){camLast=0;return}if(n-camLast<320){camLast=0;flipCam()}else camLast=n});
