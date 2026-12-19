@@ -1136,13 +1136,23 @@ function startRec(){
   camBusy=true;var mime=recMime(),r={chunks:[],t0:0,raf:0,timer:0,keep:true,mime:mime,tmr:0,mic:null};rec=r;
   var cv=document.createElement("canvas");cv.width=800;cv.height=640;var x=cv.getContext("2d"),front=cam.classList.contains("front");
   var cvF=document.createElement("canvas");cvF.width=480;cvF.height=2*Math.round(480*camR.H/camR.W/2);var xF=cvF.getContext("2d");r.cvF=cvF;r.cv=cv;[cv,cvF].forEach(function(c){c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c)});
+  /* the framed looks (white page / picture + outline) are recorded at the same time as the video, so saving needs no waiting */
+  var XW=540,XK=XW/camR.W,XH=2*Math.round(camR.H*XK/2),rc0=cam.getBoundingClientRect(),
+  XH_=[$("chu"),chead.children[1],$("cht")].map(function(el){var b=el.getBoundingClientRect();return{t:el.textContent,l:b.left-rc0.left,r:b.right-rc0.left,y:b.top-rc0.top+b.height/2}});
+  function xhdr(cx,st){cx.fillStyle=st===0?"#355794":"#8ea8ea";cx.font=(11*XK)+"px 'Archivo Black','Arial Black',Arial,sans-serif";cx.textBaseline="middle";
+    cx.textAlign="left";cx.fillText(XH_[0].t,XH_[0].l*XK,XH_[0].y*XK);cx.textAlign="center";cx.fillText(XH_[1].t,(XH_[1].l+XH_[1].r)/2*XK,XH_[1].y*XK);cx.textAlign="right";cx.fillText(XH_[2].t,XH_[2].r*XK,XH_[2].y*XK)}
+  r.ex=[0,1].map(function(st){var c=document.createElement("canvas");c.width=XW;c.height=XH;c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c);var cx=c.getContext("2d");if(st===0){cx.fillStyle="#fff";cx.fillRect(0,0,XW,XH);xhdr(cx,0)}return{st:st,c:c,x:cx,ch:[],done:true,mr:null}});
+  r.nf=0;
   var rts={l:0};
   function draw(){r.raf=requestAnimationFrame(draw);if(r.vf&&performance.now()-r.vf.last<150)return;drawF()}
   function drawF(){
     if(rec!==r)return;
     var v=cfg,vw=v.videoWidth,vh=v.videoHeight;if(vw){var W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh)*camZd,ox=(W-vw*s)/2,oy=(H-vh*s)/2,sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
       x.save();if(front){x.translate(800,0);x.scale(-1,1);sx=vw-sx-sw}x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,800,640);x.restore();fxApply(x,800,640,FX[fxIdx]);glowApply(x,800,640,v,sx,sy,sw,sh,front);
-      xF.save();var fx0=-ox/s;if(front){xF.translate(cvF.width,0);xF.scale(-1,1);fx0=vw-fx0-W/s}xF.drawImage(v,Math.max(0,fx0),Math.max(0,-oy/s),Math.min(W/s,vw),Math.min(H/s,vh),0,0,cvF.width,cvF.height);xF.restore();fxApply(xF,cvF.width,cvF.height,FX[fxIdx]);glowApply(xF,cvF.width,cvF.height,v,fx0,-oy/s,W/s,H/s,front);if(lvF.width){lvFx.drawImage(cv,0,0,lvF.width,lvF.height);lvBx.drawImage(cvF,0,0,lvB.width,lvB.height)}}
+      xF.save();var fx0=-ox/s;if(front){xF.translate(cvF.width,0);xF.scale(-1,1);fx0=vw-fx0-W/s}xF.drawImage(v,Math.max(0,fx0),Math.max(0,-oy/s),Math.min(W/s,vw),Math.min(H/s,vh),0,0,cvF.width,cvF.height);xF.restore();fxApply(xF,cvF.width,cvF.height,FX[fxIdx]);glowApply(xF,cvF.width,cvF.height,v,fx0,-oy/s,W/s,H/s,front);if(lvF.width){lvFx.drawImage(cv,0,0,lvF.width,lvF.height);lvBx.drawImage(cvF,0,0,lvB.width,lvB.height)}
+      r.nf++;
+      if(!r.xOff){var ea=r.ex[0],eb=r.ex[1];ea.x.drawImage(cv,camR.l*XK,camR.t*XK,camR.w*XK,camR.h*XK);
+        eb.x.drawImage(cvF,0,0,XW,XH);eb.x.strokeStyle="#fff";eb.x.lineWidth=2*XK;eb.x.strokeRect((camR.l+1)*XK,(camR.t+1)*XK,(camR.w-2)*XK,(camR.h-2)*XK);xhdr(eb.x,1)}}
   }
   lvSize();r.vf=vfcOn(cfg,drawF);draw();
   var vs=cv.captureStream?cv.captureStream():camStream;
@@ -1152,16 +1162,22 @@ function startRec(){
     var mr;try{mr=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000})}catch(e){try{mr=new MediaRecorder(new MediaStream(tracks))}catch(e2){camBusy=false;cancelAnimationFrame(r.raf);vfcOff(r.vf,cfg);rec=null;toast("Recording isn't available here yet.");return}}
     r.mr=mr;mr.ondataavailable=function(e){if(e.data&&e.data.size)r.chunks.push(e.data)};
     r.fullDone=true;r.chunksF=[];try{var vsF=cvF.captureStream(),tF=vsF.getVideoTracks().slice();if(mic)mic.getAudioTracks().forEach(function(t){tF.push(t)});var mrF=new MediaRecorder(new MediaStream(tF),mime?{mimeType:mime,videoBitsPerSecond:1500000}:{videoBitsPerSecond:1500000});r.mrF=mrF;r.fullDone=false;mrF.ondataavailable=function(e){if(e.data&&e.data.size)r.chunksF.push(e.data)};mrF.onstop=function(){r.fullDone=true;fin()}}catch(eF){r.mrF=null;r.fullDone=true}
+    r.ex.forEach(function(e){try{var ts=e.c.captureStream().getVideoTracks().slice();if(mic)mic.getAudioTracks().forEach(function(t){ts.push(t)});var m=new MediaRecorder(new MediaStream(ts),mime?{mimeType:mime,videoBitsPerSecond:1800000}:{videoBitsPerSecond:1800000});e.mr=m;e.done=false;m.ondataavailable=function(ev){if(ev.data&&ev.data.size)e.ch.push(ev.data)};m.onstop=function(){e.done=true;fin()}}catch(ex){e.mr=null;e.done=true}});
     function fin(){
-      if(!(r.mainDone&&r.fullDone)||!r.keep||r.shown)return;r.shown=true;
+      if(!(r.mainDone&&r.fullDone&&r.ex.every(function(e){return e.done}))||!r.keep||r.shown)return;r.shown=true;
       var blob=new Blob(r.chunks,{type:(mr.mimeType||mime||"video/mp4").split(";")[0]});
       if(blob.size<2000||r.el2<500){toast("Hold a little longer to record a video.");return}
       var fb=null;if(r.mrF&&r.chunksF.length){fb=new Blob(r.chunksF,{type:blob.type});if(fb.size<2000)fb=null}
-      pvShow({kind:"video",blob:blob,fullBlob:fb,poster:r.poster,posterC:r.posterC})}
+      var vo=[null,null,null];if(!r.xOff)r.ex.forEach(function(e){if(e.ch.length){var eb=new Blob(e.ch,{type:blob.type});if(eb.size>2000)vo[e.st]=eb}});
+      pvShow({kind:"video",blob:blob,fullBlob:fb,poster:r.poster,posterC:r.posterC,vout:vo})}
     r.fin=fin;
-    mr.onstop=function(){cancelAnimationFrame(r.raf);vfcOff(r.vf,cfg);[r.cv,r.cvF].forEach(function(c){if(c&&c.parentNode)c.parentNode.removeChild(c)});clearInterval(r.tmr);clearTimeout(r.timer);if(r.mic)r.mic.getTracks().forEach(function(t){t.stop()});
+    mr.onstop=function(){cancelAnimationFrame(r.raf);vfcOff(r.vf,cfg);[r.cv,r.cvF].concat(r.ex.map(function(e){return e.c})).forEach(function(c){if(c&&c.parentNode)c.parentNode.removeChild(c)});clearInterval(r.tmr);clearInterval(r.gT);clearTimeout(r.timer);if(r.mic)r.mic.getTracks().forEach(function(t){t.stop()});
       r.el2=Date.now()-r.t0;rec=null;lvSize();cam.classList.remove("rec");stage.classList.remove("camrec");camBusy=false;r.mainDone=true;fin()};
-    r.t0=Date.now();mr.start(250);if(r.mrF)try{r.mrF.start(250)}catch(eS){r.mrF=null;r.fullDone=true}cam.classList.add("rec");stage.classList.add("camrec");camBusy=false;camLabels();
+    r.t0=Date.now();mr.start(250);if(r.mrF)try{r.mrF.start(250)}catch(eS){r.mrF=null;r.fullDone=true}
+    r.ex.forEach(function(e){if(e.mr)try{e.mr.start(250)}catch(eS2){e.mr=null;e.done=true}});
+    /* watch the speed the whole time: if this phone can't hold ~30 frames a second with the extra looks, drop them (saving then adds the frame afterwards) so the video itself stays smooth */
+    var gl=r.nf,gt=Date.now(),bad=0;r.gT=setInterval(function(){if(rec!==r||r.xOff){clearInterval(r.gT);return}var n=Date.now(),fps=(r.nf-gl)*1000/Math.max(1,n-gt);gl=r.nf;gt=n;bad=fps<26?bad+1:0;
+      if(bad>=2||fps<18){r.xOff=true;clearInterval(r.gT);r.ex.forEach(function(e){e.off=true;try{if(e.mr&&e.mr.state!=="inactive"){e.mr.onstop=function(){e.done=true};e.mr.stop()}else e.done=true}catch(x){e.done=true}})}},800);cam.classList.add("rec");stage.classList.add("camrec");camBusy=false;camLabels();
     $("crec").lastChild.textContent=recTime(VMAX);r.tmr=setInterval(function(){$("crec").lastChild.textContent=recTime(Math.max(0,VMAX-Math.floor((Date.now()-r.t0)/1000)))},250);
     r.timer=setTimeout(function(){stopRec(true)},VMAX*1000);
   }
@@ -1172,9 +1188,10 @@ function startRec(){
 function stopRec(keep){
   var r=rec;if(!r)return;r.keep=keep;
   try{if(r.cvF&&keep){r.poster=r.cvF.toDataURL("image/jpeg",.85);r.posterC=r.cv.toDataURL("image/jpeg",.85)}}catch(ep){}
-  if(keep&&r.mr){clearTimeout(r.fto);r.fto=setTimeout(function(){if(r.shown)return;if(!r.fullDone){r.fullDone=true;r.mrF=null}if(!r.mainDone){r.mainDone=true;r.el2=Date.now()-r.t0;rec=null;cam.classList.remove("rec");stage.classList.remove("camrec");camBusy=false;camLabels()}if(r.fin)r.fin()},3500)}
+  if(keep&&r.mr){clearTimeout(r.fto);r.fto=setTimeout(function(){if(r.shown)return;if(!r.fullDone){r.fullDone=true;r.mrF=null}r.ex.forEach(function(e){e.done=true});if(!r.mainDone){r.mainDone=true;r.el2=Date.now()-r.t0;rec=null;cam.classList.remove("rec");stage.classList.remove("camrec");camBusy=false;camLabels()}if(r.fin)r.fin()},3500)}
   if(!r.mr){cancelAnimationFrame(r.raf);vfcOff(r.vf,cfg);rec=null;cam.classList.remove("rec");stage.classList.remove("camrec");camBusy=false;return}
   try{if(r.mrF&&r.mrF.state!=="inactive")r.mrF.stop()}catch(e0){r.fullDone=true}
+  r.ex.forEach(function(e){try{if(e.mr&&e.mr.state!=="inactive"&&!e.off)e.mr.stop()}catch(x){e.done=true}});
   try{if(r.mr.state!=="inactive")r.mr.stop()}catch(e){rec=null;cam.classList.remove("rec");stage.classList.remove("camrec");camBusy=false}
   camLabels();
 }
