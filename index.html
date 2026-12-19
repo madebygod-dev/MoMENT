@@ -1349,6 +1349,18 @@ var nmode=false,notifLast=null,nfresh={};
 var NRX=["Love","Fire","Wow","Haha","Amazed"];
 function avOf(P){return rollInfo(P).av||monoAv(P)}
 function addNotif(n){state.notifs=state.notifs||[];n.id=(state.nid=(state.nid||0)+1);n.unread=true;if(searching&&nmode){nfresh[n.id]=1;n.unread=false}state.notifs.unshift(n);if(state.notifs.length>40)state.notifs.length=40;if(n.type==="add")state.nview=(state.nview||0)+1;save();updateBell();if(searching&&nmode)updateSearch();else flashPill()}
+/* first-frame picture of a video (used for notification thumbnails) */
+var VTH={},VBLANK="data:image/gif;base64,R0lGODlhAQABAIAAAMLCwgAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
+function vthumb(k,cb){
+  if(VTH[k]){cb(VTH[k]);return}
+  var v=document.createElement("video"),done=false;v.muted=true;v.defaultMuted=true;v.preload="auto";v.setAttribute("playsinline","");v.setAttribute("muted","");
+  function fin(u){if(done)return;done=true;if(u)VTH[k]=u;try{v.removeAttribute("src");v.load()}catch(e){}cb(u)}
+  function grab(){try{if(!v.videoWidth)return;var w=v.videoWidth,h=v.videoHeight,sc=Math.min(1,240/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*sc);c.height=Math.round(h*sc);c.getContext("2d").drawImage(v,0,0,c.width,c.height);fin(c.toDataURL("image/jpeg",.82))}catch(e){fin(null)}}
+  v.addEventListener("loadeddata",function(){try{v.currentTime=.001}catch(e){grab()}});
+  v.addEventListener("seeked",grab);v.addEventListener("error",function(){fin(null)});
+  setTimeout(function(){if(!done){grab();fin(null)}},5000);
+  v.src=vsrc(k);try{v.load()}catch(e){}
+}
 function genNotif(kind,ft){
   var ps=PEOPLE.concat(DEMOS),r=Math.random,P=ps[Math.floor(r()*ps.length)];
   if(kind==="add"){var have={};(state.notifs||[]).forEach(function(n){if(n.type==="add")have[n.h]=1});var p2=ps.filter(function(x){return !have[x.h]});if(!p2.length)kind="react";else P=p2[Math.floor(r()*p2.length)]}
@@ -1389,7 +1401,7 @@ function updateNotif(){
     tx.appendChild(el("small",ago(n.t)));
     row.appendChild(av);row.appendChild(tx);
     if(n.type==="react"){if(!mine)mine=rollFrames(MEP);var f=null;for(var i=0;i<mine.length;i++)if(mine[i].t===n.ft){f=mine[i];break}
-      if(f){var th=el("img");th.className="nth";th.alt="";th.src=f.src||pool()[f.pi];styleMedia(th,f);row.appendChild(th)}}
+      if(f){var th=el("img");th.className="nth";th.alt="";if(f.k!=null){th.src=VTH[f.k]||VBLANK;if(!VTH[f.k])vthumb(f.k,function(u){if(u)th.src=u})}else th.src=f.src||pool()[f.pi];styleMedia(th,f);row.appendChild(th)}}
     if(n.unread||nfresh[n.id]){var dd=el("span");dd.className="nd";row.appendChild(dd)}
     row.onclick=function(e){
       var who=e.target.closest(".nav,.ntx b"),ft=n.ft;closeSearch();
