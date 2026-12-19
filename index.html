@@ -171,7 +171,7 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .camon #ttl{color:#fff}
 .camon.camlight #ttl{color:#111}
 #pvclip{position:absolute;left:0;right:0;bottom:0;overflow:hidden;z-index:2;pointer-events:none}
-#pvfly{position:absolute;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25);will-change:transform;transition:transform .95s cubic-bezier(.45,.05,.72,.6)}
+#pvfly{position:absolute;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25);will-change:transform,clip-path;transform-origin:50% 0}
 #pvfly img,#pvfly video{width:100%;height:100%;object-fit:cover;display:block}
 .camprev #shutter,.camprev.camon #shutter{background:#adc3e9;border-color:#adc3e9;box-shadow:none;transition:background .35s ease,border-color .35s ease,box-shadow .35s ease}
 .camprev #shutter i,.camprev.camon #shutter i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V5M5.5 11.5L12 5l6.5 6.5'/%3E%3C/svg%3E") center/50px no-repeat;box-shadow:none;border-radius:0;transform:none}
@@ -1004,8 +1004,14 @@ function pvFly(){
   var f=document.createElement("div");f.id="pvfly";f.style.cssText="left:"+camR.l+"px;top:"+(camR.t-mid)+"px;width:"+camR.w+"px;height:"+camR.h+"px";
   var e;if(o.kind==="video"){e=document.createElement("video");e.muted=true;e.loop=true;e.autoplay=true;e.setAttribute("playsinline","");e.src=o.vsrc;var q=e.play();if(q&&q.catch)q.catch(function(){})}else{e=document.createElement("img");e.src=o.crop}
   f.appendChild(e);clip.appendChild(f);cam.appendChild(clip);f.getBoundingClientRect();
-  f.style.transform="translateY("+(-(camR.t-mid+camR.h)-8)+"px)";
-  setTimeout(function(){if(clip.parentNode)clip.parentNode.removeChild(clip)},1200);
+  /* vacuum: the picture pinches into a funnel, stretches toward the slot, then gets sucked in fast (accelerating) */
+  var top=camR.t-mid,end=-(top+camR.h*.22)-10,P=function(a,b,c,d){return "polygon("+a+"% 0,"+b+"% 0,"+c+"% 100%,"+d+"% 100%)"};
+  var kf=[{transform:"translateY(0) scale(1,1)",clipPath:P(0,100,100,0),offset:0},
+          {transform:"translateY("+(end*.08)+"px) scale(.97,1.04)",clipPath:P(4,96,100,0),offset:.22},
+          {transform:"translateY("+(end*.45)+"px) scale(.72,.8)",clipPath:P(26,74,100,0),offset:.6},
+          {transform:"translateY("+end+"px) scale(.06,.22)",clipPath:P(50,50,100,0),offset:1}];
+  try{f.animate(kf,{duration:560,easing:"cubic-bezier(.55,0,.95,.5)",fill:"forwards"})}catch(x){f.style.transform="translateY("+end+"px) scale(.06,.22)"}
+  setTimeout(function(){if(clip.parentNode)clip.parentNode.removeChild(clip)},800);
 }
 function pvClose(){
   if(!pv)return;var o=pv;pv=null;if(camOpen)pvPop(false);setTimeout(function(){(o.urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(x){}})},1500);
