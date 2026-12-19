@@ -112,11 +112,28 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 /* camera section: the REAL dock shutter + right button stay put (same size/place as home); everything else fades */
 .camon #dock{z-index:45}
 .camon #tabs{opacity:0;pointer-events:none;transition:opacity .35s ease}
-.camon #row>#bphoto{opacity:0;pointer-events:none;transform:translateX(85px) scale(.08,.3);transition:transform .55s cubic-bezier(.6,-.35,.75,.3),opacity .4s ease .05s}
+.camon #bphoto svg,.camon #bphoto img{opacity:0}
+#bphoto svg,#bphoto img{transition:opacity .3s ease}
 #bvideo svg,#bvideo img{transition:opacity .3s ease}
 .camon #bvideo svg,.camon #bvideo img{opacity:0}
-.camon #bvideo{border:2px solid #fff;background:rgba(255,255,255,.10);box-shadow:inset 0 4px 7px rgba(255,255,255,.45),0 3px 12px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:#fff}
-.camon.camclear #bvideo{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.camon #bphoto{border:2px solid #fff;background:rgba(255,255,255,.10);box-shadow:inset 0 4px 7px rgba(255,255,255,.45),0 3px 12px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:#fff}
+.camon.camclear #bphoto{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.camon #bvideo{border:2px solid transparent;background:rgba(52,52,56,.52) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 9.5a8.5 8.5 0 0 1 14.6-3.2L20.5 9M20.5 4v5h-5M20.5 14.5a8.5 8.5 0 0 1-14.6 3.2L3.5 15M3.5 20v-5h5'/%3E%3C/svg%3E") center/27px no-repeat;box-shadow:0 3px 12px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:#fff}
+/* filter picker: takes the place of the Discover / Rolls / Events tabs while the camera is open */
+#ftabs{position:absolute;left:0;top:0;border-radius:999px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s ease;touch-action:pan-x}
+.camon:not(.camprev) #ftabs{opacity:1;pointer-events:auto}
+.camrec #ftabs{opacity:.4;pointer-events:none}
+#fhl{position:absolute;left:50%;top:4px;bottom:4px;width:84px;margin-left:-42px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#fsc{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+#fsc::-webkit-scrollbar{display:none}
+.fi{flex:none;width:84px;height:100%;scroll-snap-align:center;border:0;background:transparent;color:#fff;font:600 12px system-ui,-apple-system,sans-serif;letter-spacing:.7px;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.45);transition:color .18s ease;padding:0}
+.fi.on{color:var(--ink);text-shadow:none}
+/* live filter look over the camera picture (same recipe as the one baked into photos and videos) */
+#cfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#cfx>i{position:absolute;inset:0;display:block}
+#cfx>i.fg{background-size:128px 128px;animation:fxg .5s steps(1) infinite}
+@keyframes fxg{0%{background-position:0 0}20%{background-position:-37px 21px}40%{background-position:19px -53px}60%{background-position:-64px -9px}80%{background-position:41px 33px}}
+#cam.pv #cfx{display:none}
 .camon.light #shutter,.camon #shutter{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.07) 55%,rgba(0,0,0,.10));border-color:rgba(255,255,255,.34);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -12px 22px rgba(0,0,0,.14),0 8px 26px rgba(0,0,0,.28)}
 #shutter i{transition:transform .14s ease,background .5s ease,border-radius .25s ease,box-shadow .5s}
 .camon.light #shutter i,.camon #shutter i{background:#d8d8d8;box-shadow:0 1px 3px rgba(0,0,0,.25)}
@@ -394,6 +411,7 @@ li:first-child>.nrow{border-top:0}
     <div id="cam" role="dialog" aria-label="Camera" aria-hidden="true">
       <video id="cbg" playsinline muted autoplay></video>
       <div id="crect"><video id="cfg" playsinline muted autoplay></video></div>
+      <div id="cfx"></div>
       <div id="pv"><div id="pvg"></div><div id="pvk"></div><div class="pvl" id="pvW"><i id="pvwt"></i><i id="pvwb"></i><i id="pvwl"></i><i id="pvwr"></i><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div><div class="pvl" id="pvF"><div id="pvo"></div><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div></div>
       <div id="chead"><span id="chu"></span><span>MoMENT</span><span id="cht"></span></div>
       <button id="cclose" class="glass" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button>
@@ -405,6 +423,7 @@ li:first-child>.nrow{border-top:0}
     <div id="dock">
       <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button></div>
       <div id="tabs" class="glass"></div>
+      <div id="ftabs" class="glass" aria-label="Filters"><div id="fhl"></div><div id="fsc" role="listbox"></div></div>
     </div>
   </main>
 </div>
@@ -707,7 +726,7 @@ stage.addEventListener("pointerdown",function(e){
     if(e.target.closest("#slot,#dock"))return;
     rdrag={y:e.clientY,last:e.clientY,id:e.pointerId,moved:false};return;
   }
-  if(e.target.closest("button,#slot"))return;
+  if(e.target.closest("button,#slot,#ftabs"))return;
   var wg=!!glideRaf;clearTimeout(peekTimer);stopGlide();rolling=false;drag={y:e.clientY,x:e.clientX,t0:e.timeStamp,mv:0,gl:wg,p:pull,s:[[e.timeStamp,e.clientY]]};stage.setPointerCapture(e.pointerId);
 });
 stage.addEventListener("pointermove",function(e){
@@ -775,8 +794,54 @@ noCam();
 /* ---------- camera section ---------- */
 var camzT=0,cam=$("cam"),cbg=$("cbg"),cfg=$("cfg"),crect=$("crect"),chead=$("chead"),camStream=null,camFacing="environment",camOpen=false,camBusy=false,camClockT=0,camGen=0,camLast=0,camR={l:8,t:0,w:0,h:0};
 if(state.camClear)cam.classList.add("clear");
-var vLab=$("bvideo").getAttribute("aria-label"),sLab=$("shutter").getAttribute("aria-label");
-function camSyncMode(){var c=cam.classList.contains("clear");stage.classList.toggle("camclear",c);if(camOpen){var b=$("bvideo");b.setAttribute("aria-pressed",c?"true":"false");b.setAttribute("aria-label",c?"Blur the area around the frame":"Clear view")}}
+var pLab=$("bphoto").getAttribute("aria-label"),vLab=$("bvideo").getAttribute("aria-label"),sLab=$("shutter").getAttribute("aria-label");
+/* ---- filters: each look is a list of layers [blend mode, colour, strength] + optional vignette (v) and grain (g). The same recipe is shown live (CSS blend layers) and baked into photos/videos (canvas blend modes) ---- */
+var FX=[
+ {n:"ORIGINAL",L:[]},
+ {n:"NOSTALGIA",L:[["soft-light","#ff9a3c",.32],["screen","#2b1f14",.42],["saturation","#808080",.14]],g:.16},
+ {n:"GOLDEN",L:[["soft-light","#ffa22e",.55],["multiply","#fff1dc",.55],["screen","#241609",.3]],v:.18},
+ {n:"COASTAL",L:[["soft-light","#2f7fe0",.4],["screen","#0e1a26",.4],["saturation","#808080",.1]]},
+ {n:"FADED",L:[["screen","#3b3a40",.55],["saturation","#808080",.22],["soft-light","#ffd9b0",.2]],g:.1},
+ {n:"SILVER",L:[["saturation","#808080",1],["screen","#34343a",.38]],g:.14},
+ {n:"NOIR",L:[["saturation","#808080",1],["multiply","#bdbdbd",.5]],v:.5,g:.3},
+ {n:"8MM",L:[["soft-light","#ff8a2e",.4],["screen","#2a1a28",.5],["saturation","#808080",.28]],v:.42,g:.42}
+];
+var fxIdx=Math.max(0,Math.min(FX.length-1,(state.camFx|0))),FXTILE=null,FXURL="";
+function fxTile(){if(FXTILE)return FXTILE;var c=document.createElement("canvas");c.width=c.height=128;var x=c.getContext("2d"),d=x.createImageData(128,128);for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);FXURL=c.toDataURL("image/png");return FXTILE=c}
+function fxApply(x,w,h,f){
+  if(!f||!(f.L.length||f.v||f.g))return;
+  x.save();x.setTransform(1,0,0,1,0,0);
+  f.L.forEach(function(l){x.globalCompositeOperation=l[0];x.globalAlpha=l[2];x.fillStyle=l[1];x.fillRect(0,0,w,h)});
+  x.globalCompositeOperation="source-over";x.globalAlpha=1;
+  if(f.v){var g=x.createRadialGradient(w/2,h/2,Math.min(w,h)*.28,w/2,h/2,Math.max(w,h)*.72);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,"+f.v+")");x.fillStyle=g;x.fillRect(0,0,w,h)}
+  if(f.g){var k=w/380,rx=Math.random()*128|0,ry=Math.random()*128|0,p=x.createPattern(fxTile(),"repeat");x.globalCompositeOperation="soft-light";x.globalAlpha=Math.min(1,f.g*1.25);x.translate(-rx*k,-ry*k);x.scale(k,k);x.fillStyle=p;x.fillRect(0,0,(w+rx*k)/k+128,(h+ry*k)/k+128)}
+  x.restore();
+}
+function fxLive(){
+  var d=$("cfx"),f=FX[fxIdx];d.innerHTML="";if(!f)return;
+  f.L.forEach(function(l){var i=document.createElement("i");i.style.cssText="mix-blend-mode:"+l[0]+";background:"+l[1]+";opacity:"+l[2];d.appendChild(i)});
+  if(f.v){var v=document.createElement("i");v.style.cssText="background:radial-gradient(ellipse at center,rgba(0,0,0,0) 36%,rgba(0,0,0,"+f.v+") 100%)";d.appendChild(v)}
+  if(f.g){fxTile();var g=document.createElement("i");g.className="fg";g.style.cssText="mix-blend-mode:soft-light;opacity:"+Math.min(1,f.g*1.25)+";background-image:url("+FXURL+")";d.appendChild(g)}
+}
+var fxSaveT=0,fxScrollT=0;
+function fxSet(i,fromScroll){
+  if(i===fxIdx&&fromScroll)return;fxIdx=i;
+  [].forEach.call($("fsc").children,function(b,j){b.classList.toggle("on",j===i);b.setAttribute("aria-selected",j===i?"true":"false")});
+  fxLive();clearTimeout(fxSaveT);fxSaveT=setTimeout(function(){state.camFx=fxIdx;save()},500);
+}
+function fxBuild(){
+  var sc=$("fsc");if(sc.children.length)return;
+  FX.forEach(function(f,i){var b=document.createElement("button");b.type="button";b.className="fi";b.textContent=f.n;b.setAttribute("role","option");b.onclick=function(){sc.scrollTo({left:i*84,behavior:"smooth"})};sc.appendChild(b)});
+  sc.addEventListener("scroll",function(){var i=Math.max(0,Math.min(FX.length-1,Math.round(sc.scrollLeft/84)));fxSet(i,true)},{passive:true});
+}
+function fxOpen(){
+  fxBuild();var t=$("tabs"),f=$("ftabs");
+  f.style.left=t.offsetLeft+"px";f.style.top=t.offsetTop+"px";f.style.width=t.offsetWidth+"px";f.style.height=t.offsetHeight+"px";
+  var sc=$("fsc");sc.style.paddingLeft=sc.style.paddingRight=Math.max(0,(t.offsetWidth-84)/2)+"px";
+  sc.style.scrollSnapType="none";sc.scrollLeft=fxIdx*84;requestAnimationFrame(function(){sc.style.scrollSnapType="x mandatory"});
+  fxIdx=Math.max(0,Math.min(FX.length-1,fxIdx));fxSet(fxIdx,false);
+}
+function camSyncMode(){var c=cam.classList.contains("clear");stage.classList.toggle("camclear",c);if(camOpen){var b=$("bphoto");b.setAttribute("aria-pressed",c?"true":"false");b.setAttribute("aria-label",c?"Blur the area around the frame":"Clear view");$("bvideo").setAttribute("aria-label","Flip camera");$("bvideo").setAttribute("aria-pressed","false")}}
 function camLabels(){var vm=cam.classList.contains("vid");$("shutter").setAttribute("aria-label",rec?"Stop recording":(vm?"Record video":"Take photo"))}
 function camLayout(){
   var W=cam.clientWidth,H=cam.clientHeight;if(!W||!H)return;
@@ -813,11 +878,11 @@ function camNone(){cam.classList.add("nocam");cam.classList.remove("front");if(c
 function openCam(){
   if(camOpen)return;if(searching)closeSearch();closeRx();
   camOpen=true;var vm=mode==="video";cam.classList.toggle("vid",vm);cam.classList.remove("rec");stage.classList.remove("camrec");stage.classList.remove("camrec");stage.classList.add("camon","camz");clearTimeout(camzT);camSyncMode();camLabels();cam.classList.add("open");cam.setAttribute("aria-hidden","false");
-  camLayout();camClock();clearInterval(camClockT);camClockT=setInterval(camClock,15000);
+  fxOpen();camLayout();camClock();clearInterval(camClockT);camClockT=setInterval(camClock,15000);
   startCam();
 }
 function closeCam(){
-  if(!camOpen)return;if(pv)pvClose();if(rec)stopRec(false);camOpen=false;stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");
+  if(!camOpen)return;if(pv)pvClose();if(rec)stopRec(false);camOpen=false;stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");var bp=$("bphoto");bp.setAttribute("aria-label",pLab);bp.setAttribute("aria-pressed",mode==="photo"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");
   clearInterval(camClockT);var g=camGen;clearTimeout(camzT);camzT=setTimeout(function(){if(!camOpen)stage.classList.remove("camz")},720);setTimeout(function(){if(!camOpen&&g===camGen)stopCam()},700);
 }
 function flipCam(){if(rec||pv)return;camFacing=camFacing==="environment"?"user":"environment";startCam()}
@@ -829,12 +894,12 @@ function camShoot(){
     var sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
     var front=cam.classList.contains("front"),c=document.createElement("canvas");c.width=800;c.height=640;var x=c.getContext("2d");
     if(front){x.translate(800,0);x.scale(-1,1);sx=vw-sx-sw}
-    x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,800,640);
+    x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,800,640);fxApply(x,800,640,FX[fxIdx]);
     url=c.toDataURL("image/jpeg",.84);
     var fc=document.createElement("canvas");fc.width=1080;fc.height=Math.round(1080*H/W);var fx=fc.getContext("2d");
     if(front){fx.translate(fc.width,0);fx.scale(-1,1)}
     var fsx=-ox/s,fsy=-oy/s;if(front)fsx=vw-fsx-W/s;
-    fx.drawImage(v,Math.max(0,fsx),Math.max(0,fsy),Math.min(W/s,vw),Math.min(H/s,vh),0,0,fc.width,fc.height);
+    fx.drawImage(v,Math.max(0,fsx),Math.max(0,fsy),Math.min(W/s,vw),Math.min(H/s,vh),0,0,fc.width,fc.height);fxApply(fx,fc.width,fc.height,FX[fxIdx]);
     full=fc.toDataURL("image/jpeg",.9);
   }else{url=demo(Math.random()*360|0);full=url}
   var f=$("cflash");f.style.transition="none";f.style.opacity=.85;requestAnimationFrame(function(){f.style.transition="opacity .4s";f.style.opacity=0});
@@ -944,8 +1009,8 @@ function startRec(){
   var cvF=document.createElement("canvas");cvF.width=540;cvF.height=2*Math.round(540*camR.H/camR.W/2);var xF=cvF.getContext("2d");r.cvF=cvF;r.cv=cv;[cv,cvF].forEach(function(c){c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c)});
   function draw(){
     var v=cfg,vw=v.videoWidth,vh=v.videoHeight;if(vw){var W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2,sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
-      x.save();if(front){x.translate(960,0);x.scale(-1,1);sx=vw-sx-sw}x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,960,768);x.restore();
-      xF.save();var fx0=-ox/s;if(front){xF.translate(cvF.width,0);xF.scale(-1,1);fx0=vw-fx0-W/s}xF.drawImage(v,Math.max(0,fx0),Math.max(0,-oy/s),Math.min(W/s,vw),Math.min(H/s,vh),0,0,cvF.width,cvF.height);xF.restore()}
+      x.save();if(front){x.translate(960,0);x.scale(-1,1);sx=vw-sx-sw}x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,960,768);x.restore();fxApply(x,960,768,FX[fxIdx]);
+      xF.save();var fx0=-ox/s;if(front){xF.translate(cvF.width,0);xF.scale(-1,1);fx0=vw-fx0-W/s}xF.drawImage(v,Math.max(0,fx0),Math.max(0,-oy/s),Math.min(W/s,vw),Math.min(H/s,vh),0,0,cvF.width,cvF.height);xF.restore();fxApply(xF,cvF.width,cvF.height,FX[fxIdx])}
     r.raf=requestAnimationFrame(draw)}
   draw();
   var vs=cv.captureStream?cv.captureStream(30):camStream;
@@ -1039,8 +1104,8 @@ function setMode(m){
   try{parent.postMessage({momentMode:m},"*")}catch(e){}
 }
 $("bprofile").onclick=function(e){e.stopPropagation();if(eventView&&eventView.roll)return;enterRoll(MEP)};
-$("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();return}setMode("photo")};
-$("bvideo").onclick=function(){if(camOpen){if(pv)pvSave();else camToggleClear();return}setMode("video")};
+$("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();else camToggleClear();return}setMode("photo")};
+$("bvideo").onclick=function(){if(camOpen){if(pv)pvSave();else if(!rec){var bv=$("bvideo");if(bv.animate)try{bv.animate([{transform:"rotate(0)"},{transform:"rotate(180deg)"}],{duration:420,easing:"cubic-bezier(.3,.8,.3,1)"})}catch(e){}flipCam()}return}setMode("video")};
 var PEOPLE=[
  {n:"Maya Okafor",h:"maya.o",f:1,c:128,k:9},{n:"Jordan Reyes",h:"jreyes",f:1,c:94,k:3},{n:"Tariq Bell",h:"tariqb",f:1,c:61,k:7},
  {n:"Lena Fischer",h:"lenaf",f:1,c:203,k:8},{n:"Sam Adeyemi",h:"sam.ade",f:1,c:47,k:2},{n:"Noor Haddad",h:"noorh",f:1,c:156,k:5},
