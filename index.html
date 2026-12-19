@@ -90,8 +90,8 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .fr video{background:#000}
 .end{margin:16px 0 6px;text-align:center;font:500 12px system-ui,sans-serif;color:#77756f}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
-#cam{position:absolute;inset:0;z-index:40;background:#0b0b0c;opacity:0;visibility:hidden;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;--mx:1;--zs:1.08;transition:opacity .5s ease,visibility 0s .5s}
-#cam.open{opacity:1;visibility:visible;transition:opacity .5s ease}
+#cam{position:absolute;inset:0;z-index:40;background:#0b0b0c;visibility:hidden;transform:translateX(-102%);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;--mx:1;--zs:1.08;transition:transform .62s cubic-bezier(.65,.02,.2,1),visibility 0s .62s}
+#cam.open{visibility:visible;transform:none;transition:transform .62s cubic-bezier(.65,.02,.2,1)}
 #cam.front{--mx:-1}
 #cam.clear{--zs:1}
 #cam video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease,filter .45s ease,transform .45s ease;pointer-events:none}
@@ -103,8 +103,8 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 #crect{position:absolute;overflow:hidden;background:rgba(0,0,0,.001)}
 #crect::after{content:"";position:absolute;inset:0;border:1.5px solid #fff;pointer-events:none}
 #chead{position:absolute;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-end;height:16px;font:400 11px/1 "Archivo Black",Arial Black,Arial,sans-serif;letter-spacing:.2px;color:#355794;pointer-events:none;white-space:nowrap}
-#cclose{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 12px);width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer}
-#crec{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 20px);transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 14px/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+#cclose{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 76px);width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer}
+#crec{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 84px);transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 14px/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
 #cam.rec #crec{display:flex}
 #crec b{width:9px;height:9px;border-radius:50%;background:#ff2b2b;animation:recp 1s ease-in-out infinite}
 @keyframes recp{50%{opacity:.25}}
@@ -124,6 +124,15 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .camon.camrec #shutter i{border-radius:16px;transform:scale(.62)}
 
 
+
+/* camera roll: the feed rolls off to the right, the camera rolls in from the left; the dispenser (slot bar + title) and the dock buttons stay */
+.camon #win{transform:translateX(104%)}
+.camon #hint{opacity:0!important;pointer-events:none}
+.camz #slot{z-index:41}
+.camon #slot{height:calc(var(--sat) + 62px);pointer-events:none}
+.camon #slot>:not(#ttl):not(#slit){opacity:0!important;pointer-events:none!important;transition:opacity .3s ease}
+#pvfly{position:absolute;overflow:hidden;z-index:2;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .72s cubic-bezier(.5,.02,.85,.4),opacity .22s ease .52s;will-change:transform}
+#pvfly img,#pvfly video{width:100%;height:100%;object-fit:cover;display:block}
 /* photo/video preview (after capture): white framed page -> swipe right: full picture + frame -> swipe right: clean picture */
 #pv{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s}
 #cam.pv #pv{opacity:1;visibility:visible;transition:opacity .22s ease}
@@ -147,7 +156,7 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .camprev #shutter i,.camprev.camon #shutter i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V5M5.5 11.5L12 5l6.5 6.5'/%3E%3C/svg%3E") center/50px no-repeat;box-shadow:none;border-radius:0;transform:none}
 .camon.camprev #bvideo,.camon.camprev.camclear #bvideo{border-color:#ff8444;background:#ff8444 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14'/%3E%3C/svg%3E") center/32px no-repeat;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #cflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-@media (prefers-reduced-motion:reduce){#cam,#cam.open,#cam video{transition-duration:.01s}}
+@media (prefers-reduced-motion:reduce){#cam,#cam.open,#cam video,#win{transition-duration:.01s!important}}
 
 #blk{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .5s;z-index:1;pointer-events:none}
 .video #blk{opacity:1}
@@ -198,7 +207,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #stage.searching{--sx:52px}
 #slot{transition:background .5s,height .3s ease}
 #slit{transition:top .3s ease}
-#win{top:calc(var(--sat) + 62px + var(--sx));transition:top .3s ease}
+#win{top:calc(var(--sat) + 62px + var(--sx));transition:top .3s ease,transform .62s cubic-bezier(.65,.02,.2,1)}
 #slot{height:calc(var(--sat) + 62px + var(--sx))}
 #slit{top:calc(var(--sat) + 54px + var(--sx))}
 #hint{top:calc(var(--sat) + 92px + var(--sx));transition:opacity .25s,top .3s ease}
@@ -384,7 +393,7 @@ li:first-child>.nrow{border-top:0}
       <div id="crect"><video id="cfg" playsinline muted autoplay></video></div>
       <div id="pv"><div id="pvw"></div><div id="pvf"></div><div id="pvr"><div id="pvc"></div></div></div>
       <div id="chead"><span id="chu"></span><span>MoMENT</span><span id="cht"></span></div>
-      <button id="cclose" class="glass" type="button" aria-label="Close camera"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="cclose" class="glass" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button>
       <div id="crec" aria-live="off"><b></b><span>0:00</span></div>
       <div id="cflash"></div>
     </div>
@@ -756,7 +765,7 @@ $("shutter").onclick=snap;
 function noCam(){note.style.display="none"}
 noCam();
 /* ---------- camera section ---------- */
-var cam=$("cam"),cbg=$("cbg"),cfg=$("cfg"),crect=$("crect"),chead=$("chead"),camStream=null,camFacing="environment",camOpen=false,camBusy=false,camClockT=0,camGen=0,camLast=0,camR={l:8,t:0,w:0,h:0};
+var camzT=0,cam=$("cam"),cbg=$("cbg"),cfg=$("cfg"),crect=$("crect"),chead=$("chead"),camStream=null,camFacing="environment",camOpen=false,camBusy=false,camClockT=0,camGen=0,camLast=0,camR={l:8,t:0,w:0,h:0};
 if(state.camClear)cam.classList.add("clear");
 var vLab=$("bvideo").getAttribute("aria-label"),sLab=$("shutter").getAttribute("aria-label");
 function camSyncMode(){var c=cam.classList.contains("clear");stage.classList.toggle("camclear",c);if(camOpen){var b=$("bvideo");b.setAttribute("aria-pressed",c?"true":"false");b.setAttribute("aria-label",c?"Blur the area around the frame":"Clear view")}}
@@ -794,13 +803,13 @@ function startCam(){
 function camNone(){cam.classList.add("nocam");cam.classList.remove("front");if(camOpen)toast("Camera unavailable here, so shots will be demo photos.")}
 function openCam(){
   if(camOpen)return;if(searching)closeSearch();closeRx();
-  camOpen=true;var vm=mode==="video";cam.classList.toggle("vid",vm);cam.classList.remove("rec");stage.classList.remove("camrec");stage.classList.remove("camrec");stage.classList.add("camon");camSyncMode();camLabels();cam.classList.add("open");cam.setAttribute("aria-hidden","false");
+  camOpen=true;var vm=mode==="video";cam.classList.toggle("vid",vm);cam.classList.remove("rec");stage.classList.remove("camrec");stage.classList.remove("camrec");stage.classList.add("camon","camz");clearTimeout(camzT);camSyncMode();camLabels();cam.classList.add("open");cam.setAttribute("aria-hidden","false");
   camLayout();camClock();clearInterval(camClockT);camClockT=setInterval(camClock,15000);
   startCam();
 }
 function closeCam(){
   if(!camOpen)return;if(pv)pvClose();if(rec)stopRec(false);camOpen=false;stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");
-  clearInterval(camClockT);var g=camGen;setTimeout(function(){if(!camOpen&&g===camGen)stopCam()},560);
+  clearInterval(camClockT);var g=camGen;clearTimeout(camzT);camzT=setTimeout(function(){if(!camOpen)stage.classList.remove("camz")},720);setTimeout(function(){if(!camOpen&&g===camGen)stopCam()},700);
 }
 function flipCam(){if(rec||pv)return;camFacing=camFacing==="environment"?"user":"environment";startCam()}
 function camShoot(){
@@ -847,8 +856,16 @@ function pvPrep(o){
     c.toBlob(function(bl){if(pv===o)o.out[st]=bl},"image/jpeg",.92)})}
   a.onload=b.onload=go;a.src=o.crop;b.src=o.full;
 }
+function pvFly(){
+  var src=$("pvc").firstChild;if(!src)return;
+  var f=document.createElement("div");f.id="pvfly";f.style.cssText="left:"+camR.l+"px;top:"+camR.t+"px;width:"+camR.w+"px;height:"+camR.h+"px";
+  var c=src.cloneNode(true);if(c.tagName==="VIDEO"){c.muted=true;c.loop=true;c.autoplay=true;var q=c.play();if(q&&q.catch)q.catch(function(){})}
+  f.appendChild(c);cam.appendChild(f);f.getBoundingClientRect();
+  f.style.transform="translateY("+(-(camR.t+camR.h*.95))+"px) scale(.84)";f.style.opacity="0";
+  setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f)},1000);
+}
 function pvClose(){
-  if(!pv)return;var o=pv;pv=null;(o.urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(x){}});
+  if(!pv)return;var o=pv;pv=null;setTimeout(function(){(o.urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(x){}})},1500);
   cam.classList.remove("pv","pv0","pv1","pv2");stage.classList.remove("camprev");
   setTimeout(function(){if(!pv){$("pvc").innerHTML="";$("pvf").innerHTML=""}},300);pvLabels();
 }
@@ -856,7 +873,7 @@ function pvUpload(){
   var o=pv;if(!o)return;
   if(state.cur==="events"&&!eventView){toast("Open an event with View to add a moment to it.");return}
   if(o.kind==="video")addVideo(o.blob);else addShot(o.crop);
-  pvClose();closeCam();
+  pvFly();pvClose();
 }
 function pvSave(){
   var o=pv;if(!o)return;
