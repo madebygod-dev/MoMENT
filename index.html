@@ -1172,7 +1172,7 @@ function startRec(){
   if(PF){pH=document.getElementById("perfhud");if(!pH){pH=document.createElement("div");pH.id="perfhud";pH.style.cssText="position:fixed;left:6px;top:96px;z-index:99999;background:rgba(0,0,0,.7);color:#7CFF7C;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre";document.body.appendChild(pH)}}
   function drawF(){
     if(rec!==r)return;
-    var t0=PF?performance.now():0;
+    var t0=performance.now();
     var v=cfg,vw=v.videoWidth;if(vw&&camR.W){csDraw(v,front);var gg=glowMake(),rc=csRect();fxApply(CSx,CS.width,CS.height,FX[fxIdx]);
       x.drawImage(CS,rc[0],rc[1],rc[2],rc[3],0,0,800,640);glowPut(x,800,640,gg,camR.l/camR.W,camR.t/camR.H,camR.w/camR.W,camR.h/camR.H);
       xF.drawImage(CS,0,0,CS.width,CS.height,0,0,cvF.width,cvF.height);glowPut(xF,cvF.width,cvF.height,gg,0,0,1,1);
@@ -1180,7 +1180,8 @@ function startRec(){
       r.nf++;
       if(!r.xOff){var ea=r.ex[0],eb=r.ex[1];ea.x.drawImage(cv,camR.l*XK,camR.t*XK,camR.w*XK,camR.h*XK);
         eb.x.drawImage(cvF,0,0,XW,XH);eb.x.strokeStyle="#fff";eb.x.lineWidth=2*XK;eb.x.strokeRect((camR.l+1)*XK,(camR.t+1)*XK,(camR.w-2)*XK,(camR.h-2)*XK);xhdr(eb.x,1)}}
-    if(PF){pT+=performance.now()-t0;pN++;if(pN>=15){pH.textContent="build 5  draw "+(pT/pN).toFixed(1)+" ms/frame\nframes "+r.nf+"  extras "+(r.xOff?"OFF":"on");pT=0;pN=0}}
+    var dtm=performance.now()-t0;r.dt=(r.dt||0)+dtm;r.dn=(r.dn||0)+1;
+    if(PF){pT+=dtm;pN++;if(pN>=15){pH.textContent="build 6  draw "+(pT/pN).toFixed(1)+" ms/frame\nframes "+r.nf+"  extras "+(r.xOff?"OFF":"on");pT=0;pN=0}}
   }
   lvSize();r.vf=vfcOn(cfg,drawF);draw();
   var vs=cv.captureStream?cv.captureStream():camStream;
@@ -1204,8 +1205,11 @@ function startRec(){
     r.t0=Date.now();mr.start(250);if(r.mrF)try{r.mrF.start(250)}catch(eS){r.mrF=null;r.fullDone=true}
     r.ex.forEach(function(e){if(e.mr)try{e.mr.start(250)}catch(eS2){e.mr=null;e.done=true}});
     /* watch the speed the whole time: if this phone can't hold ~30 frames a second with the extra looks, drop them (saving then adds the frame afterwards) so the video itself stays smooth */
-    var gl=r.nf,gt=Date.now(),bad=0;r.gT=setInterval(function(){if(rec!==r||r.xOff){clearInterval(r.gT);return}var n=Date.now(),fps=(r.nf-gl)*1000/Math.max(1,n-gt);gl=r.nf;gt=n;bad=fps<22?bad+1:0;
-      if(bad>=2||fps<14){r.xOff=true;clearInterval(r.gT);r.ex.forEach(function(e){e.off=true;try{if(e.mr&&e.mr.state!=="inactive"){e.mr.onstop=function(){e.done=true};e.mr.stop()}else e.done=true}catch(x){e.done=true}})}},800);cam.classList.add("rec");stage.classList.add("camrec");camBusy=false;camLabels();
+    var bad=0;r.gT=setInterval(function(){if(rec!==r||r.xOff){clearInterval(r.gT);return}
+      var avg=(r.dn?r.dt/r.dn:0);r.dt=0;r.dn=0;
+      /* judged by how long each frame really takes to draw, never by the camera's own speed, and only after the first 2 seconds (starting the recorders always causes a short hiccup) */
+      if(Date.now()-r.t0>2000&&avg>30)bad++;else bad=0;
+      if(bad>=3){r.xOff=true;clearInterval(r.gT);r.ex.forEach(function(e){e.off=true;try{if(e.mr&&e.mr.state!=="inactive"){e.mr.onstop=function(){e.done=true};e.mr.stop()}else e.done=true}catch(x){e.done=true}})}},800);cam.classList.add("rec");stage.classList.add("camrec");camBusy=false;camLabels();
     $("crec").lastChild.textContent=recTime(VMAX);r.tmr=setInterval(function(){$("crec").lastChild.textContent=recTime(Math.max(0,VMAX-Math.floor((Date.now()-r.t0)/1000)))},250);
     r.timer=setTimeout(function(){stopRec(true)},VMAX*1000);
   }
