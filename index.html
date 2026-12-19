@@ -872,7 +872,6 @@ function lvDraw(){
   if(vmode)fxApply(CSx,CS.width,CS.height,f);
   lvFx.drawImage(CS,r[0],r[1],r[2],r[3],0,0,lvF.width,lvF.height);if(!vmode)fxApply(lvFx,lvF.width,lvF.height,f);
   if(vmode)glowPut(lvFx,lvF.width,lvF.height,gg,camR.l/camR.W,camR.t/camR.H,camR.w/camR.W,camR.h/camR.H);
-  if(++lvN%(pzS?3:2))return;
   lvBx.drawImage(CS,0,0,CS.width,CS.height,0,0,lvB.width,lvB.height);if(!vmode)fxApply(lvBx,lvB.width,lvB.height,f);
 }
 var camSwapping=false,pzRq=0,lvN=0;
