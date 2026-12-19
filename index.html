@@ -819,23 +819,34 @@ function fxApply(x,w,h,f){
   if(f.g){var k=w/380,rx=Math.random()*128|0,ry=Math.random()*128|0,p=x.createPattern(fxTile(),"repeat");x.globalCompositeOperation="soft-light";x.globalAlpha=Math.min(1,f.g*1.25);x.translate(-rx*k,-ry*k);x.scale(k,k);x.fillStyle=p;x.fillRect(0,0,(w+rx*k)/k+128,(h+ry*k)/k+128)}
   x.restore();
 }
+/* halation + glow for video: bright areas bleed a soft warm halo. Done on a tiny copy of the frame (cheap), then spread back over the picture */
+var GLC={};
+function glowApply(x,w,h){
+  try{var sw=Math.max(8,Math.round(w/10)),sh=Math.max(8,Math.round(h/10)),k=sw+"x"+sh,g=GLC[k];
+  if(!g){g=GLC[k]=document.createElement("canvas");g.width=sw;g.height=sh}
+  var gx=g.getContext("2d");gx.setTransform(1,0,0,1,0,0);gx.globalAlpha=1;gx.globalCompositeOperation="source-over";gx.imageSmoothingQuality="high";
+  gx.drawImage(x.canvas,0,0,w,h,0,0,sw,sh);
+  gx.globalCompositeOperation="multiply";gx.drawImage(g,0,0);gx.drawImage(g,0,0);
+  gx.fillStyle="#ff9a68";gx.fillRect(0,0,sw,sh);
+  x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation="screen";x.globalAlpha=.7;x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(g,0,0,sw,sh,0,0,w,h);x.restore()}catch(e){}
+}
 /* live view: the camera is drawn through the SAME canvas recipe as photos and videos, so what you see is what you get */
 function fpsTick(st,t){if(!st.l)st.l=t;if(t-st.l<33.2)return false;st.l+=41.667;if(t-st.l>83)st.l=t;return true}
 var lvS={l:0},lvB=$("lvb"),lvF=$("lvf"),lvBx=lvB.getContext("2d"),lvFx=lvF.getContext("2d"),lvRaf=0,lvT=0;
 function lvSize(){if(!camR.w)return;lvB.width=Math.max(8,Math.round(camR.W/4));lvB.height=Math.max(8,Math.round(camR.H/4));var q=Math.min(window.devicePixelRatio||2,3);lvF.width=Math.round(camR.w*q);lvF.height=Math.round(camR.h*q);lvBx.imageSmoothingQuality=lvFx.imageSmoothingQuality="high"}
 function lvDraw(){
   var v=cfg,vw=v.videoWidth,vh=v.videoHeight;if(!vw||!camR.w||!lvF.width)return;
-  var W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh)*camZd,ox=(W-vw*s)/2,oy=(H-vh*s)/2,front=cam.classList.contains("front"),f=FX[fxIdx];
+  var W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh)*camZd,ox=(W-vw*s)/2,oy=(H-vh*s)/2,front=cam.classList.contains("front"),f=FX[fxIdx],vmode=cam.classList.contains("vid");
   var sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
   lvFx.save();if(front){lvFx.translate(lvF.width,0);lvFx.scale(-1,1);sx=vw-sx-sw}
-  lvFx.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,lvF.width,lvF.height);lvFx.restore();fxApply(lvFx,lvF.width,lvF.height,f);
+  lvFx.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,lvF.width,lvF.height);lvFx.restore();fxApply(lvFx,lvF.width,lvF.height,f);if(vmode)glowApply(lvFx,lvF.width,lvF.height);
   var fx0=-ox/s;lvBx.save();if(front){lvBx.translate(lvB.width,0);lvBx.scale(-1,1);fx0=vw-fx0-W/s}
   lvBx.drawImage(v,Math.max(0,fx0),Math.max(0,-oy/s),Math.min(W/s,vw),Math.min(H/s,vh),0,0,lvB.width,lvB.height);lvBx.restore();fxApply(lvBx,lvB.width,lvB.height,f);
 }
-function lvLoop(t){lvRaf=requestAnimationFrame(lvLoop);if(!camOpen||pv||rec||(fxIdx===0&&camZd===1))return;if(!fpsTick(lvS,t))return;lvDraw()}
+function lvLoop(t){lvRaf=requestAnimationFrame(lvLoop);if(!camOpen||pv||rec||(fxIdx===0&&camZd===1&&!cam.classList.contains("vid")))return;lvDraw()}
 function lvStart(){cancelAnimationFrame(lvRaf);lvRaf=requestAnimationFrame(lvLoop)}
 function lvStop(){cancelAnimationFrame(lvRaf);lvRaf=0;cam.classList.remove("fxon")}
-function fxLive(){if((fxIdx>0||camZd!==1)&&camOpen){lvSize();lvDraw();cam.classList.add("fxon")}else cam.classList.remove("fxon")}
+function fxLive(){if((fxIdx>0||camZd!==1||cam.classList.contains("vid"))&&camOpen){lvSize();lvDraw();cam.classList.add("fxon")}else cam.classList.remove("fxon")}
 var fxSaveT=0,fxScrollT=0;
 function fxSet(i,fromScroll){
   if(i===fxIdx&&fromScroll)return;fxIdx=i;
@@ -1002,7 +1013,7 @@ function pvFly(){
   var sl=$("slit").getBoundingClientRect(),cr=cam.getBoundingClientRect(),mid=Math.round(sl.top-cr.top+sl.height*.5);
   var clip=document.createElement("div");clip.id="pvclip";clip.style.top=mid+"px";
   var f=document.createElement("div");f.id="pvfly";f.style.cssText="left:"+camR.l+"px;top:"+(camR.t-mid)+"px;width:"+camR.w+"px;height:"+camR.h+"px";
-  var e;if(o.kind==="video"){e=document.createElement("video");e.muted=true;e.loop=true;e.autoplay=true;e.setAttribute("playsinline","");e.src=o.vsrc;var q=e.play();if(q&&q.catch)q.catch(function(){})}else{e=document.createElement("img");e.src=o.crop}
+  var e;if(o.kind==="video"&&!o.posterC){e=document.createElement("video");e.muted=true;e.loop=true;e.autoplay=true;e.setAttribute("playsinline","");e.src=o.vsrc;var q=e.play();if(q&&q.catch)q.catch(function(){})}else{e=document.createElement("img");e.src=o.kind==="video"?o.posterC:o.crop}
   f.appendChild(e);clip.appendChild(f);cam.appendChild(clip);f.getBoundingClientRect();
   /* vacuum: the picture pinches into a funnel, stretches toward the slot, then gets sucked in fast (accelerating) */
   var top=camR.t-mid,end=-(top+camR.h*.22)-10,P=function(a,b,c,d){return "polygon("+a+"% 0,"+b+"% 0,"+c+"% 100%,"+d+"% 100%)"};
@@ -1045,19 +1056,19 @@ function startRec(){
   var cvF=document.createElement("canvas");cvF.width=480;cvF.height=2*Math.round(480*camR.H/camR.W/2);var xF=cvF.getContext("2d");r.cvF=cvF;r.cv=cv;[cv,cvF].forEach(function(c){c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c)});
   var rts={l:0};
   function draw(t){
-    r.raf=requestAnimationFrame(draw);if(t&&!fpsTick(rts,t))return;
+    r.raf=requestAnimationFrame(draw);
     var v=cfg,vw=v.videoWidth,vh=v.videoHeight;if(vw){var W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh)*camZd,ox=(W-vw*s)/2,oy=(H-vh*s)/2,sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
-      x.save();if(front){x.translate(800,0);x.scale(-1,1);sx=vw-sx-sw}x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,800,640);x.restore();fxApply(x,800,640,FX[fxIdx]);
-      xF.save();var fx0=-ox/s;if(front){xF.translate(cvF.width,0);xF.scale(-1,1);fx0=vw-fx0-W/s}xF.drawImage(v,Math.max(0,fx0),Math.max(0,-oy/s),Math.min(W/s,vw),Math.min(H/s,vh),0,0,cvF.width,cvF.height);xF.restore();fxApply(xF,cvF.width,cvF.height,FX[fxIdx]);if(fxIdx>0&&lvF.width){lvFx.drawImage(cv,0,0,lvF.width,lvF.height);lvBx.drawImage(cvF,0,0,lvB.width,lvB.height)}}
+      x.save();if(front){x.translate(800,0);x.scale(-1,1);sx=vw-sx-sw}x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,800,640);x.restore();fxApply(x,800,640,FX[fxIdx]);glowApply(x,800,640);
+      xF.save();var fx0=-ox/s;if(front){xF.translate(cvF.width,0);xF.scale(-1,1);fx0=vw-fx0-W/s}xF.drawImage(v,Math.max(0,fx0),Math.max(0,-oy/s),Math.min(W/s,vw),Math.min(H/s,vh),0,0,cvF.width,cvF.height);xF.restore();fxApply(xF,cvF.width,cvF.height,FX[fxIdx]);glowApply(xF,cvF.width,cvF.height);if(fxIdx>0&&lvF.width){lvFx.drawImage(cv,0,0,lvF.width,lvF.height);lvBx.drawImage(cvF,0,0,lvB.width,lvB.height)}}
   }
   draw();
-  var vs=cv.captureStream?cv.captureStream(24):camStream;
+  var vs=cv.captureStream?cv.captureStream(30):camStream;
   function go(mic,own){
     if(rec!==r)return;
     var tracks=vs.getVideoTracks().slice();if(mic)mic.getAudioTracks().forEach(function(t){tracks.push(t)});r.mic=own?mic:null;
     var mr;try{mr=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000})}catch(e){try{mr=new MediaRecorder(new MediaStream(tracks))}catch(e2){camBusy=false;cancelAnimationFrame(r.raf);rec=null;toast("Recording isn't available here yet.");return}}
     r.mr=mr;mr.ondataavailable=function(e){if(e.data&&e.data.size)r.chunks.push(e.data)};
-    r.fullDone=true;r.chunksF=[];try{var vsF=cvF.captureStream(24),tF=vsF.getVideoTracks().slice();if(mic)mic.getAudioTracks().forEach(function(t){tF.push(t)});var mrF=new MediaRecorder(new MediaStream(tF),mime?{mimeType:mime,videoBitsPerSecond:1500000}:{videoBitsPerSecond:1500000});r.mrF=mrF;r.fullDone=false;mrF.ondataavailable=function(e){if(e.data&&e.data.size)r.chunksF.push(e.data)};mrF.onstop=function(){r.fullDone=true;fin()}}catch(eF){r.mrF=null;r.fullDone=true}
+    r.fullDone=true;r.chunksF=[];try{var vsF=cvF.captureStream(30),tF=vsF.getVideoTracks().slice();if(mic)mic.getAudioTracks().forEach(function(t){tF.push(t)});var mrF=new MediaRecorder(new MediaStream(tF),mime?{mimeType:mime,videoBitsPerSecond:1500000}:{videoBitsPerSecond:1500000});r.mrF=mrF;r.fullDone=false;mrF.ondataavailable=function(e){if(e.data&&e.data.size)r.chunksF.push(e.data)};mrF.onstop=function(){r.fullDone=true;fin()}}catch(eF){r.mrF=null;r.fullDone=true}
     function fin(){
       if(!(r.mainDone&&r.fullDone)||!r.keep||r.shown)return;r.shown=true;
       var blob=new Blob(r.chunks,{type:(mr.mimeType||mime||"video/mp4").split(";")[0]});
@@ -1089,7 +1100,7 @@ function addVideo(blob){
   var tn=Date.now(),num=nextNum(),tab=cur().id,f=ownVideo(blob,tn,num,tab);
   vput({t:tn,num:num,tab:tab,blob:blob});
   markEdge();held[tn]={tab:state.cur,k:"video"};RCACHE={};
-  save();insertNow();toast("Video saved. It's waiting above your strip.");
+  save();insertNow();
 }
 
 $("cclose").onclick=function(){if(pv){pvClose();return}closeCam()};
