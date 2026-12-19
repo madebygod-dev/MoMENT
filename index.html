@@ -116,8 +116,7 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 #bphoto svg,#bphoto img{transition:opacity .3s ease}
 #bvideo svg,#bvideo img{transition:opacity .3s ease}
 .camon #bvideo svg,.camon #bvideo img{opacity:0}
-.camon #bphoto{border:2px solid #fff;background:rgba(255,255,255,.10);box-shadow:inset 0 4px 7px rgba(255,255,255,.45),0 3px 12px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:#fff}
-.camon.camclear #bphoto{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.camon #row>#bphoto{opacity:0;pointer-events:none;transform:translateX(85px) scale(.08,.3);transition:transform .55s cubic-bezier(.6,-.35,.75,.3),opacity .4s ease .05s}
 .camon #bvideo{border:2px solid transparent;background:rgba(52,52,56,.52) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 9.5a8.5 8.5 0 0 1 14.6-3.2L20.5 9M20.5 4v5h-5M20.5 14.5a8.5 8.5 0 0 1-14.6 3.2L3.5 15M3.5 20v-5h5'/%3E%3C/svg%3E") center/27px no-repeat;box-shadow:0 3px 12px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:#fff}
 /* filter picker: takes the place of the Discover / Rolls / Events tabs while the camera is open */
 #ftabs{position:absolute;left:0;top:0;border-radius:999px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s ease;touch-action:pan-x}
@@ -792,7 +791,7 @@ function noCam(){note.style.display="none"}
 noCam();
 /* ---------- camera section ---------- */
 var camzT=0,cam=$("cam"),cbg=$("cbg"),cfg=$("cfg"),crect=$("crect"),chead=$("chead"),camStream=null,camFacing="environment",camOpen=false,camBusy=false,camClockT=0,camGen=0,camLast=0,camR={l:8,t:0,w:0,h:0};
-if(state.camClear)cam.classList.add("clear");
+cam.classList.add("clear");
 var pLab=$("bphoto").getAttribute("aria-label"),vLab=$("bvideo").getAttribute("aria-label"),sLab=$("shutter").getAttribute("aria-label");
 /* ---- filters: each look is a list of layers [blend mode, colour, strength] + optional vignette (v) and grain (g). The same recipe is shown live (CSS blend layers) and baked into photos/videos (canvas blend modes) ---- */
 var FX=[
@@ -851,7 +850,7 @@ function fxOpen(){
   sc.style.scrollSnapType="none";sc.scrollLeft=fxIdx*84;requestAnimationFrame(function(){sc.style.scrollSnapType="x mandatory"});
   fxIdx=Math.max(0,Math.min(FX.length-1,fxIdx));fxSet(fxIdx,false);
 }
-function camSyncMode(){var c=cam.classList.contains("clear");stage.classList.toggle("camclear",c);if(camOpen){var b=$("bphoto");b.setAttribute("aria-pressed",c?"true":"false");b.setAttribute("aria-label",c?"Blur the area around the frame":"Clear view");$("bvideo").setAttribute("aria-label","Flip camera");$("bvideo").setAttribute("aria-pressed","false")}}
+function camSyncMode(){var c=cam.classList.contains("clear");stage.classList.toggle("camclear",c);if(camOpen){$("bvideo").setAttribute("aria-label","Flip camera");$("bvideo").setAttribute("aria-pressed","false")}}
 function camLabels(){var vm=cam.classList.contains("vid");$("shutter").setAttribute("aria-label",rec?"Stop recording":(vm?"Record video":"Take photo"))}
 function camLayout(){
   var W=cam.clientWidth,H=cam.clientHeight;if(!W||!H)return;
@@ -1116,7 +1115,7 @@ function setMode(m){
   try{parent.postMessage({momentMode:m},"*")}catch(e){}
 }
 $("bprofile").onclick=function(e){e.stopPropagation();if(eventView&&eventView.roll)return;enterRoll(MEP)};
-$("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();else camToggleClear();return}setMode("photo")};
+$("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();return}setMode("photo")};
 $("bvideo").onclick=function(){if(camOpen){if(pv)pvSave();else if(!rec){var bv=$("bvideo");if(bv.animate)try{bv.animate([{transform:"rotate(0)"},{transform:"rotate(180deg)"}],{duration:420,easing:"cubic-bezier(.3,.8,.3,1)"})}catch(e){}flipCam()}return}setMode("video")};
 var PEOPLE=[
  {n:"Maya Okafor",h:"maya.o",f:1,c:128,k:9},{n:"Jordan Reyes",h:"jreyes",f:1,c:94,k:3},{n:"Tariq Bell",h:"tariqb",f:1,c:61,k:7},
