@@ -957,7 +957,7 @@ function camShoot(){
 }
 /* ---- preview after a shot: 0 white page with framed picture, 1 full picture + frame, 2 clean picture. Top button = add to moments, right button = save to phone ---- */
 var pv=null;
-function pvSet(n){if(!pv)return;pv.stage=n;cam.classList.remove("pv0","pv1","pv2");cam.classList.add("pv"+n);stage.classList.toggle("camlight",n===0)}
+function pvSet(n){if(!pv)return;pv.stage=n;setTimeout(pvAuto,0);cam.classList.remove("pv0","pv1","pv2");cam.classList.add("pv"+n);stage.classList.toggle("camlight",n===0)}
 /* layer W (white page) is on at stage 0, layer F (frame + header) at stage 1, stage 2 = neither. Position = drag progress p (0..1) in direction d */
 function pvOn(L,st){return L==="W"?st===0:st===1}
 function pvPlace(d,p,anim){
@@ -1038,7 +1038,7 @@ function pvFly(){
   setTimeout(function(){if(clip.parentNode)clip.parentNode.removeChild(clip)},800);
 }
 function pvClose(){
-  if(!pv)return;var o=pv;pv=null;if(camOpen)pvPop(false);setTimeout(function(){(o.urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(x){}})},1500);
+  if(!pv)return;var o=pv;o.dead=true;clearTimeout(o.autoT);if(o.abort)o.abort();pv=null;if(camOpen)pvPop(false);setTimeout(function(){(o.urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(x){}})},1500);
   cam.classList.remove("pv","pv0","pv1","pv2");stage.classList.remove("camprev");
   stage.classList.remove("camlight");setTimeout(function(){if(!pv){$("pvg").innerHTML="";$("pvk").innerHTML="";$("pvk").style.display="none"}},300);pvLabels();
 }
@@ -1048,14 +1048,82 @@ function pvUpload(){
   if(o.kind==="video")addVideo(o.blob);else addShot(o.crop);
   pvFly();pvClose();
 }
+function pvShare(bl,name){
+  var file;try{file=new File([bl],name,{type:bl.type})}catch(e){file=null}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){return navigator.share({files:[file]}).then(function(){return true},function(er){return er&&er.name==="AbortError"?true:false})}
+  var u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast("Saved to your downloads.");return Promise.resolve(true)
+}
 function pvSave(){
   var o=pv;if(!o)return;
-  var bl=o.kind==="video"?(o.fullBlob||o.blob):o.out[o.stage];
-  if(!bl){toast("One moment, getting it ready…");return}
-  var ext=o.kind==="video"?(/mp4/.test(bl.type)?".mp4":".webm"):".jpg",name="MoMENT-"+Date.now()+ext;
-  var file;try{file=new File([bl],name,{type:bl.type})}catch(e){file=null}
-  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(function(){})}
-  else{var u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast("Saved to your downloads.")}
+  if(o.kind==="video"){
+    var st=o.stage,vx=/mp4/.test((o.fullBlob||o.blob).type)?".mp4":".webm";
+    if(st===2){pvShare(o.fullBlob||o.blob,"MoMENT-"+Date.now()+vx);return}
+    var rb=o.vout&&o.vout[st];
+    if(rb){pvShare(rb,"MoMENT-"+Date.now()+(/mp4/.test(rb.type)?".mp4":".webm")).then(function(ok){if(!ok)toast("Ready. Tap save once more.")});return}
+    o.want=st;toast("Adding the frame to your video. It saves as soon as it's ready.");pvRender(o,st);return
+  }
+  var bl=o.out[o.stage];
+  if(!bl){toast("One moment, getting it ready\u2026");return}
+  pvShare(bl,"MoMENT-"+Date.now()+".jpg")
+}
+/* video with its frame: the look on screen (white page, or picture + outline + header) is drawn over the video and recorded again, so the saved video has the frame in it. It takes as long as the video lasts, so it starts by itself as soon as you land on a frame */
+var AC=null;function acUnlock(){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state!=="running")AC.resume()}catch(e){}}
+["pointerdown","touchend","click"].forEach(function(ev){document.addEventListener(ev,acUnlock,{passive:true})});
+function pvAuto(){var o=pv;if(!o||o.kind!=="video"||o.stage>1||(o.vout&&o.vout[o.stage])||o.rend)return;clearTimeout(o.autoT);o.autoT=setTimeout(function(){if(pv===o&&o.stage<=1&&!(o.vout&&o.vout[o.stage])&&!o.rend)pvRender(o,o.stage)},o.stage===0&&!o.vout?1800:600)}
+function pvRender(o,st){
+  if(!o||o.rend||o.dead||!window.MediaRecorder)return;if(o.vout&&o.vout[st])return;
+  o.vout=o.vout||[null,null,null];o.rend=st+1;o.abort=function(){try{if(mr&&mr.state!=="inactive")mr.stop();else finish(false)}catch(e){finish(false)}};
+  var W=camR.W,H=camR.H,OW=720,k=OW/W,OH=2*Math.round(H*k/2),rc=cam.getBoundingClientRect();
+  var hs=[$("chu"),chead.children[1],$("cht")].map(function(el){var b=el.getBoundingClientRect();return{t:el.textContent,l:b.left-rc.left,r:b.right-rc.left,y:b.top-rc.top+b.height/2}});
+  var src=st===0?o.blob:(o.fullBlob||o.blob),url=URL.createObjectURL(src),hidden="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";
+  var cv=document.createElement("canvas");cv.width=OW;cv.height=OH;cv.style.cssText=hidden;var x=cv.getContext("2d");
+  var rv=document.createElement("video");rv.muted=true;rv.playsInline=true;rv.setAttribute("playsinline","");rv.setAttribute("muted","");rv.preload="auto";rv.style.cssText=hidden;
+  document.body.appendChild(cv);document.body.appendChild(rv);
+  var done=false,mr=null,chunks=[],asrc=null,vf=0,raf=0,killT=0;
+  function header(){x.fillStyle=st===0?"#355794":"#8ea8ea";x.font=(11*k)+"px 'Archivo Black','Arial Black',Arial,sans-serif";x.textBaseline="middle";
+    x.textAlign="left";x.fillText(hs[0].t,hs[0].l*k,hs[0].y*k);x.textAlign="center";x.fillText(hs[1].t,(hs[1].l+hs[1].r)/2*k,hs[1].y*k);x.textAlign="right";x.fillText(hs[2].t,hs[2].r*k,hs[2].y*k)}
+  function frame(){
+    if(done||!rv.videoWidth)return;
+    if(st===0){x.drawImage(rv,camR.l*k,camR.t*k,camR.w*k,camR.h*k)}
+    else{var vw=rv.videoWidth,vh=rv.videoHeight,s2=Math.max(OW/vw,OH/vh),dw=vw*s2,dh=vh*s2;x.drawImage(rv,(OW-dw)/2,(OH-dh)/2,dw,dh);
+      x.strokeStyle="#fff";x.lineWidth=2*k;x.strokeRect((camR.l+1)*k,(camR.t+1)*k,(camR.w-2)*k,(camR.h-2)*k);header()}
+  }
+  if(st===0){x.fillStyle="#fff";x.fillRect(0,0,OW,OH);header()}
+  function finish(ok){
+    if(done)return;done=true;clearTimeout(killT);cancelAnimationFrame(raf);try{if(vf&&rv.cancelVideoFrameCallback)rv.cancelVideoFrameCallback(vf)}catch(e){}
+    try{if(asrc)asrc.stop()}catch(e){}
+    function clean(){try{rv.pause();rv.removeAttribute("src");rv.load()}catch(e){}[cv,rv].forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)});try{URL.revokeObjectURL(url)}catch(e){}}
+    o.rend=0;
+    if(!ok||o.dead){clean();if(!o.dead)toast("Couldn't add the frame to the video here.");return}
+    var bl=new Blob(chunks,{type:(mr&&mr.mimeType||"video/mp4").split(";")[0]});clean();
+    if(bl.size<2000){toast("Couldn't add the frame to the video here.");return}
+    o.vout[st]=bl;
+    if(pv===o&&o.want===st){o.want=-1;pvShare(bl,"MoMENT-"+Date.now()+(/mp4/.test(bl.type)?".mp4":".webm")).then(function(ok2){if(!ok2)toast("Your video is ready. Tap save once more.")})}
+    else if(pv===o)pvAuto()
+  }
+  function begin(abuf){
+    if(done||o.dead){finish(false);return}
+    var cs=cv.captureStream?cv.captureStream():null;if(!cs){finish(false);return}
+    var tracks=cs.getVideoTracks().slice();
+    if(abuf&&AC&&AC.createMediaStreamDestination){try{var dest=AC.createMediaStreamDestination();asrc=AC.createBufferSource();asrc.buffer=abuf;asrc.connect(dest);dest.stream.getAudioTracks().forEach(function(t){tracks.push(t)})}catch(e){asrc=null}}
+    var mime=recMime();
+    try{mr=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:3000000}:{videoBitsPerSecond:3000000})}catch(e){try{mr=new MediaRecorder(new MediaStream(tracks))}catch(e2){finish(false);return}}
+    mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};mr.onstop=function(){finish(true)};
+    rv.onended=function(){setTimeout(function(){try{if(mr.state!=="inactive")mr.stop()}catch(e){finish(false)}},250)};
+    function tick(){if(done)return;frame();if(rv.requestVideoFrameCallback)try{vf=rv.requestVideoFrameCallback(tick)}catch(e){}}
+    function rafTick(){raf=requestAnimationFrame(rafTick);if(!vf)frame()}
+    rv.onplaying=function(){if(mr.state==="inactive"){try{mr.start(250)}catch(e){finish(false);return}if(asrc)try{asrc.start()}catch(e){}tick();rafTick();
+      killT=setTimeout(function(){try{if(mr.state!=="inactive")mr.stop()}catch(e){finish(false)}},(VMAX+4)*1000)}};
+    rv.loop=false;rv.src=url;var q=rv.play();if(q&&q.catch)q.catch(function(){finish(false)})
+  }
+  /* sound: decode the recording's audio once, replay it in step with the picture */
+  function withAudio(){
+    if(o.abuf!==undefined){begin(o.abuf);return}
+    if(!AC||!AC.decodeAudioData){o.abuf=null;begin(null);return}
+    try{var fr=new FileReader();fr.onload=function(){var done2=false;function ok(b){if(done2)return;done2=true;o.abuf=b;begin(b)}function bad(){if(done2)return;done2=true;o.abuf=null;begin(null)}
+      try{var pr=AC.decodeAudioData(fr.result,ok,bad);if(pr&&pr.catch)pr.catch(bad)}catch(e){bad()}};fr.onerror=function(){o.abuf=null;begin(null)};fr.readAsArrayBuffer(o.blob)}catch(e){o.abuf=null;begin(null)}
+  }
+  withAudio();
 }
 /* ---- video recording: records exactly what is inside the frame (5:4), with sound ---- */
 var rec=null;
