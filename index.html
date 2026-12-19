@@ -417,7 +417,7 @@ li:first-child>.nrow{border-top:0}
       <div id="pv"><div id="pvg"></div><div id="pvk"></div><div class="pvl" id="pvW"><i id="pvwt"></i><i id="pvwb"></i><i id="pvwl"></i><i id="pvwr"></i><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div><div class="pvl" id="pvF"><div id="pvo"></div><div class="pvh"><span></span><span>MoMENT</span><span></span></div></div></div>
       <div id="chead"><span id="chu"></span><span>MoMENT</span><span id="cht"></span></div>
       <button id="cclose" class="glass" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button>
-      <div id="crec" aria-live="off"><b></b><span>0:00</span></div>
+      <div id="crec" aria-live="off"><b></b><span>0:15</span></div>
       <div id="cflash"></div>
     </div>
     <div id="note" class="glass"></div>
@@ -985,9 +985,9 @@ function pvCheck(v,o){
 function pvPlayAll(){[].forEach.call(document.querySelectorAll("#pvg video"),function(v){if(v.paused){var q=v.play();if(q&&q.catch)q.catch(function(){})}})}
 function pvMedia(host,kind,src,poster){host.innerHTML="";var e;if(kind==="video"){
   if(poster){var pi=document.createElement("img");pi.src=poster;pi.alt="";host.appendChild(pi)}
-  e=document.createElement("video");e.muted=true;e.defaultMuted=true;e.loop=true;e.autoplay=true;e.preload="auto";e.setAttribute("playsinline","");e.setAttribute("webkit-playsinline","");e.setAttribute("muted","");if(poster)e.style.opacity="0";e.src=src;var p=function(){var q=e.play();if(q&&q.catch)q.catch(function(){})};e.addEventListener("loadeddata",p);e.addEventListener("canplay",p);p();
-  if(poster){(function look(n){if(!e.isConnected||n>14)return;var ok=false;try{if(e.readyState>=2&&e.videoWidth&&!e.paused){var c=document.createElement("canvas");c.width=c.height=8;var x=c.getContext("2d");x.drawImage(e,0,0,8,8);var d=x.getImageData(0,0,8,8).data,t=0;for(var i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];ok=t/(d.length/4)/3>=3}}catch(er){ok=e.readyState>=3&&!e.paused}
-    if(ok)e.style.opacity="1";else setTimeout(function(){look(n+1)},400)})(0)}
+  e=document.createElement("video");e.muted=true;e.defaultMuted=true;e.loop=true;e.autoplay=true;e.preload="auto";e.setAttribute("playsinline","");e.setAttribute("webkit-playsinline","");e.setAttribute("muted","");if(poster)e.style.opacity="0";e.src=src+"#t=0.001";var p=function(){var q=e.play();if(q&&q.catch)q.catch(function(){})};e.addEventListener("loadeddata",p);e.addEventListener("canplay",p);p();
+  if(poster){(function look(n){if(n<0){setTimeout(function(){look(0)},150);return}if(!e.isConnected||n>14)return;var ok=false;try{if(e.readyState>=2&&e.videoWidth&&!e.paused){var c=document.createElement("canvas");c.width=c.height=8;var x=c.getContext("2d");x.drawImage(e,0,0,8,8);var d=x.getImageData(0,0,8,8).data,t=0;for(var i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];ok=t/(d.length/4)/3>=3}}catch(er){ok=e.readyState>=3&&!e.paused}
+    if(ok)e.style.opacity="1";else{if(n===5){try{e.load()}catch(er){}p()}setTimeout(function(){look(n+1)},400)}})(-1)}
   setTimeout(function(){if(e.isConnected&&(e.readyState<2||e.error)){var er=e.error?(e.error.code+(e.error.message?" "+e.error.message:"")):"no data";toast("Preview video can't play here ("+er+"). Tap the picture to retry.")}},3500)}
  else{e=document.createElement("img");e.src=src;e.alt=""}host.appendChild(e)}
 /* the save button springs out of the middle button when the preview opens (like the trash button) and tucks back in when it closes */
@@ -1060,6 +1060,7 @@ function pvSave(){
 /* ---- video recording: records exactly what is inside the frame (5:4), with sound ---- */
 var rec=null;
 function recMime(){var c=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];if(!window.MediaRecorder)return null;for(var i=0;i<c.length;i++){try{if(MediaRecorder.isTypeSupported(c[i]))return c[i]}catch(x){}}return ""}
+var VMAX=15;
 function recTime(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
 function startRec(){
   if(rec||camBusy)return;
@@ -1093,8 +1094,8 @@ function startRec(){
     mr.onstop=function(){cancelAnimationFrame(r.raf);vfcOff(r.vf,cfg);[r.cv,r.cvF].forEach(function(c){if(c&&c.parentNode)c.parentNode.removeChild(c)});clearInterval(r.tmr);clearTimeout(r.timer);if(r.mic)r.mic.getTracks().forEach(function(t){t.stop()});
       r.el2=Date.now()-r.t0;rec=null;lvSize();cam.classList.remove("rec");stage.classList.remove("camrec");camBusy=false;r.mainDone=true;fin()};
     r.t0=Date.now();mr.start(250);if(r.mrF)try{r.mrF.start(250)}catch(eS){r.mrF=null;r.fullDone=true}cam.classList.add("rec");stage.classList.add("camrec");camBusy=false;camLabels();
-    $("crec").lastChild.textContent="0:00";r.tmr=setInterval(function(){$("crec").lastChild.textContent=recTime(Math.floor((Date.now()-r.t0)/1000))},250);
-    r.timer=setTimeout(function(){stopRec(true)},30000);
+    $("crec").lastChild.textContent=recTime(VMAX);r.tmr=setInterval(function(){$("crec").lastChild.textContent=recTime(Math.max(0,VMAX-Math.floor((Date.now()-r.t0)/1000)))},250);
+    r.timer=setTimeout(function(){stopRec(true)},VMAX*1000);
   }
   var at=camStream&&camStream.getAudioTracks?camStream.getAudioTracks().filter(function(t){return t.readyState==="live"}):[];
   if(at.length)go(new MediaStream(at),false);
