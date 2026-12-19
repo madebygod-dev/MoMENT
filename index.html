@@ -1245,8 +1245,22 @@ cam.addEventListener("pointermove",function(e){
   var now=Date.now();if(now>pvLT){pvV=.7*pvV+.3*((e.clientX-pvLX)/(now-pvLT))}pvLX=e.clientX;pvLT=now;
   if(dx)pvPlace(dx>0?1:-1,Math.min(1,Math.abs(dx)/cam.clientWidth),false);
 });
+/* pinch to zoom (works while recording too): fingers apart = zoom in, fingers together = zoom out, smooth between 1x and 4x */
+var pzP={},pzS=null,camPinchT=0;
+function pzCount(){return Object.keys(pzP).length}
+cam.addEventListener("pointerdown",function(e){if(pv||e.target.closest("button"))return;pzP[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(pzCount()===2){var k=Object.keys(pzP),a=pzP[k[0]],b=pzP[k[1]];pzS={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:camZd};camPinchT=Date.now()}});
+cam.addEventListener("pointermove",function(e){
+  if(!pzP[e.pointerId])return;pzP[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(!pzS||pzCount()!==2||camUseUW||pv)return;
+  var k=Object.keys(pzP),a=pzP[k[0]],b=pzP[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y)||1,z=Math.max(1,Math.min(4,pzS.z*d/pzS.d));
+  camZd=z;camPinchT=Date.now();$("bphoto").setAttribute("data-z",(Math.round(z*10)/10)+"\u00d7");
+});
+function pzEnd(e){if(!pzP[e.pointerId])return;delete pzP[e.pointerId];
+  if(pzS&&pzCount()<2){pzS=null;camPinchT=Date.now();camZi=camZd<1.5?0:(camZd<3?2:3)}}
+cam.addEventListener("pointerup",pzEnd);cam.addEventListener("pointercancel",pzEnd);
 cam.addEventListener("wheel",function(e){e.stopPropagation();e.preventDefault()},{passive:false});
-cam.addEventListener("pointerup",function(e){if(pv){if(pvD&&pvDir&&!pv.mov){var dx=e.clientX-pvX,d=dx>0?1:-1,p=Math.abs(dx)/cam.clientWidth;pvSettle(d,p>.3||(Math.abs(dx)>28&&Math.abs(pvV)>.55&&pvV*d>0))}if(pvD&&!pvDir&&!e.target.closest("button"))pvPlayAll();pvD=false;pvDir=0;return}pvD=false;if(e.target.closest("button"))return;var n=Date.now();if(n-camLast<320){camLast=0;flipCam()}else camLast=n});
+cam.addEventListener("pointerup",function(e){if(pv){if(pvD&&pvDir&&!pv.mov){var dx=e.clientX-pvX,d=dx>0?1:-1,p=Math.abs(dx)/cam.clientWidth;pvSettle(d,p>.3||(Math.abs(dx)>28&&Math.abs(pvV)>.55&&pvV*d>0))}if(pvD&&!pvDir&&!e.target.closest("button"))pvPlayAll();pvD=false;pvDir=0;return}pvD=false;if(e.target.closest("button"))return;var n=Date.now();if(n-camPinchT<500){camLast=0;return}if(n-camLast<320){camLast=0;flipCam()}else camLast=n});
 cam.addEventListener("pointercancel",function(){if(pv&&pvD&&pvDir&&!pv.mov){pvSettle(1,false)}pvD=false;pvDir=0});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&camOpen)closeCam()});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&camOpen&&!rec)startCam()});
