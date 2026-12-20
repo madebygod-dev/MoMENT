@@ -153,10 +153,10 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .camon #hint{opacity:0!important;pointer-events:none}
 .camsettled #win{visibility:hidden}
 #fring{position:absolute;left:0;top:0;width:70px;height:70px;margin:-35px 0 0 -35px;border:1.4px solid #ffd60a;border-radius:50%;opacity:0;pointer-events:none;transform:scale(1.4);transition:opacity .25s ease,transform .22s cubic-bezier(.3,.9,.3,1);z-index:46;box-shadow:0 0 6px rgba(0,0,0,.25)}
-#fev{position:absolute;left:0;top:0;width:44px;height:170px;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:46;touch-action:none}
+#fev{position:absolute;left:0;top:0;width:44px;height:240px;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:46;touch-action:none}
 #fring.show,#fev.show{opacity:1}#fring.show{transform:none}#fev.show{pointer-events:auto}
 #fevl{position:absolute;left:50%;top:14px;bottom:14px;width:1.4px;margin-left:-.7px;background:#ffd60a;box-shadow:0 0 5px rgba(0,0,0,.3)}
-#fevh{position:absolute;left:10px;top:73px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+#fevh{position:absolute;left:10px;top:108px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
 .camz #slot{z-index:41}
 .camon #slot{height:calc(var(--sat) + 62px);pointer-events:none}
 .camon #slot>:not(#ttl):not(#slit){opacity:0!important;pointer-events:none!important;transition:opacity .3s ease}
@@ -870,8 +870,18 @@ var camEV=0;
 function evApply(x,w,h){
   if(!camEV)return;
   x.save();x.setTransform(1,0,0,1,0,0);
-  if(camEV<0){var k=Math.min(1,-camEV/1.5),g=Math.round(255*(1-.2*k));x.globalCompositeOperation="multiply";x.fillStyle="rgb("+g+","+g+","+g+")";x.fillRect(0,0,w,h);x.globalCompositeOperation="overlay";x.globalAlpha=.3*k;x.drawImage(x.canvas,0,0,w,h,0,0,w,h)}
-  else{x.globalCompositeOperation="lighter";x.globalAlpha=Math.min(1,Math.pow(2,camEV)-1);x.drawImage(x.canvas,0,0,w,h,0,0,w,h)}
+  if(camEV<0){
+    /* darker, the iPhone way: lower the exposure, then three gentle contrast passes keep the bright parts bright and push the shadows down */
+    var k=Math.min(1,-camEV/1.5),g=Math.round(255*(1-.45*k));
+    x.globalCompositeOperation="multiply";x.fillStyle="rgb("+g+","+g+","+g+")";x.fillRect(0,0,w,h);
+    x.globalCompositeOperation="overlay";x.globalAlpha=.6*k;
+    for(var i=0;i<3;i++)x.drawImage(x.canvas,0,0,w,h,0,0,w,h)
+  }else{
+    /* brighter: double the light, then a soft veil lifts the shadows (the washed-out cream look at the top of the iPhone slider) */
+    var b=Math.min(1,camEV),v=Math.round(88*b);
+    x.globalCompositeOperation="lighter";x.globalAlpha=b;x.drawImage(x.canvas,0,0,w,h,0,0,w,h);
+    x.globalAlpha=1;x.globalCompositeOperation="screen";x.fillStyle="rgb("+v+","+v+","+v+")";x.fillRect(0,0,w,h)
+  }
   x.restore();
 }
 function csRect(){return [camR.l/camR.W*CS.width,camR.t/camR.H*CS.height,camR.w/camR.W*CS.width,camR.h/camR.H*CS.height]}
@@ -1280,16 +1290,16 @@ function addVideo(blob){
 
 /* tap = yellow ring + brightness slider (drag the sun up for brighter, down for darker); it fades after a moment */
 var evTm=0,evDrag=null;
-function evPos(){var t=camEV>=0?camEV:camEV/1.5;$("fevh").style.top=(73-t*58)+"px"}
+function evPos(){var t=camEV>=0?camEV:camEV/1.5;$("fevh").style.top=(108-t*92)+"px"}
 function evOff(){clearTimeout(evTm);$("fring").classList.remove("show");$("fev").classList.remove("show")}
 function evKeep(){clearTimeout(evTm);evTm=setTimeout(evOff,2600)}
 function evShow(cx,cy){
   var cr=cam.getBoundingClientRect(),x=cx-cr.left,y=cy-cr.top,r=$("fring"),f=$("fev");
   r.classList.remove("show");r.style.left=x+"px";r.style.top=y+"px";void r.offsetWidth;r.classList.add("show");
-  var fx=x+54;if(fx+22>cr.width-6)fx=x-54;f.style.left=(fx-22)+"px";f.style.top=Math.max(70,Math.min(cr.height-260,y-85))+"px";
+  var fx=x+54;if(fx+22>cr.width-6)fx=x-54;f.style.left=(fx-22)+"px";f.style.top=Math.max(70,Math.min(cr.height-300,y-120))+"px";
   evPos();f.classList.add("show");evKeep()}
 $("fev").addEventListener("pointerdown",function(e){e.stopPropagation();e.preventDefault();evDrag={y:e.clientY,ev:camEV};clearTimeout(evTm);try{this.setPointerCapture(e.pointerId)}catch(x){}});
-$("fev").addEventListener("pointermove",function(e){if(!evDrag)return;e.stopPropagation();var t=(evDrag.y-e.clientY)/58+(evDrag.ev>=0?evDrag.ev:evDrag.ev/1.5);t=Math.max(-1,Math.min(1,t));camEV=t>=0?t:t*1.5;evPos()});
+$("fev").addEventListener("pointermove",function(e){if(!evDrag)return;e.stopPropagation();var t=(evDrag.y-e.clientY)/92+(evDrag.ev>=0?evDrag.ev:evDrag.ev/1.5);t=Math.max(-1,Math.min(1,t));camEV=t>=0?t:t*1.5;evPos()});
 function evUp(e){if(!evDrag)return;evDrag=null;evKeep()}
 $("fev").addEventListener("pointerup",evUp);$("fev").addEventListener("pointercancel",evUp);
 var evD=null;
