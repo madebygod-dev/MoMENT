@@ -1292,7 +1292,7 @@ function addVideo(blob){
 var evTm=0,evDrag=null;
 function evPos(){var t=camEV>=0?camEV:camEV/1.5;$("fevh").style.top=(108-t*92)+"px"}
 function evOff(){clearTimeout(evTm);$("fring").classList.remove("show");$("fev").classList.remove("show")}
-function evKeep(){clearTimeout(evTm);evTm=setTimeout(evOff,2600)}
+function evKeep(){clearTimeout(evTm);evTm=setTimeout(evOff,1000)}
 function evShow(cx,cy){
   var cr=cam.getBoundingClientRect(),x=cx-cr.left,y=cy-cr.top,r=$("fring"),f=$("fev");
   r.classList.remove("show");r.style.left=x+"px";r.style.top=y+"px";void r.offsetWidth;r.classList.add("show");
