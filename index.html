@@ -870,7 +870,7 @@ var camEV=0;
 function evApply(x,w,h){
   if(!camEV)return;
   x.save();x.setTransform(1,0,0,1,0,0);
-  if(camEV<0){var g=Math.round(255*Math.pow(2,camEV));x.globalCompositeOperation="multiply";x.fillStyle="rgb("+g+","+g+","+g+")";x.fillRect(0,0,w,h)}
+  if(camEV<0){var k=Math.min(1,-camEV/1.5),g=Math.round(255*(1-.2*k));x.globalCompositeOperation="multiply";x.fillStyle="rgb("+g+","+g+","+g+")";x.fillRect(0,0,w,h);x.globalCompositeOperation="overlay";x.globalAlpha=.3*k;x.drawImage(x.canvas,0,0,w,h,0,0,w,h)}
   else{x.globalCompositeOperation="lighter";x.globalAlpha=Math.min(1,Math.pow(2,camEV)-1);x.drawImage(x.canvas,0,0,w,h,0,0,w,h)}
   x.restore();
 }
