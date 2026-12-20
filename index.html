@@ -865,17 +865,17 @@ function csDraw(v,front){
   CSx.save();if(front){CSx.translate(CSW,0);CSx.scale(-1,1);x0=vw-x0-fw}
   CSx.drawImage(v,Math.max(0,x0),Math.max(0,y0),Math.min(fw,vw),Math.min(fh,vh),0,0,CSW,SH);CSx.restore();evApply(CSx,CSW,SH);
 }
-var camEV=0;
+var camEV=0,SATK=.2;
 /* exposure (brightness) control: the picture is multiplied lighter or darker, so the live view, photos and videos all match */
 function evApply(x,w,h){
   if(!camEV)return;
   x.save();x.setTransform(1,0,0,1,0,0);
   if(camEV<0){
-    /* darker, the iPhone way: lower the exposure, then three gentle contrast passes keep the bright parts bright and push the shadows down */
-    var k=Math.min(1,-camEV/1.5),g=Math.round(255*(1-.45*k));
-    x.globalCompositeOperation="multiply";x.fillStyle="rgb("+g+","+g+","+g+")";x.fillRect(0,0,w,h);
-    x.globalCompositeOperation="overlay";x.globalAlpha=.6*k;
-    for(var i=0;i<3;i++)x.drawImage(x.canvas,0,0,w,h,0,0,w,h)
+    /* darker, like lowering the exposure: every bright part comes down (the brightest most), the shadows sink a little further, and the colour is kept natural (no extra saturation) */
+    var k=Math.min(1,-camEV/1.5),g=Math.round(255*(1-.73*k));
+    x.globalCompositeOperation="multiply";x.globalAlpha=.6*k;x.drawImage(x.canvas,0,0,w,h,0,0,w,h);
+    x.globalAlpha=1;x.fillStyle="rgb("+g+","+g+","+g+")";x.fillRect(0,0,w,h);
+    x.globalCompositeOperation="saturation";x.globalAlpha=SATK*k;x.fillStyle="#808080";x.fillRect(0,0,w,h)
   }else{
     /* brighter: double the light, then a soft veil lifts the shadows (the washed-out cream look at the top of the iPhone slider) */
     var b=Math.min(1,camEV),v=Math.round(88*b);
