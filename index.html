@@ -664,7 +664,9 @@ li:first-child>.nrow{border-top:0}
 .stg{margin:22px 4px 8px;font:600 14px/1 "Jost",system-ui,sans-serif;color:var(--em);letter-spacing:.02em}
 .stw>.stc:first-child{margin-top:8px}
 .stc{border-radius:16px;background:var(--ec);box-shadow:inset 0 0 0 1.5px var(--el);overflow:hidden}
+
 .stc+.stc{margin-top:16px}
+.vfy{display:flex;flex-direction:column;--ef:#15171a;--em:#76746f}.vfy .at2{margin:6px 0 8px;font:600 25px "Jost",system-ui,sans-serif;text-align:center}.vfy .as{text-align:center;margin:0 0 6px;font:500 16px/1.4 "Jost",system-ui,sans-serif;color:var(--em)}.vfy .as b{color:var(--ef);word-break:break-all}.vfy .aico{align-self:center;width:72px;height:72px;margin-top:10px;border-radius:50%;background:rgba(10,132,255,.1);color:#0a84ff;display:grid;place-items:center}.vfy .ademo{margin:16px 0 0;padding:12px 14px;border:1.5px dashed rgba(10,132,255,.5);border-radius:14px;background:rgba(10,132,255,.06);font:500 14.5px/1.4 "Jost",system-ui,sans-serif}.vfy .ademo b{color:#0a84ff}.vfy .aerr{margin:10px 2px 0;min-height:18px;font:500 14.5px "Jost",system-ui,sans-serif;color:#e5352b}.vfy .alnk{align-self:center;margin-top:16px;padding:8px 10px;border:0;background:transparent;color:#0a84ff;font:600 16px "Jost",system-ui,sans-serif;cursor:pointer}.vfy .alnk.dis{color:#9a9892}.vfy .acode{text-align:center;letter-spacing:.5em;font-size:24px;font-weight:600}
 .stc.pad{padding:6px 16px 10px}.stc.pad .evsw{border-bottom:0}
 .str{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box;min-height:56px;padding:10px 15px;border:0;border-top:1px solid var(--el);background:transparent;color:var(--ef);text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
 .str:first-child{border-top:0}
@@ -5343,31 +5345,33 @@ function pgBirthday(){
       AC.bday=v;save();toast("Birthday saved");evPop()}}})
 }
 function pgContact(kind){
-  var em=kind==="email",AC=state.acct=state.acct||{};
+  var em=kind==="email",AC=state.acct=state.acct||{},sent=null;
   evPush({title:em?"Email":"Mobile number",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);
-    w.appendChild(mk("p","evnote",em?"Use an email you can open. We\u2019ll use it to help you get back into your account.":"We\u2019ll use your number to help you get back into your account. Include your country code if you\u2019re outside the US."));
-    var f=mk("input","evin");f.type=em?"email":"tel";f.value=AC[kind]||"";f.placeholder=em?"name@example.com":"(555) 123-4567";f.autocomplete=em?"email":"tel";f.setAttribute("inputmode",em?"email":"tel");f.setAttribute("enterkeyhint","done");f.style.marginTop="14px";w.appendChild(f);
+    if(sent){var box=mk("div","vfy");w.appendChild(box);
+      buildVerify(box,kind,sent,function(){AC[kind]=sent;if(state.auth){if(em)state.auth.email=sent.toLowerCase();else state.auth.phone=sent.replace(/\D/g,"")}save();toast(em?"Email updated":"Number updated");evPop()},function(){sent=null;pg.render()});return}
+    w.appendChild(mk("p","evnote",em?"Enter your new email. We\u2019ll send a link to it. Open the link to confirm it\u2019s yours.":"Enter your new number. We\u2019ll text a 6-digit code to it. Enter the code to confirm it\u2019s yours."));
+    if(AC[kind]){var cu=mk("p","evnote","Current: "+AC[kind]);w.appendChild(cu)}
+    var f=mk("input","evin");f.type=em?"email":"tel";f.placeholder=em?"New email":"New mobile number";f.autocomplete=em?"email":"tel";f.setAttribute("inputmode",em?"email":"tel");f.setAttribute("enterkeyhint","done");f.style.marginTop="14px";w.appendChild(f);
     var er=mk("p","evnote");er.style.color="#ff3b30";w.appendChild(er);
-    var go=mk("button","evbtn","Save");go.type="button";go.style.marginTop="14px";w.appendChild(go);
-    function val(){var v=f.value.trim();if(em)return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?v:null;var d=v.replace(/\D/g,"");return /^[+\d\s().-]+$/.test(v)&&d.length>=7&&d.length<=15?v:null}
-    go.onclick=function(){var v=val();if(!v){er.textContent=em?"Enter a valid email address.":"Enter a valid phone number.";return}AC[kind]=v;save();toast(em?"Email saved":"Number saved");evPop()};
+    var go=mk("button","evbtn",em?"Send verification link":"Send code");go.type="button";go.style.marginTop="14px";w.appendChild(go);
     f.oninput=function(){er.textContent=""};
-    w.appendChild(mk("p","evnote","Saved on this phone for now. It will be checked with a code once accounts are turned on."))}})
+    go.onclick=function(){var v=em?okEmail(f.value):okPhone(f.value);if(!v){er.textContent=em?"Enter a valid email address.":"Enter a valid phone number.";return}
+      if(AC[kind]&&AC[kind].toLowerCase()===v.toLowerCase()){er.textContent="That\u2019s already your "+(em?"email":"number")+".";return}sent=v;pg.render()}}})
 }
 function pgPassword(){
-  evPush({title:"Password",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);
+  evPush({title:"Password",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);var A=state.auth;
     w.appendChild(mk("p","evnote","Please choose a new password. Strong passwords use a combination of lowercase and uppercase letters, numbers, and symbols."));
-    function fld(ph){var f=mk("input","evin");f.type="password";f.placeholder=ph;f.autocomplete="new-password";f.style.marginTop="12px";w.appendChild(f);return f}
-    var n1=fld("New password"),n2=fld("Confirm password");
+    function fld(ph,ac){var f=mk("input","evin");f.type="password";f.placeholder=ph;f.autocomplete=ac;f.style.marginTop="12px";w.appendChild(f);return f}
+    var cur=A&&A.hash?fld("Current password","current-password"):null,n1=fld("New password","new-password"),n2=fld("Confirm password","new-password");
     var er=mk("p","evnote");er.style.color="#ff3b30";w.appendChild(er);
     var go=mk("button","evbtn","Save password");go.type="button";go.style.marginTop="14px";w.appendChild(go);
-    n1.oninput=n2.oninput=function(){er.textContent=""};
+    function inp(){er.textContent=""}n1.oninput=n2.oninput=inp;if(cur)cur.oninput=inp;
+    function done(){var salt=newSalt();pwHash(n1.value,salt).then(function(h){if(state.auth){state.auth.salt=salt;state.auth.hash=h}(state.acct=state.acct||{}).pwAt=Date.now();save();toast("Password updated");evPop()})}
     go.onclick=function(){
-      if(n1.value.length<8){er.textContent="Use at least 8 characters.";return}
-      if(!/[A-Za-z]/.test(n1.value)||!/\d/.test(n1.value)){er.textContent="Include letters and at least one number.";return}
+      var e=pwErr(n1.value);if(e){er.textContent=e;return}
       if(n1.value!==n2.value){er.textContent="The passwords don\u2019t match.";return}
-      (state.acct=state.acct||{}).pwAt=Date.now();save();toast("Password updated");evPop()};
-    w.appendChild(mk("p","evnote","For now this only records that you changed it. Passwords are not stored on this phone."))}})
+      if(cur){pwHash(cur.value,A.salt).then(function(h){if(h!==A.hash){er.textContent="Your current password isn\u2019t right.";return}done()})}else done()};
+    w.appendChild(mk("p","evnote","Your account lives only on this phone for now, so your password is checked here."))}})
 }
 function pgLegal(){
   evPush({title:"Terms and Policies",build:function(b){var w=mk("div","stw");b.appendChild(w);
@@ -5386,6 +5390,37 @@ function pgAbout(){
     w.appendChild(mk("div","stv","Version 0.9 (prototype)"))}})
 }
 (function(){var b=mk("button");b.id="stgb";b.type="button";b.setAttribute("aria-label","Settings");b.innerHTML=ico("gear",22);b.onclick=function(e){e.stopPropagation();openSettings()};stage.appendChild(b)})();
+
+/* ====================== sign up / log in (prototype, local only) ====================== */
+function okEmail(v){v=(v||"").trim();return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?v:null}
+function okPhone(v){v=(v||"").trim();var d=v.replace(/\D/g,"");return /^[+\d\s().-]+$/.test(v)&&d.length>=7&&d.length<=15?v:null}
+function pwErr(p){if(p.length<8)return"Use at least 8 characters.";if(!/[A-Za-z]/.test(p)||!/\d/.test(p))return"Include letters and at least one number.";return""}
+function ageOf(v){var p=v.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]),n=new Date(),a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return d>n?-1:a}
+function cyrb(s){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^h1>>>16,2246822507)^Math.imul(h2^h2>>>13,3266489909);h2=Math.imul(h2^h2>>>16,2246822507)^Math.imul(h1^h1>>>13,3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
+function pwHash(pw,salt){
+  try{if(window.crypto&&crypto.subtle&&window.TextEncoder){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pw)).then(function(b){return[].map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}}catch(e){}
+  return Promise.resolve(cyrb(salt+pw))}
+function newSalt(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}
+function aField(w,type,ph,ac,val){var f=mk("input","evin");f.type=type;f.placeholder=ph;f.autocomplete=ac||"off";f.value=val||"";f.style.marginTop="12px";f.setAttribute("autocapitalize","none");f.setAttribute("autocorrect","off");f.spellcheck=false;w.appendChild(f);return f}
+function aErr(w){var e=mk("p","aerr");w.appendChild(e);return e}
+function aBtn(w,label,fn,cls){var b=mk("button","evbtn"+(cls?" "+cls:""),label);b.type="button";b.onclick=fn;w.appendChild(b);return b}
+/* --- verification (shared by sign up, settings, reset). Demo only: nothing is really sent yet --- */
+function buildVerify(w,kind,val,onOk,onChange){
+  var em=kind==="email",code=String(Math.floor(100000+Math.random()*900000)),cool=0,tm=null;
+  w.appendChild(mk("div","aico",""));w.lastChild.innerHTML=ico(em?"mail":"phone",34);
+  w.appendChild(mk("h2","at2",em?"Check your email":"Enter your code"));
+  var p=mk("p","as");p.appendChild(document.createTextNode(em?"We sent a link to ":"We texted a 6-digit code to "));p.appendChild(mk("b","",val));p.appendChild(document.createTextNode(em?". Open it to confirm this is your email.":"."));w.appendChild(p);
+  var demo=mk("div","ademo");demo.appendChild(mk("b","","Demo mode"));demo.appendChild(mk("span","",em?" No real email is sent yet. Tap below to pretend you opened the link.":" No real text is sent yet. Your code is "+code+"."));w.appendChild(demo);
+  var f,er=aErr(w);
+  if(em){aBtn(w,"Open the link (demo)",function(){clearInterval(tm);onOk()})}
+  else{f=aField(w,"text","6-digit code","one-time-code");f.inputMode="numeric";f.maxLength=6;f.className="evin acode";f.oninput=function(){f.value=f.value.replace(/\D/g,"");er.textContent=""};
+    aBtn(w,"Verify",function(){if(f.value===code){clearInterval(tm);onOk()}else er.textContent="That code isn\u2019t right. Try again."})}
+  var rs=mk("button","alnk","Resend "+(em?"link":"code"));rs.type="button";w.appendChild(rs);
+  rs.onclick=function(){if(cool>0)return;if(!em){code=String(Math.floor(100000+Math.random()*900000));demo.lastChild.textContent=" No real text is sent yet. Your code is "+code+"."}
+    toast(em?"Link sent again":"Code sent again");cool=30;tick()};
+  function tick(){clearInterval(tm);function u(){rs.textContent=cool>0?"Resend in "+cool+"s":"Resend "+(em?"link":"code");rs.classList.toggle("dis",cool>0)}u();if(cool>0)tm=setInterval(function(){cool--;u();if(cool<=0)clearInterval(tm)},1000)}
+  if(onChange){var ch=mk("button","alnk","Use a different "+(em?"email":"number"));ch.type="button";ch.onclick=function(){clearInterval(tm);onChange()};w.appendChild(ch)}
+}
 
 /* ====================== wiring ====================== */
 
