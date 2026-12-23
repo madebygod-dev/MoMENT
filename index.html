@@ -647,6 +647,8 @@ li:first-child>.nrow{border-top:0}
 #stage.backok #bevi,.inevent.inroll.backok #bevi{right:10px}
 .inevent:not(.inroll) #tabs,#stage.backok #tabs{visibility:hidden;pointer-events:none}
 .evvid #shutter i,.camon.evvid:not(.camprev) #shutter i{background:#ff3b30;box-shadow:0 0 14px rgba(255,59,48,.55)}
+#svpill{position:absolute;left:50%;top:44%;z-index:60;transform:translate(-50%,-50%) scale(.92);padding:11px 20px;border-radius:999px;background:rgba(120,120,126,.42);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 6px 22px rgba(0,0,0,.18);color:#fff;font:600 16px/1.2 system-ui,-apple-system,"Jost",sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.3,1.4,.5,1)}
+#svpill.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .fr .lkb{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;background:rgba(20,20,22,.58);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:700 12px/1 "Jost",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.evp{transition-duration:.01s}}
 </style>
@@ -1429,9 +1431,12 @@ function pvUpload(){
   if(okU===false){pvClose();return}
   pvFly();pvClose();
 }
-function pvShare(bl,name){
+var pvCancel=false;
+function svPill(){var p=$("svpill");if(!p){p=document.createElement("div");p.id="svpill";p.setAttribute("role","status");cam.appendChild(p)}p.textContent="Saved to Camera Roll";p.classList.remove("show");void p.offsetWidth;p.classList.add("show");clearTimeout(svPill.t);svPill.t=setTimeout(function(){p.classList.remove("show")},1000)}
+function pvShare(bl,name){pvCancel=false;return pvShare0(bl,name).then(function(ok){if(ok&&!pvCancel&&camOpen)svPill();return ok})}
+function pvShare0(bl,name){
   var file;try{file=new File([bl],name,{type:bl.type})}catch(e){file=null}
-  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){return navigator.share({files:[file]}).then(function(){return true},function(er){return er&&er.name==="AbortError"?true:false})}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){return navigator.share({files:[file]}).then(function(){return true},function(er){if(er&&er.name==="AbortError"){pvCancel=true;return true}return false})}
   var u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast("Saved to your downloads.");return Promise.resolve(true)
 }
 function pvSave(){
