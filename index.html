@@ -606,9 +606,10 @@ function liveRender(){
   else{pull=p;apply(false)}
   suspendClear=false;
 }
-function heldN(){var n=0;for(var t in held)if(held[t].tab===state.cur&&held[t].k===mode)n++;return n}
+function hasTab(h,tab){return h.tab===tab||h.alt===tab}
+function heldN(){var n=0;for(var t in held)if(hasTab(held[t],state.cur)&&held[t].k===mode)n++;return n}
 function revealDone(){
-  for(var t in held)if(held[t].tab===state.cur&&held[t].k===mode)delete held[t];
+  for(var t in held)if(hasTab(held[t],state.cur)&&held[t].k===mode){var h=held[t];if(h.tab===state.cur){if(h.alt){h.tab=h.alt;delete h.alt}else delete held[t]}else delete h.alt}
   heldLimit=0;delete edges[mode+"|"+state.cur];clearNew();
 }
 function incInsert(){
@@ -641,7 +642,7 @@ function warm(f){
 function edgeNow(){var e=edges[mode+"|"+state.cur];return e!=null?e:maxPull()-heldLimit}
 function markEdge(){if(!heldN())edges[mode+"|"+state.cur]=maxPull()}
 function markEdgeAway(kind){
-  var n=0;for(var t in held)if(held[t].tab==="friends"&&held[t].k===kind)n++;
+  var n=0;for(var t in held)if(hasTab(held[t],"friends")&&held[t].k===kind)n++;
   var k=kind+"|friends";if(!n&&savedMax[k]!=null)edges[k]=savedMax[k];
 }
 function onArrive(kind){
@@ -652,7 +653,7 @@ function onArrive(kind){
 }
 function updateNew(){
   if(!ntab)return;
-  var n=heldN(),show=n>(seenN[state.cur+"|"+mode]||0)&&state.cur!=="events"&&!eventView&&!searching,was=ntab.classList.contains("show");
+  var n=heldN(),show=n>(seenN[state.cur+"|"+mode]||0)&&state.cur!=="events"&&state.cur!=="world"&&!eventView&&!searching,was=ntab.classList.contains("show");
   if(show){
     ntab.lastChild.textContent=n===1?"1 new moment":n+" new moments";
     if(!was)newBase=pull;
@@ -800,11 +801,19 @@ function snap(){
   if(pv){pvUpload();return}
   if(cam.classList.contains("vid")){if(rec)stopRec(true);else startRec()}else camShoot();
 }
+/* a moment shot in Discover also lands in Rolls as a held new moment, and the "new moment" pill is shown in Rolls only (never in Discover) */
+function mirrorRolls(kind,tn,fr){
+  if(state.cur!=="world")return null;
+  markEdgeAway(kind);
+  if(kind==="photo"){var fs=state.strips.filter(function(x){return x.id==="friends"})[0];fs.frames.unshift({src:fr.src,t:tn,me:1,num:fr.num});if(fs.frames.length>MAXF)fs.frames.length=MAXF}
+  else OWNV.unshift({k:fr.k,t:tn,me:1,num:fr.num,tab:"friends"});
+  return "friends";
+}
 /* store a captured photo as a held new moment (same path as before: never shown automatically) */
 function addShot(url){
   if(state.cur==="events"&&!eventView){toast("Open an event with View to add a moment to it.");return}
   if(eventView){var ea=state.evShots[eventView.n]||(state.evShots[eventView.n]=[]);ea.unshift({src:url,t:Date.now(),me:1,num:nextNum()});if(ea.length>MAXF)ea.length=MAXF}
-  else{var s=cur(),tn=Date.now();s.frames.unshift({src:url,t:tn,me:1,num:nextNum()});if(s.frames.length>MAXF)s.frames.length=MAXF;markEdge();held[tn]={tab:state.cur,k:"photo"}}
+  else{var s=cur(),tn=Date.now();s.frames.unshift({src:url,t:tn,me:1,num:nextNum()});if(s.frames.length>MAXF)s.frames.length=MAXF;markEdge();var fr0=s.frames[0],al=mirrorRolls("photo",tn,fr0);held[tn]={tab:state.cur,k:"photo",alt:al||undefined}}
   save();if(eventView)render();else insertNow();
 }
 $("shutter").onclick=snap;
@@ -1292,7 +1301,7 @@ function addVideo(blob){
   if(state.cur==="events"&&!eventView){toast("Open an event with View to add a moment to it.");return}
   var tn=Date.now(),num=nextNum(),tab=cur().id,f=ownVideo(blob,tn,num,tab);
   vput({t:tn,num:num,tab:tab,blob:blob});
-  markEdge();held[tn]={tab:state.cur,k:"video"};RCACHE={};
+  markEdge();var al=mirrorRolls("video",tn,f);held[tn]={tab:state.cur,k:"video",alt:al||undefined};RCACHE={};
   save();insertNow();
 }
 
