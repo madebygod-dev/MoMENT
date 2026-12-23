@@ -664,6 +664,7 @@ li:first-child>.nrow{border-top:0}
 .stg{margin:22px 4px 8px;font:600 14px/1 "Jost",system-ui,sans-serif;color:var(--em);letter-spacing:.02em}
 .stw>.stc:first-child{margin-top:8px}
 .stc{border-radius:16px;background:var(--ec);box-shadow:inset 0 0 0 1.5px var(--el);overflow:hidden}
+.stc+.stc{margin-top:16px}
 .stc.pad{padding:6px 16px 10px}.stc.pad .evsw{border-bottom:0}
 .str{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box;min-height:56px;padding:10px 15px;border:0;border-top:1px solid var(--el);background:transparent;color:var(--ef);text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
 .str:first-child{border-top:0}
@@ -4516,7 +4517,7 @@ var IC={
  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v6h-3M14 20h.01"/>',
  users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19.5c.7-3.2 3-4.8 6.2-4.8s5.5 1.6 6.2 4.8"/><path d="M16 5.6a3.2 3.2 0 010 6M18.5 14.9c1.6.6 2.6 2 3 4.6"/>',
- link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>',qr:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3zM20 14v6M14 20h3"/>',send:'<path d="M21 3L3 11l7 3 3 7z"/><path d="M10 14l11-11"/>',more:'<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',snap:'<path d="M12 4c-3 0-4 2.3-4 4.5V11l-3 1.5 3 1.5c-.3 1.5-1.5 2.5-3 3 2 1 3.5.8 4.5 1.5.6.6 1 1.5 2.5 1.5s1.9-.9 2.5-1.5c1-.7 2.5-.5 4.5-1.5-1.5-.5-2.7-1.5-3-3l3-1.5L16 11V8.5C16 6.300 15 4 12 4z"/>',fb:'<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',wa:'<path d="M4 20l1.3-4.2A8 8 0 1 1 8.300 18.800z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2-1-1 .700c-1-.5-1.700-1.200-2.200-2.200l.700-1-1-2z"/>',ig:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.600"/><circle cx="17" cy="7" r=".6"/>', bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.500a2 2 0 0 0 4 0"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.500 12h6M9.500 16h6"/>',dl:'<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>', flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',block:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',minus:'<path d="M5 12h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>',eye:'<path d="M2.5 12C5 7.6 8.4 5.6 12 5.6s7 2 9.5 6.4c-2.5 4.4-5.9 6.4-9.5 6.4S5 16.4 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>',qr:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3zM20 14v6M14 20h3"/>',send:'<path d="M21 3L3 11l7 3 3 7z"/><path d="M10 14l11-11"/>',more:'<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',snap:'<path d="M12 4c-3 0-4 2.3-4 4.5V11l-3 1.5 3 1.5c-.3 1.5-1.5 2.5-3 3 2 1 3.5.8 4.5 1.5.6.6 1 1.5 2.5 1.5s1.9-.9 2.5-1.5c1-.7 2.5-.5 4.5-1.5-1.5-.5-2.7-1.5-3-3l3-1.5L16 11V8.5C16 6.300 15 4 12 4z"/>',fb:'<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',wa:'<path d="M4 20l1.3-4.2A8 8 0 1 1 8.300 18.800z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2-1-1 .700c-1-.5-1.700-1.200-2.200-2.200l.700-1-1-2z"/>',ig:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.600"/><circle cx="17" cy="7" r=".6"/>', phone:'<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>',out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>', bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.500a2 2 0 0 0 4 0"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.500 12h6M9.500 16h6"/>',dl:'<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>', flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',block:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',minus:'<path d="M5 12h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>',eye:'<path d="M2.5 12C5 7.6 8.4 5.6 12 5.6s7 2 9.5 6.4c-2.5 4.4-5.9 6.4-9.5 6.4S5 16.4 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2.5"/>',pause:'<path d="M9 6v12M15 6v12"/>',trash:'<path d="M4.5 7h15M9.5 7V4.8h5V7M7 7l.8 12.5h8.4L17 7"/>',mail:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 8l8 5.5L20 8"/>',archive:'<rect x="3.5" y="4.5" width="17" height="5" rx="1.6"/><path d="M5 9.5V19h14V9.5M10 13.5h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',shot:'<path d="M4 8.5h3.2L9 6h6l1.8 2.5H20v10H4z"/><circle cx="12" cy="13.5" r="3.4"/>'
 };
 function ico(n,s){return svg(IC[n],s)}
@@ -5279,6 +5280,8 @@ function openSettings(){
       stRow("lock","Private account",{right:S.priv?"On":"Off",fn:pgPrivate}),
       stRow("block","Blocked accounts",{right:String(Object.keys(state.blocked||{}).length),fn:openBlocked})]);
     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
+    stGroup(w,"Login",[stRow("out","Log out",{red:1,noChev:1,fn:function(){
+      evConfirm("Log out?","You\u2019ll be logged out of @"+MEP.h+".","Log out",function(){evCloseAll();toast("Logged out. Sign-in arrives with accounts.")},true)}})]);
     w.appendChild(mk("div","stv","MoMENT v0.9 (prototype)"));
   }})
 }
@@ -5297,6 +5300,11 @@ function pgAccount(){
   evPush({title:"Account",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);var I=rollInfo(MEP);
     var c0=mk("div","stc pad");var im=mk("img","stav");im.alt="";im.src=avOf(MEP);var tx=mk("div","tx");tx.appendChild(mk("b","",I.n));tx.appendChild(mk("small","","@"+I.h));
     var hd=mk("div","sthd");hd.appendChild(im);hd.appendChild(tx);c0.appendChild(hd);w.appendChild(c0);
+    var AC=state.acct=state.acct||{};
+    stGroup(w,"Sign-in",[
+      stRow("mail","Email",{sub:AC.email||"Add your email",fn:function(){pgContact("email")}}),
+      stRow("phone","Mobile number",{sub:AC.phone||"Add your number",fn:function(){pgContact("phone")}}),
+      stRow("lock","Password",{sub:AC.pwAt?"Changed "+new Date(AC.pwAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"Set a password",fn:pgPassword})]);
     stGroup(w,"",[stRow("edit","Edit profile",{fn:function(){evCloseAll();setTimeout(openEdit,380)}})]);
     stGroup(w,"",[stRow("trash","Delete account",{red:1,sub:"Permanently remove your profile and moments.",fn:function(){
       evConfirm("Delete account?","This permanently removes your profile, moments, reactions and settings from this phone. This can\u2019t be undone.","Delete",wipeAccount,true)}})]);
@@ -5314,6 +5322,34 @@ function downloadData(){
   try{var f=new File([txt],name,{type:"application/json"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
   try{var a=mk("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast("Data file ready")}catch(e){toast("Couldn\u2019t create the file")}
+}
+
+function pgContact(kind){
+  var em=kind==="email",AC=state.acct=state.acct||{};
+  evPush({title:em?"Email":"Mobile number",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);
+    w.appendChild(mk("p","evnote",em?"Use an email you can open. We\u2019ll use it to help you get back into your account.":"We\u2019ll use your number to help you get back into your account. Include your country code if you\u2019re outside the US."));
+    var f=mk("input","evin");f.type=em?"email":"tel";f.value=AC[kind]||"";f.placeholder=em?"name@example.com":"(555) 123-4567";f.autocomplete=em?"email":"tel";f.setAttribute("inputmode",em?"email":"tel");f.setAttribute("enterkeyhint","done");f.style.marginTop="14px";w.appendChild(f);
+    var er=mk("p","evnote");er.style.color="#ff3b30";w.appendChild(er);
+    var go=mk("button","evbtn","Save");go.type="button";go.style.marginTop="14px";w.appendChild(go);
+    function val(){var v=f.value.trim();if(em)return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?v:null;var d=v.replace(/\D/g,"");return /^[+\d\s().-]+$/.test(v)&&d.length>=7&&d.length<=15?v:null}
+    go.onclick=function(){var v=val();if(!v){er.textContent=em?"Enter a valid email address.":"Enter a valid phone number.";return}AC[kind]=v;save();toast(em?"Email saved":"Number saved");evPop()};
+    f.oninput=function(){er.textContent=""};
+    w.appendChild(mk("p","evnote","Saved on this phone for now. It will be checked with a code once accounts are turned on."))}})
+}
+function pgPassword(){
+  evPush({title:"Password",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);
+    w.appendChild(mk("p","evnote","Please choose a new password. Strong passwords use a combination of lowercase and uppercase letters, numbers, and symbols."));
+    function fld(ph){var f=mk("input","evin");f.type="password";f.placeholder=ph;f.autocomplete="new-password";f.style.marginTop="12px";w.appendChild(f);return f}
+    var n1=fld("New password"),n2=fld("Confirm password");
+    var er=mk("p","evnote");er.style.color="#ff3b30";w.appendChild(er);
+    var go=mk("button","evbtn","Save password");go.type="button";go.style.marginTop="14px";w.appendChild(go);
+    n1.oninput=n2.oninput=function(){er.textContent=""};
+    go.onclick=function(){
+      if(n1.value.length<8){er.textContent="Use at least 8 characters.";return}
+      if(!/[A-Za-z]/.test(n1.value)||!/\d/.test(n1.value)){er.textContent="Include letters and at least one number.";return}
+      if(n1.value!==n2.value){er.textContent="The passwords don\u2019t match.";return}
+      (state.acct=state.acct||{}).pwAt=Date.now();save();toast("Password updated");evPop()};
+    w.appendChild(mk("p","evnote","For now this only records that you changed it. Passwords are not stored on this phone."))}})
 }
 function pgLegal(){
   evPush({title:"Terms and Policies",build:function(b){var w=mk("div","stw");b.appendChild(w);
