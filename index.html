@@ -656,6 +656,34 @@ li:first-child>.nrow{border-top:0}
 #pmenu button{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#1a1a1c;font:500 17px/1 "Jost","Futura",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #pmenu button:active{background:rgba(0,0,0,.07)}
 #pmenu .del{color:#ff3b30}
+#stgb{position:absolute;z-index:3;right:10px;top:calc(var(--sat) + 52px);width:40px;height:40px;border:0;background:transparent;display:none;place-items:center;color:var(--hink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#stgb svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#stgb:active{opacity:.45}
+#stage.inroll:not(.backok):not(.editing) #stgb.on{display:grid}
+.stw{padding:2px 0 30px}
+.stg{margin:22px 4px 8px;font:600 14px/1 "Jost",system-ui,sans-serif;color:var(--em);letter-spacing:.02em}
+.stw>.stc:first-child{margin-top:8px}
+.stc{border-radius:16px;background:var(--ec);box-shadow:inset 0 0 0 1.5px var(--el);overflow:hidden}
+.stc.pad{padding:6px 16px 10px}.stc.pad .evsw{border-bottom:0}
+.str{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box;min-height:56px;padding:10px 15px;border:0;border-top:1px solid var(--el);background:transparent;color:var(--ef);text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.str:first-child{border-top:0}
+.str:active{background:var(--ef2)}
+.str .sic{flex:none;width:24px;display:grid;place-items:center;color:var(--ef)}
+.str .stt{flex:1;min-width:0}
+.str b{display:block;font:600 17px/1.2 "Jost",system-ui,sans-serif}
+.str small{display:block;margin-top:3px;font:500 14px/1.3 "Jost",system-ui,sans-serif;color:var(--em)}
+.str em{font-style:normal;font:500 15px "Jost",system-ui,sans-serif;color:var(--em)}
+.str .sch{flex:none;color:var(--em);display:grid}
+.str.red b,.str.red .sic{color:#ff3b30}
+.stv{margin:26px 0 0;text-align:center;font:500 14px "Jost",system-ui,sans-serif;color:var(--em)}
+.sthd{display:flex;align-items:center;gap:14px;padding:8px 0}
+.sthd .stav{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.sthd b{display:block;font:600 19px "Jost",system-ui,sans-serif}.sthd small{color:var(--em);font:500 15px "Jost",system-ui,sans-serif}
+.stw.lg{padding:2px 2px 40px}
+.stw.lg h3{margin:24px 0 6px;font:600 18px/1.25 "Jost",system-ui,sans-serif}
+.stw.lg p{margin:0 0 10px;font:400 16px/1.5 "Jost",system-ui,sans-serif;color:var(--ef)}
+.stw.lg p.lgu{color:var(--em);font-size:14.5px}
+
 #pvd{position:absolute;z-index:3;right:10px;top:calc(var(--sat) + 52px);width:40px;height:40px;border:0;background:transparent;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #pvd i{display:block;width:5px;height:5px;border-radius:50%;background:#0a84ff}
 #pvd:active{opacity:.45}
@@ -744,7 +772,7 @@ if(!state.strips.some(function(s){return s.frames.length})){
   state.strips.forEach(function(s,si){order[si].forEach(function(k,i){s.frames.push({src:SAMPLES[k],t:now-(i+1)*47*60000-si*3600000})})});
 }
 function cur(){return state.strips.filter(function(s){return s.id===state.cur})[0]}
-function save(){state.lastVisit=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var wiped=false;function save(){if(wiped)return;state.lastVisit=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function fmt(t){return new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
 function el(tag,txt){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e}
 
@@ -1941,7 +1969,7 @@ function fillRoll(P){
   var I=rollInfo(P);
   var rn=$("rname");rn.textContent=I.n;if(I.vf){var bd=el("span");bd.className="vf";bd.setAttribute("aria-label","Verified");rn.appendChild(bd)}
   var hd=$("rhandle");hd.textContent="";var b=el("b","@"+I.h);hd.appendChild(b);hd.appendChild(document.createTextNode("’s Roll"));
-  pvdP=P.me?null:P;var pvb=$("pvd");if(pvb)pvb.classList.toggle("on",!!pvdP);
+  pvdP=P.me?null:P;var sgb=$("stgb");if(sgb)sgb.classList.toggle("on",!!P.me);var pvb=$("pvd");if(pvb)pvb.classList.toggle("on",!!pvdP);
   $("rbio").textContent=I.bio;$("rmo").textContent=fmtN(I.mo);$("rvi").textContent=fmtN(I.vi);$("rro").textContent=fmtN(I.ro);
   var btn=$("rbtn");btn.className="";
   if(P.me){btn.textContent="EDIT PROFILE";btn.onclick=function(){openEdit()}}
@@ -4485,10 +4513,10 @@ var IC={
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>',
  user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4"/>',ticket:'<path d="M3 9a2 2 0 002-2V6h14v1a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2v1H5v-1a2 2 0 00-2-2v-2a2 2 0 000-4z" transform="translate(0 -1)"/><path d="M14 6v12" stroke-dasharray="2 2.4"/>',
  pin:'<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',shield:'<path d="M12 3l7.5 2.8v5.6c0 4.5-3.1 8.1-7.5 9.6-4.4-1.5-7.5-5.1-7.5-9.6V5.8z"/><path d="M8.6 12.2l2.5 2.5 4.4-4.8"/>',
- gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.6 7.4l2 1.2M17.4 15.4l2 1.2M4.6 16.6l2-1.2M17.4 8.6l2-1.2"/>',
+ gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v6h-3M14 20h.01"/>',
  users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19.5c.7-3.2 3-4.8 6.2-4.8s5.5 1.6 6.2 4.8"/><path d="M16 5.6a3.2 3.2 0 010 6M18.5 14.9c1.6.6 2.6 2 3 4.6"/>',
- link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>',qr:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3zM20 14v6M14 20h3"/>',send:'<path d="M21 3L3 11l7 3 3 7z"/><path d="M10 14l11-11"/>',more:'<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',snap:'<path d="M12 4c-3 0-4 2.3-4 4.5V11l-3 1.5 3 1.5c-.3 1.5-1.5 2.5-3 3 2 1 3.5.8 4.5 1.5.6.6 1 1.5 2.5 1.5s1.9-.9 2.5-1.5c1-.7 2.5-.5 4.5-1.5-1.5-.5-2.7-1.5-3-3l3-1.5L16 11V8.5C16 6.300 15 4 12 4z"/>',fb:'<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',wa:'<path d="M4 20l1.3-4.2A8 8 0 1 1 8.300 18.800z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2-1-1 .700c-1-.5-1.700-1.200-2.200-2.200l.700-1-1-2z"/>',ig:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.600"/><circle cx="17" cy="7" r=".6"/>', flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',block:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',minus:'<path d="M5 12h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>',eye:'<path d="M2.5 12C5 7.6 8.4 5.6 12 5.6s7 2 9.5 6.4c-2.5 4.4-5.9 6.4-9.5 6.4S5 16.4 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>',qr:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3zM20 14v6M14 20h3"/>',send:'<path d="M21 3L3 11l7 3 3 7z"/><path d="M10 14l11-11"/>',more:'<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',snap:'<path d="M12 4c-3 0-4 2.3-4 4.5V11l-3 1.5 3 1.5c-.3 1.5-1.5 2.5-3 3 2 1 3.5.8 4.5 1.5.6.6 1 1.5 2.5 1.5s1.9-.9 2.5-1.5c1-.7 2.5-.5 4.5-1.5-1.5-.5-2.7-1.5-3-3l3-1.5L16 11V8.5C16 6.300 15 4 12 4z"/>',fb:'<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',wa:'<path d="M4 20l1.3-4.2A8 8 0 1 1 8.300 18.800z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2-1-1 .700c-1-.5-1.700-1.200-2.200-2.200l.700-1-1-2z"/>',ig:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.600"/><circle cx="17" cy="7" r=".6"/>', bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.500a2 2 0 0 0 4 0"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.500 12h6M9.500 16h6"/>',dl:'<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>', flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',block:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',minus:'<path d="M5 12h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>',eye:'<path d="M2.5 12C5 7.6 8.4 5.6 12 5.6s7 2 9.5 6.4c-2.5 4.4-5.9 6.4-9.5 6.4S5 16.4 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2.5"/>',pause:'<path d="M9 6v12M15 6v12"/>',trash:'<path d="M4.5 7h15M9.5 7V4.8h5V7M7 7l.8 12.5h8.4L17 7"/>',mail:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 8l8 5.5L20 8"/>',archive:'<rect x="3.5" y="4.5" width="17" height="5" rx="1.6"/><path d="M5 9.5V19h14V9.5M10 13.5h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',shot:'<path d="M4 8.5h3.2L9 6h6l1.8 2.5H20v10H4z"/><circle cx="12" cy="13.5" r="3.4"/>'
 };
 function ico(n,s){return svg(IC[n],s)}
@@ -5173,6 +5201,138 @@ function openShs(P){
 }
 (function(){var b=mk("button");b.id="pvd";b.type="button";b.setAttribute("aria-label","Profile options");b.innerHTML="<i></i><i></i><i></i>";b.onclick=function(e){e.stopPropagation();if(pvdP)openShs(pvdP)};stage.appendChild(b)})();
 
+var LEGAL={email:"",co:"MoMENT",upd:"December 23, 2026"};
+function lgContact(){return LEGAL.email?LEGAL.email:"the support contact listed on MoMENT\u2019s App Store or Google Play page"}
+var LDOCS={
+terms:{t:"Terms of Service",s:[
+["Welcome","These Terms of Service (\u201cTerms\u201d) are an agreement between you and MoMENT (\u201cMoMENT\u201d, \u201cwe\u201d, \u201cus\u201d). They apply when you use the MoMENT app and related services (the \u201cService\u201d). By creating an account or using MoMENT you agree to these Terms and to our Privacy Policy and Community Guidelines. If you do not agree, please do not use MoMENT."],
+["What MoMENT is","MoMENT is a camera-first social app for sharing real moments. Photos and videos are captured with the in-app camera and join a film strip. You can look at moments in Discover, follow people through Rolls (profiles), and take part in Events. Reactions are emotional reactions only. There are no comments and no direct messages."],
+["Who can use MoMENT","You must be at least 13 years old, or older if the law where you live sets a higher minimum age for using an online service without a parent\u2019s consent. If you are under 18, you confirm that a parent or guardian has reviewed these Terms. You must be able to form a binding agreement and must not be barred from using the Service under any law."],
+["Your account","You are responsible for your account and for what happens under it. Give accurate information, choose a username that does not impersonate anyone, and keep your sign-in details private. Tell us right away if you think someone else has accessed your account. You may have one personal account unless we agree otherwise."],
+["Moments you add","You can add a moment only by capturing it with the MoMENT camera. MoMENT does not accept uploads from your camera roll for moments. You own the photos and videos you capture. You are responsible for them, and you promise that you have the right to share what you capture and that you are not breaking anyone\u2019s rights or the law by doing so.","Do not capture or share a person in a private place, or in a way that violates their privacy, without their permission. Moments in Discover are visible to other people. Moments in private events are visible only to people who are allowed to view that event."],
+["License you give us","You keep ownership of your moments. To run the Service you give MoMENT a worldwide, non-exclusive, royalty-free license to host, store, copy, display, adapt for display (for example, resize, compress or apply the film-style look in the app), and distribute your moments inside the Service, for as long as they are on the Service. If you delete a moment, we stop showing it and remove it from our systems within a reasonable period, except where we must keep a copy for legal reasons or where it exists in backups that are deleted on a regular cycle. People who already saved a copy to their own phone may keep it."],
+["Events","Events are created by users. The person who creates an event (the host) decides who can view it and who can contribute, and may use tools such as invitations, approval, location verification or a QR code. Contributing to a live event may require that you are present at the event. If a feature checks your location, it does so only when you ask to verify, and you agree that we may use that single reading for that purpose. Hosts and admins may remove contributors and moments from their own events. MoMENT is not the organizer of events and is not responsible for what happens at them. Be careful when meeting people and attending events."],
+["Rules of use","You must follow our Community Guidelines. In particular, you may not: post illegal content; post sexual content involving minors, or any sexual content that is not permitted by the Guidelines; threaten, harass or bully anyone; share content that promotes self-harm, violence or hate; spread spam, scams or misleading content; impersonate another person; try to get around location, invitation or approval rules of an event; scrape, copy or collect data from the Service; or interfere with the Service, its security or other people\u2019s use of it."],
+["Reporting, blocking and moderation","You can report any moment or profile and you can block any account. Reports are reviewed by us. We may remove content, limit features, suspend or end accounts that break these Terms or the Guidelines, or that put people or the Service at risk. Where we can, we will tell you what we did and why. You can ask us to review a decision by contacting {contact}."],
+["Deleting your account","You can delete your account in Settings and privacy under Account. When you delete it, your profile, moments, reactions and settings are removed, as described in the Privacy Policy. We may end or suspend your account if you break these Terms."],
+["Our rights","The Service, including the app, its design, the MoMENT name and logo, and the film-strip experience, belongs to MoMENT and its licensors and is protected by law. You may use the Service for your own personal, non-commercial use, following these Terms. You may not copy, modify, reverse engineer or resell it, except where the law allows."],
+["Feedback","If you send us ideas or feedback, we may use them without owing you anything."],
+["Third-party services","MoMENT may link to or work with other services (for example, your phone\u2019s share sheet, or a social app you choose to share to). Those services have their own terms and privacy rules. We are not responsible for them."],
+["Disclaimers","MoMENT is provided \u201cas is\u201d and \u201cas available\u201d. We do not promise that the Service will always be available, secure or error-free, or that content from other people is accurate or safe. We are not responsible for what users or event hosts post or do. To the fullest extent the law allows, we disclaim all warranties not stated in these Terms."],
+["Limit of liability","To the fullest extent the law allows, MoMENT and the people who work on it are not liable for indirect, incidental, special or consequential losses, or for loss of data, profits or goodwill, arising from your use of the Service. Our total liability to you for any claim about the Service is limited to the greater of the amount you paid us in the 12 months before the claim (if any) or US$100. Some places do not allow these limits, so they may not apply to you."],
+["Changes","We may update these Terms as MoMENT grows. If we make an important change, we will tell you in the app before it takes effect. If you keep using MoMENT after that, you accept the new Terms."],
+["Governing law and disputes","These Terms are governed by the laws of the place where the MoMENT operator is established, without regard to conflict-of-law rules, unless your local consumer law requires otherwise. Before any formal dispute, please contact us so we can try to resolve it."],
+["Contact","Questions about these Terms? Contact {contact}."]
+]},
+privacy:{t:"Privacy Policy",s:[
+["Summary","MoMENT is built around real moments, and we try to collect as little as we can to run it. This policy explains what we collect, why, who sees it, and the choices you have. We do not sell your personal information."],
+["What we collect","Information you give us: your name, username, bio, profile photo, links you add, and your email or phone number when you create an account.","Moments and activity: the photos and videos you capture and add, the reactions you give and get, the Rolls you add, the events you create, join or contribute to, your invitations and requests, and the reports and blocks you make.","Camera and microphone: MoMENT uses your camera to capture moments, and your microphone when you record video. This access is used only while you are capturing. We do not use the camera or microphone in the background. MoMENT does not read your photo library. It only saves a moment to your camera roll when you choose Save.","Location: if an event uses location verification, we ask for your location when you tap to verify, and we use that one reading to check that you are near the event. We do not track your location over time and we do not keep a location history.","Device and usage information: basic technical information such as device type, app version, language, crash reports, and how features are used, so we can keep the app working and safe."],
+["How we use it","To provide MoMENT: to show your moments, build strips and Rolls, run events, send notifications you have asked for, and keep your account secure. To keep people safe: to find and act on spam, abuse and rule-breaking, and to review reports. To improve the Service: to fix problems and understand which features are useful. To meet legal duties."],
+["Who can see what","Moments you add to Discover and to your Roll can be seen by other people using MoMENT. Moments in a private event can be seen only by people who are allowed to view that event. Event hosts can see who has joined, who has asked to contribute, and who they have invited. Your reactions are shown to the owner of the moment. Your blocked list is private. Reports are private and are seen only by people who review them."],
+["Sharing","We share information only with: service providers that help us run MoMENT (such as secure hosting, storage, and crash reporting), who may use it only for us; other users, as described above; law enforcement or others when required by law or to protect someone\u2019s safety; and a buyer if MoMENT is ever sold or merged, with the same protections. When you use the share sheet to send a link or QR code to another app, that app\u2019s own rules apply."],
+["Notifications","With your permission, we send notifications about reactions, new viewers, event invitations and live events. You can turn each type off in Settings and privacy, or in your phone\u2019s settings."],
+["How long we keep it","We keep your information while your account is active. If you delete a moment, we stop showing it and remove it within a reasonable period. If you delete your account, we remove your profile, moments, reactions and settings, except for what we must keep for legal or safety reasons (for example, records of a report) or that remains in backups until they cycle out."],
+["Your choices and rights","You can edit your profile, delete moments, block and report people, choose a private account, control notifications, download your data and delete your account from Settings and privacy. Depending on where you live (for example in the EU, UK, or California) you may also have the right to access, correct, delete or move your data, to object to or limit certain uses, and to complain to your local privacy authority. Contact us and we will respond within the time the law requires."],
+["Children","MoMENT is not for children under 13 (or the higher minimum age in your country). If we learn that we have collected information from a child below that age, we will delete it. If you believe a child is using MoMENT, please contact us."],
+["Security","We use reasonable technical and organizational measures to protect your information, such as encryption in transit and access controls. No system is perfectly secure, so we cannot promise absolute security."],
+["International use","MoMENT may store and process information in countries other than your own. Where required, we use safeguards that the law accepts for these transfers."],
+["Changes","We may update this policy. If the change is important, we will tell you in the app before it applies. The date at the top shows when it was last updated."],
+["Contact","For privacy questions or requests, contact {contact}."]
+]},
+guide:{t:"Community Guidelines",s:[
+["Be real","MoMENT is for real moments captured in the moment. Do not pass off other people\u2019s photos as yours, or try to deceive people about who you are, where you are or what happened."],
+["Be kind","Treat people with respect. Do not harass, bully, threaten or shame anyone. Hate or abuse aimed at a person or a group because of who they are is not allowed."],
+["Keep it safe","No content that shows or encourages violence, dangerous acts, self-harm or eating disorders. If you or someone you know is in danger, contact local emergency services. Content about self-harm may be removed and support information may be shown."],
+["Protect privacy","Do not capture or share people in private places, or share someone\u2019s private information, without permission. Respect hosts and attendees at events."],
+["Keep it appropriate","No nudity or sexual content. Any sexual content involving minors is strictly forbidden and will be reported to the authorities. No illegal goods, services or activities."],
+["No spam or scams","No fake accounts, misleading links, fake giveaways, or repeated unwanted content. Do not try to trick the event rules (location, invitation, approval, QR) to add moments where you are not allowed."],
+["Events","Hosts set the rules for their own events and may remove moments or people from them. Hosts must not use events to target or exploit anyone. Attendees should follow the host\u2019s rules and the law."],
+["Reporting and enforcement","Use the three-dot menu on a moment or a profile to report it, or to block the person. We review reports and may remove content, limit features, or suspend or end accounts. Serious or repeated violations can lead to permanent removal."]
+]},
+ip:{t:"Intellectual Property Policy",s:[
+["Respecting creators","You may only capture and share moments that you have the right to share. Do not capture and share protected work that belongs to someone else in a way that breaks their rights (for example, a poster, a performance or a recording of someone else\u2019s screen)."],
+["Reporting a copyright problem","If you believe a moment on MoMENT infringes your copyright or trademark, contact us at {contact} with: a description of the work; where the moment appears (the username and what the moment shows); your name and contact details; a statement that you believe in good faith the use is not allowed; and a statement that your information is accurate and that you are the owner or authorized to act for the owner."],
+["What happens next","We review the notice and may remove the moment or restrict it. We will tell the person who posted it, who may respond. We may end the accounts of people who repeatedly infringe."],
+["Counter-notice","If your moment was removed and you believe that was a mistake, you can contact us with your name, the moment concerned, and why you believe you have the right to share it."]
+]},
+oss:{t:"Open Source Software Notices",s:[
+["Notices","MoMENT includes software developed by others. We are grateful to those projects and list them here."],
+["QR Code Generator","A QR code generator library (qrcode-generator, by Kazuhiko Arase) is used to create the QR codes for events and shared profiles. It is distributed under the MIT License. The word \u201cQR Code\u201d is a registered trademark of DENSO WAVE INCORPORATED."],
+["Fonts","The Jost typeface (by Owen Earl and contributors) is used in the app and is distributed under the SIL Open Font License, Version 1.1."],
+["MIT License","Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, subject to the inclusion of the copyright notice and this permission notice in all copies or substantial portions of the software. The software is provided \u201cas is\u201d, without warranty of any kind."]
+]}
+};
+
+/* ====================== settings ====================== */
+function SET(){var s=state.set=state.set||{};s.nt=s.nt||{react:true,add:true,ev:true};if(s.priv==null)s.priv=false;return s}
+function stRow(icon,label,o){o=o||{};var r=mk("button","str"+(o.red?" red":""));r.type="button";var ic=mk("span","sic");ic.innerHTML=ico(icon,20);r.appendChild(ic);
+  var t=mk("span","stt");t.appendChild(mk("b","",label));if(o.sub)t.appendChild(mk("small","",o.sub));r.appendChild(t);
+  if(o.right)r.appendChild(mk("em","",o.right));if(!o.noChev){var c=mk("span","sch");c.innerHTML=ico("chev",16);r.appendChild(c)}
+  if(o.fn)r.onclick=function(e){e.stopPropagation();o.fn()};return r}
+function stGroup(w,title,rows){if(title)w.appendChild(mk("div","stg",title));var c=mk("div","stc");rows.forEach(function(r){c.appendChild(r)});w.appendChild(c)}
+function stSwitch(title,sub,get,set){var s=mk("div","evsw"+(get()?" on":""));var t=mk("div","tx");t.appendChild(mk("b","",title));if(sub)t.appendChild(mk("small","",sub));s.appendChild(t);s.appendChild(mk("i"));s.setAttribute("role","switch");s.tabIndex=0;s.onclick=function(){var v=!get();set(v);s.classList.toggle("on",v);s.setAttribute("aria-checked",v)};return s}
+function openSettings(){
+  evPush({title:"Settings and privacy",build:function(b,pg){
+    var w=mk("div","stw");b.appendChild(w);var S=SET();
+    stGroup(w,"Account",[stRow("user","Account",{fn:pgAccount})]);
+    stGroup(w,"Visibility",[
+      stRow("lock","Private account",{right:S.priv?"On":"Off",fn:pgPrivate}),
+      stRow("block","Blocked accounts",{right:String(Object.keys(state.blocked||{}).length),fn:openBlocked})]);
+    stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
+    w.appendChild(mk("div","stv","MoMENT v0.9 (prototype)"));
+  }})
+}
+function pgPrivate(){
+  evPush({title:"Private account",build:function(b){var w=mk("div","stw");b.appendChild(w);var c=mk("div","stc pad");
+    c.appendChild(stSwitch("Private account","With a private account, only people you approve can add your Roll and see your moments. People who already have your Roll will not be affected.",function(){return SET().priv},function(v){SET().priv=v;save()}));
+    w.appendChild(c);w.appendChild(mk("p","evnote","This setting is saved on this phone. It starts working for other people once accounts are turned on."))}})
+}
+function pgNotifSet(){
+  var rows=[["react","Reactions","When someone reacts to one of your moments"],["add","New viewers","When someone adds your Roll"],["ev","Events","Invitations, requests and live events"]];
+  evPush({title:"Notifications",build:function(b){var w=mk("div","stw");b.appendChild(w);var c=mk("div","stc pad");
+    rows.forEach(function(r){c.appendChild(stSwitch(r[1],r[2],function(){return SET().nt[r[0]]!==false},function(v){SET().nt[r[0]]=v;save();try{updateNotif();updateBell()}catch(e){}}))});
+    w.appendChild(c);w.appendChild(mk("p","evnote","Turned-off types are hidden from your notifications. Phone push notifications will use these same choices."))}})
+}
+function pgAccount(){
+  evPush({title:"Account",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);var I=rollInfo(MEP);
+    var c0=mk("div","stc pad");var im=mk("img","stav");im.alt="";im.src=avOf(MEP);var tx=mk("div","tx");tx.appendChild(mk("b","",I.n));tx.appendChild(mk("small","","@"+I.h));
+    var hd=mk("div","sthd");hd.appendChild(im);hd.appendChild(tx);c0.appendChild(hd);w.appendChild(c0);
+    stGroup(w,"",[stRow("edit","Edit profile",{fn:function(){evCloseAll();setTimeout(openEdit,380)}})]);
+    stGroup(w,"",[stRow("trash","Delete account",{red:1,sub:"Permanently remove your profile and moments.",fn:function(){
+      evConfirm("Delete account?","This permanently removes your profile, moments, reactions and settings from this phone. This can\u2019t be undone.","Delete",wipeAccount,true)}})]);
+  }})
+}
+function wipeAccount(){wiped=true;try{localStorage.removeItem(KEY)}catch(e){}
+  try{var q=indexedDB.deleteDatabase("moment-videos");q.onsuccess=q.onerror=q.onblocked=function(){location.reload()}}catch(e){location.reload()}
+  setTimeout(function(){location.reload()},1500)}
+function downloadData(){
+  var out={app:"MoMENT",exported:new Date().toISOString(),profile:state.prof||{},username:MEP.h,
+    moments:{photos:(state.strips&&state.strips.length)||0,myCount:state.myCount||0},reactionsGiven:state.reacts||{},
+    rollsAdded:Object.keys(state.added||{}),blocked:Object.keys(state.blocked||{}),reportsSent:(state.reports||[]).length,
+    settings:SET(),notifications:(state.notifs||[]).length};
+  var txt=JSON.stringify(out,null,2),name="moment-data.json";
+  try{var f=new File([txt],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
+  try{var a=mk("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast("Data file ready")}catch(e){toast("Couldn\u2019t create the file")}
+}
+function pgLegal(){
+  evPush({title:"Terms and Policies",build:function(b){var w=mk("div","stw");b.appendChild(w);
+    stGroup(w,"",[["guide","Community Guidelines","users"],["terms","Terms of Service","doc"],["privacy","Privacy Policy","shield"],["ip","Intellectual Property Policy","info"],["oss","Open Source Software Notices","doc"]].map(function(d){return stRow(d[2],d[1],{fn:function(){pgDoc(d[0])}})}))}})
+}
+function pgDoc(k){
+  var D=LDOCS[k];
+  evPush({title:D.t,build:function(b){var w=mk("div","stw lg");b.appendChild(w);
+    w.appendChild(mk("p","lgu","Last updated "+LEGAL.upd));
+    D.s.forEach(function(s,i){w.appendChild(mk("h3","",(k==="terms"||k==="privacy"?(i+1)+". ":"")+s[0]));
+      for(var j=1;j<s.length;j++)w.appendChild(mk("p","",s[j].replace(/\{contact\}/g,lgContact())))})}})
+}
+function pgAbout(){
+  evPush({title:"About MoMENT",build:function(b){var w=mk("div","stw");b.appendChild(w);var c=mk("div","stc pad");
+    c.appendChild(mk("b","","MoMENT"));c.appendChild(mk("p","evnote","A camera-first app for real moments. Capture it, add it to the strip, and share it as it happened. No uploads from your camera roll, no comments, only reactions."));w.appendChild(c);
+    w.appendChild(mk("div","stv","Version 0.9 (prototype)"))}})
+}
+(function(){var b=mk("button");b.id="stgb";b.type="button";b.setAttribute("aria-label","Settings");b.innerHTML=ico("gear",22);b.onclick=function(e){e.stopPropagation();openSettings()};stage.appendChild(b)})();
+
 /* ====================== wiring ====================== */
 
 var LOCKPH="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2c31"/><stop offset="1" stop-color="#101114"/></linearGradient></defs><rect width="800" height="640" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><rect x="340" y="300" width="120" height="96" rx="18"/><path d="M366 300v-34a34 34 0 0168 0v34"/></g></svg>');
@@ -5373,7 +5533,7 @@ function seedNotifs(){
     n.t=now-s[1];n.unread=!!s[2];n.id=++state.nid;state.notifs.push(n);if(n.type==="react")logRx(n.ft,n.rx)});
   save();
 }
-function nCounts(){var r=0,v=0,e=0;(state.notifs||[]).forEach(function(n){if(n.unread){if(n.type==="react")r++;else if(n.type==="ev")e++;else v++}});return[r,v,e]}
+function nCounts(){var r=0,v=0,e=0;(state.notifs||[]).forEach(function(n){if(n.unread&&SET().nt[n.type]!==false){if(n.type==="react")r++;else if(n.type==="ev")e++;else v++}});return[r,v,e]}
 var pillT=0;
 function flashPill(){
   var c=nCounts();if(!c[0]&&!c[1]||searching||eventView)return;
@@ -5390,7 +5550,7 @@ function updateNotif(){
   if(!ns.length)rem.textContent="Reactions and new viewers show up here.";
   var mine=null;
   ns.forEach(function(n){
-    if(n.type!=="ev"&&state.blocked[n.h])return;
+    if(n.type!=="ev"&&state.blocked[n.h])return;if(SET().nt[n.type]===false)return;
     var P=(n.h===ME?MEP:personOf(n.h)),li=el("li"),row=el("button");row.className="nrow";row.type="button";
     var av=el("span");av.className="nav";var im=el("img");im.alt="";im.src=avOf(P);av.appendChild(im);
     var ty=el("span");ty.className="ntype";ty.innerHTML=n.type==="react"?'<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.8 6.4 4.8c2 0 3.7 1.1 5.6 3.2 1.9-2.1 3.6-3.2 5.6-3.2 3.4 0 5.5 3.5 4 6.9C19.5 16.4 12 21 12 21z"/></svg>':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C5 7.6 8.4 5.6 12 5.6s7 2 9.5 6.4C19 16.4 15.6 18.4 12 18.4S5 16.4 2.5 12z"/></svg>';av.appendChild(ty);
