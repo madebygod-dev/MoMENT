@@ -465,11 +465,13 @@ li:first-child>.nrow{border-top:0}
 
 /* LINKS: the dispenser moves down a little to make room for the links, shown in blue */
 #stage.inroll.linksopen{--sx:calc(160px + var(--lk,40px))}
-#rlk{position:absolute;z-index:1;left:0;right:0;top:calc(var(--sat) + 211px);display:flex;flex-direction:column;align-items:center;padding-top:4px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);transition:opacity .2s,transform .3s,visibility 0s .3s}
+#rlk{position:absolute;z-index:1;left:0;right:0;top:calc(var(--sat) + 211px);display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;padding:4px 12px 0;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);transition:opacity .2s,transform .3s,visibility 0s .3s}
 #stage.inroll.linksopen #rlk{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .4s .15s,transform .5s cubic-bezier(.3,.9,.3,1) .1s,visibility 0s}
 #stage.editing #rlk{opacity:0;visibility:hidden;pointer-events:none}
-#rlk a,#rlk span{display:block;height:30px;line-height:30px;padding:0 14px;color:var(--rb);font:500 17.6px/30px "Jost","Futura","Avenir Next",system-ui,sans-serif;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-#rlk span{color:#a3a29e}
+#rlk a,#rlk .lkn{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:30px;padding:0 9px;color:var(--rb);font:500 16px/30px "Jost","Futura","Avenir Next",system-ui,sans-serif;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#rlk a svg{flex:none}
+#rlk a b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#rlk .lkn{color:#a3a29e}
 #rlk a:active{opacity:.5}
 #rlk a:focus-visible{outline:2px solid var(--rb);outline-offset:-2px;border-radius:6px}
 </style>
@@ -1633,13 +1635,25 @@ function linkUrl(k,v){
   return "https://"+h;
 }
 function closeLinks(){stage.classList.remove("linksopen");var b=$("rlinks");if(b)b.setAttribute("aria-expanded","false")}
+var LKI={
+ig:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>',
+fb:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M13.4 20.4v-7.1h2.3M10 13.3h3.4m0 0V10.6c0-1.3.7-2 1.9-2h.9"/></svg>',
+li:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5m0 2.2c0-1.4 1-2.3 2.3-2.3s2.2.9 2.2 2.4V16"/></svg>',
+web:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4z"/></svg>'};
+function linkLabel(k,v){
+  v=v.trim();var t=v.replace(/^https?:\/\//i,"").replace(/^www\./i,"").replace(/[?#].*$/,"").replace(/\/+$/,"");
+  if(k==="web")return t;
+  var seg=t.split("/").filter(Boolean),last=seg.length>1?seg[seg.length-1]:t;
+  last=last.replace(/^@/,"");
+  return k==="ig"?"@"+last:last;
+}
 function toggleLinks(P){
   if(stage.classList.contains("linksopen")){closeLinks();return}
-  var box=$("rlk"),L=P.me?((state.prof&&state.prof.links)||{}):{},nm={ig:"Instagram",fb:"Facebook",li:"LinkedIn",web:"Website"},ks=Object.keys(nm).filter(function(k){return L[k]});
+  var box=$("rlk"),L=P.me?((state.prof&&state.prof.links)||{}):{},ks=["ig","fb","li","web"].filter(function(k){return L[k]});
   box.textContent="";
-  if(!ks.length){var e0=el("span","No links yet");box.appendChild(e0)}
-  ks.forEach(function(k){var a=el("a",nm[k]);a.href=linkUrl(k,L[k]);a.target="_blank";a.rel="noopener noreferrer";box.appendChild(a)});
-  stage.style.setProperty("--lk",(Math.max(1,ks.length)*30+14)+"px");
+  if(!ks.length)box.appendChild(el("span","No links yet")).className="lkn";
+  ks.forEach(function(k){var a=el("a");a.href=linkUrl(k,L[k]);a.target="_blank";a.rel="noopener noreferrer";a.innerHTML=LKI[k];var b=el("b",linkLabel(k,L[k]));a.appendChild(b);a.setAttribute("aria-label",linkLabel(k,L[k]));box.appendChild(a)});
+  stage.style.setProperty("--lk",(box.offsetHeight+10)+"px");
   stage.classList.add("linksopen");$("rlinks").setAttribute("aria-expanded","true");
 }
 function fillRoll(P){
