@@ -649,6 +649,16 @@ li:first-child>.nrow{border-top:0}
 .evvid #shutter i,.camon.evvid:not(.camprev) #shutter i{background:#ff3b30;box-shadow:0 0 14px rgba(255,59,48,.55)}
 #svpill{position:absolute;left:50%;top:44%;z-index:60;transform:translate(-50%,-50%) scale(.92);padding:11px 20px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(5px) saturate(190%) brightness(1.08);backdrop-filter:blur(5px) saturate(190%) brightness(1.08);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.28),0 8px 24px rgba(0,0,0,.14);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);font:600 16px/1.2 system-ui,-apple-system,"Jost",sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.3,1.4,.5,1)}
 #svpill.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#pmenu{position:absolute;z-index:8;width:222px;padding:6px;border-radius:18px;background:rgba(255,255,255,.64);-webkit-backdrop-filter:blur(26px) saturate(125%);backdrop-filter:blur(26px) saturate(125%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 12px 30px rgba(0,0,0,.2);opacity:0;transform:scale(.9);transform-origin:100% 100%;pointer-events:none;transition:opacity .18s,transform .22s cubic-bezier(.3,1.4,.5,1)}
+#pmenu.below{transform-origin:100% 0}
+#pmenu.show{opacity:1;transform:none;pointer-events:auto}
+#pmenu button{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#1a1a1c;font:500 17px/1 "Jost","Futura",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pmenu button:active{background:rgba(0,0,0,.07)}
+#pmenu .del{color:#ff3b30}
+.pdots{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;height:26px;margin-left:10px;padding:0 8px;border:0;background:transparent;cursor:pointer;pointer-events:auto}
+.pdots i{display:block;width:5px;height:5px;border-radius:50%;background:#0a84ff}
+.pdots:active{opacity:.45}
+.evblk{display:block;width:100%;margin:18px 0 0;padding:15px 0;border:0;border-top:1px solid rgba(0,0,0,.08);background:transparent;color:#0a84ff;font:600 17px/1 "Jost","Futura",system-ui,sans-serif;text-align:left;cursor:pointer}
 .fr .lkb{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;background:rgba(20,20,22,.58);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:700 12px/1 "Jost",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.evp{transition-duration:.01s}}
 </style>
@@ -776,7 +786,7 @@ function ensureRx(){
   RXN.forEach(function(n,i){var b=el("button");b.type="button";b.setAttribute("aria-label",n);var ic=el("i");ic.className="ri ri"+i;b.appendChild(ic);b.onclick=function(){chooseRx(i)};rxEl.appendChild(b)});
   stage.appendChild(rxEl);return rxEl;
 }
-function closeRx(){if(rxEl)rxEl.classList.remove("show");rxFor=null;closeFm()}
+function closeRx(){if(rxEl)rxEl.classList.remove("show");rxFor=null;closeFm();closePm()}
 
 /* ---- frame menu: Save moment / Delete moment (own frames in your Roll) ---- */
 var fmEl=null,fmFor=null,fmWas=false,fmT=0;
@@ -998,7 +1008,7 @@ function mkFrame(f,isNew){
     else{d.dataset.key=rkey(f);d._f=f}
     d.appendChild(iw);
     if(!f.ev){var fb=el("div");fb.className="fb";var bd=buildBadge(f,d.dataset.key);if(bd)fb.appendChild(bd);
-      if(eventView&&eventView.roll&&eventView.P&&eventView.P.me&&(f.me||f.by===MEP.h)){var db=el("button");db.type="button";db.className="fdots";db.setAttribute("aria-label","Moment options");db.setAttribute("aria-haspopup","menu");db.innerHTML="<i></i><i></i><i></i>";db.addEventListener("pointerdown",function(){fmWas=!!(fmFor===d&&fmEl&&fmEl.classList.contains("show"))});db.onclick=function(ev4){ev4.stopPropagation();if(fmWas){fmWas=false;return}openFm(d,db)};fb.appendChild(db)}
+      var ownF=!!(f.me||f.by===MEP.h),inOwn=!!(eventView&&eventView.roll&&eventView.P&&eventView.P.me);if(ownF?inOwn:!!frameHandle(f)){var db=el("button");db.type="button";db.className="fdots";db.setAttribute("aria-label","Moment options");db.setAttribute("aria-haspopup","menu");db.innerHTML="<i></i><i></i><i></i>";db.addEventListener("pointerdown",function(){fmWas=!!(fmFor===d&&fmEl&&fmEl.classList.contains("show"));pmWas=!!(pmFor===d&&pmEl&&pmEl.classList.contains("show"))});db.onclick=function(ev4){ev4.stopPropagation();if(ownF){if(fmWas){fmWas=false;return}openFm(d,db)}else{if(pmWas){pmWas=false;return}frameMenu(db,d,f)}};fb.appendChild(db)}
       d.appendChild(fb)}
     return d;
 }
@@ -1009,7 +1019,7 @@ function render(){
   stage.classList.toggle("backok",!!(eventView&&eventView.roll&&eventView.sub));
   stage.classList.toggle("addok",!!(eventView&&eventView.roll&&eventView.P.me&&eventView.rt==="events"&&!eventView.sub));
   if(onEv&&mode==="video"){mode="photo";stage.classList.remove("video");$("bphoto").setAttribute("aria-pressed","true");$("bvideo").setAttribute("aria-pressed","false");try{parent.postMessage({momentMode:"photo"},"*")}catch(e){}}
-  var fl=curFrames(),n=fl.length;if(vobs)vobs.disconnect();if(vload)vload.disconnect();strip.innerHTML="";
+  var fl=curFrames().filter(function(f){return !frameHidden(f)}),n=fl.length;if(vobs)vobs.disconnect();if(vload)vload.disconnect();strip.innerHTML="";
   strip.classList.toggle("solo",!!(eventView&&eventView.single));
   strip.classList.toggle("floaty",!!(eventView&&eventView.roll&&eventView.rt==="docket"&&!eventView.sub));
   var e0=el("p","You’re all caught up.");e0.className="end";strip.appendChild(e0);
@@ -1035,7 +1045,7 @@ function setPull(v,anim){pull=v;apply(anim)}
 var drag=null,rdrag=null,rwt=0;
 stage.addEventListener("pointerdown",function(e){
   if(editing||evOn)return;
-  if(!e.target.closest("#rx,#fmenu"))closeRx();
+  if(!e.target.closest("#rx,#fmenu,#pmenu"))closeRx();
   if(searching){
     if(e.target.closest("#slot,#dock"))return;
     rdrag={y:e.clientY,last:e.clientY,id:e.pointerId,moved:false};return;
@@ -1905,6 +1915,7 @@ function fillRoll(P){
   var I=rollInfo(P);
   var rn=$("rname");rn.textContent=I.n;if(I.vf){var bd=el("span");bd.className="vf";bd.setAttribute("aria-label","Verified");rn.appendChild(bd)}
   var hd=$("rhandle");hd.textContent="";var b=el("b","@"+I.h);hd.appendChild(b);hd.appendChild(document.createTextNode("’s Roll"));
+  if(!P.me){var pd=el("button");pd.type="button";pd.className="pdots";pd.setAttribute("aria-label","Profile options");pd.setAttribute("aria-haspopup","menu");pd.innerHTML="<i></i><i></i><i></i>";pd.addEventListener("pointerdown",function(){pmWas=!!(pmFor===pd&&pmEl&&pmEl.classList.contains("show"))});pd.onclick=function(e){e.stopPropagation();if(pmWas){pmWas=false;return}profileMenu(pd,P)};hd.appendChild(pd)}
   $("rbio").textContent=I.bio;$("rmo").textContent=fmtN(I.mo);$("rvi").textContent=fmtN(I.vi);$("rro").textContent=fmtN(I.ro);
   var btn=$("rbtn");btn.className="";
   if(P.me){btn.textContent="EDIT PROFILE";btn.onclick=function(){openEdit()}}
@@ -1917,7 +1928,7 @@ function fillRoll(P){
   $("bprofile").setAttribute("aria-label",P.me?"Your Roll":I.n+"’s Roll");
 }
 function enterRoll(P){
-  if(rollBusy||!P)return;if(eventView&&eventView.roll&&eventView.P.h===P.h)return;
+  if(rollBusy||!P)return;if(state.blocked[P.h]){toast("You blocked @"+P.h+". Unblock them in Edit Profile.");return}if(eventView&&eventView.roll&&eventView.P.h===P.h)return;
   if(searching)closeSearch();
   rollBusy=true;if(!eventView)stash();else if(!eventView.roll)stash();
   var prev=(eventView&&!eventView.roll)?eventView:null;
@@ -4451,7 +4462,7 @@ var IC={
  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.6 7.4l2 1.2M17.4 15.4l2 1.2M4.6 16.6l2-1.2M17.4 8.6l2-1.2"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v6h-3M14 20h.01"/>',
  users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19.5c.7-3.2 3-4.8 6.2-4.8s5.5 1.6 6.2 4.8"/><path d="M16 5.6a3.2 3.2 0 010 6M18.5 14.9c1.6.6 2.6 2 3 4.6"/>',
- check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>',eye:'<path d="M2.5 12C5 7.6 8.4 5.6 12 5.6s7 2 9.5 6.4c-2.5 4.4-5.9 6.4-9.5 6.4S5 16.4 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+ flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',block:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',minus:'<path d="M5 12h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>',eye:'<path d="M2.5 12C5 7.6 8.4 5.6 12 5.6s7 2 9.5 6.4c-2.5 4.4-5.9 6.4-9.5 6.4S5 16.4 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2.5"/>',pause:'<path d="M9 6v12M15 6v12"/>',trash:'<path d="M4.5 7h15M9.5 7V4.8h5V7M7 7l.8 12.5h8.4L17 7"/>',mail:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 8l8 5.5L20 8"/>',archive:'<rect x="3.5" y="4.5" width="17" height="5" rx="1.6"/><path d="M5 9.5V19h14V9.5M10 13.5h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',shot:'<path d="M4 8.5h3.2L9 6h6l1.8 2.5H20v10H4z"/><circle cx="12" cy="13.5" r="3.4"/>'
 };
 function ico(n,s){return svg(IC[n],s)}
@@ -4480,7 +4491,10 @@ function evConfirm(title,text,okLabel,fn,red){
   var d=mk("div","evdlg"),c=mk("div");c.appendChild(mk("h3","",title));c.appendChild(mk("p","",text));
   var ok=mk("button","evbtn"+(red?" red":""),okLabel);ok.type="button";var no=mk("button","evbtn sec","Cancel");no.type="button";
   ok.onclick=function(){d.remove();fn()};no.onclick=function(){d.remove()};c.appendChild(ok);c.appendChild(no);d.appendChild(c);
-  var t=evTop();(t?t.el:evEnsure()).appendChild(d);
+  var t=evTop(),solo=!t;if(solo){evEnsure();evo.classList.add("show");evOn=true}
+  function fin(){d.remove();if(solo&&!evStack.length){evo.classList.remove("show");evOn=false}}
+  ok.onclick=function(){fin();fn()};no.onclick=fin;
+  (t?t.el:evo).appendChild(d);
 }
 /* ---------- reusable rows ---------- */
 function rowBtn(icon,title,sub,onclick,opts){
@@ -5029,6 +5043,79 @@ function pgArchive(ev,fresh){
   }});
 }
 
+/* ====================== REPORT / BLOCK ====================== */
+state.blocked=state.blocked||{};state.hid=state.hid||{};state.reports=state.reports||[];
+var pmEl=null,pmFor=null,pmWas=false;
+function closePm(){if(pmEl){pmEl.classList.remove("show");pmFor=null}}
+function popMenu(btn,items,below,forEl){
+  if(!pmEl){pmEl=mk("div");pmEl.id="pmenu";pmEl.setAttribute("role","menu");stage.appendChild(pmEl)}
+  pmEl.innerHTML="";
+  items.forEach(function(it){var b=mk("button",it.red?"del":"");b.type="button";b.setAttribute("role","menuitem");b.innerHTML=ico(it.icon,20);b.appendChild(document.createTextNode(it.label));b.onclick=function(e){e.stopPropagation();closePm();it.fn()};pmEl.appendChild(b)});
+  var sr=stage.getBoundingClientRect(),br=btn.getBoundingClientRect(),W=222,H=items.length*48+12,wr=$("win").getBoundingClientRect();
+  var left=Math.max(8,Math.min(br.right-sr.left-W+4,sr.width-W-8)),top=br.top-sr.top-H-8,bw=false;
+  if(below||top<wr.top-sr.top+6){top=br.bottom-sr.top+8;bw=true}
+  pmEl.style.left=left+"px";pmEl.style.top=top+"px";pmEl.classList.toggle("below",bw);pmFor=forEl||btn;
+  pmEl.classList.remove("show");void pmEl.offsetWidth;pmEl.classList.add("show");
+}
+function frameHandle(f){return f.me?null:(f.by?f.by:rperson(rkey(f)).h)}
+function frameHidden(f){
+  if(!f||f.note||f.grid||f.mo||f.addev||f.ev||f.me||f.by===MEP.h)return false;
+  var h=frameHandle(f);return !!(h&&(state.blocked[h]||state.hid[h+"|"+f.t]));
+}
+var REASONS=["Spam or scam","Nudity or sexual content","Violence or dangerous acts","Harassment or hate","False or misleading","Self-harm","Something else"];
+function openReport(kind,h,f){
+  var P={title:kind==="moment"?"Report moment":"Report @"+h},pick=-1,txt="";
+  P.build=function(b,pg){
+    var w=mk("div");b.appendChild(w);
+    w.appendChild(mk("label","evl","Why are you reporting this?"));
+    var list=kind==="profile"?REASONS.slice(0,6).concat(["Pretending to be someone else","Something else"]):REASONS;
+    list.forEach(function(r,i){
+      var row=mk("button","evrow"+(pick===i?" on":""));row.type="button";var t=mk("span","rt");t.appendChild(mk("b","",r));row.appendChild(t);row.appendChild(mk("span","rc"));
+      row.onclick=function(){pick=i;pg.render()};w.appendChild(row)});
+    var other=pick>-1&&list[pick]==="Something else",ta=null;
+    if(other){ta=mk("textarea","evin");ta.rows=3;ta.maxLength=300;ta.placeholder="Tell us what\u2019s wrong";ta.value=txt;ta.oninput=function(){txt=ta.value;upd()};w.appendChild(ta)}
+    var go=mk("button","evbtn","Submit report");go.type="button";w.appendChild(go);
+    w.appendChild(mk("p","evhint","Reports are private. We\u2019ll review it and take action if it breaks the rules."));
+    function upd(){go.disabled=pick<0||(other&&txt.trim().length<3)}upd();
+    go.onclick=function(){
+      if(go.disabled)return;
+      state.reports.push({t:Date.now(),kind:kind,who:h,ft:f?f.t:null,reason:list[pick],text:other?txt.trim():""});
+      if(kind==="moment"&&f)state.hid[h+"|"+f.t]=1;
+      save();evCloseAll();toast("Thanks. We\u2019ll review it.");
+      if(kind==="moment"){render();apply(false)}};
+  };
+  evPush(P);
+}
+function blockUser(h){
+  state.blocked[h]=1;delete state.added[h];save();RCACHE={};
+  toast("Blocked @"+h+". Undo it in Edit Profile.");
+  if(eventView&&eventView.roll&&eventView.P&&eventView.P.h===h&&!eventView.sub){exitRoll();return}
+  if(eventView&&eventView.roll&&eventView.P&&eventView.P.h===h)eventView.sub=null;
+  render();apply(false);if(searching)updateSearch();
+}
+function confirmBlock(h){
+  evConfirm("Block @"+h+"?","You won\u2019t see their moments or Roll, and they\u2019ll disappear from search and notifications. You can unblock them in Edit Profile.","Block",function(){blockUser(h)},1);
+}
+function frameMenu(btn,d,f){
+  var h=frameHandle(f);if(!h)return;
+  popMenu(btn,[{label:"Report moment",icon:"flag",fn:function(){openReport("moment",h,f)}},{label:"Block @"+h,icon:"block",red:1,fn:function(){confirmBlock(h)}}],false,d);
+}
+function profileMenu(btn,P){
+  var items=[];
+  if(state.added[P.h])items.push({label:"Remove Roll",icon:"minus",fn:function(){delete state.added[P.h];save();RCACHE={};fillRoll(P);toast("Removed from your Rolls")}});
+  items.push({label:"Block @"+P.h,icon:"block",red:1,fn:function(){confirmBlock(P.h)}});
+  items.push({label:"Report @"+P.h,icon:"flag",fn:function(){openReport("profile",P.h,null)}});
+  popMenu(btn,items,true,btn);
+}
+function openBlocked(){
+  evPush({title:"Blocked accounts",build:function(b,pg){
+    var w=mk("div");b.appendChild(w);var ks=Object.keys(state.blocked);
+    if(!ks.length)w.appendChild(mk("div","evempty","You haven\u2019t blocked anyone."));
+    ks.forEach(function(h){w.appendChild(person(h,"",[["Unblock",function(){delete state.blocked[h];save();RCACHE={};render();apply(false);pg.render();toast("Unblocked @"+h)}]]))});
+  }});
+}
+(function(){var f=$("eform");if(!f)return;var b=mk("button","evblk","Blocked accounts");b.type="button";b.onclick=function(e){e.stopPropagation();openBlocked()};f.appendChild(b)})();
+
 /* ====================== wiring ====================== */
 
 var LOCKPH="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2c31"/><stop offset="1" stop-color="#101114"/></linearGradient></defs><rect width="800" height="640" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><rect x="340" y="300" width="120" height="96" rx="18"/><path d="M366 300v-34a34 34 0 0168 0v34"/></g></svg>');
@@ -5133,7 +5220,7 @@ function updateSearch(){
   var sk=scopeKey();qEl.placeholder=PH[sk];
   var typed=qEl.value.trim(),raw=typed.toLowerCase().replace(/^@/,"");
   var pool=sk==="events"?EVENTS:sk==="world"?DEMOS.concat(PEOPLE):PEOPLE.filter(function(p){return p.f||state.added[p.h]}).concat(DEMOS.filter(function(p){return state.added[p.h]}));
-  var items=pool.filter(function(x){return !raw||x.n.toLowerCase().indexOf(raw)>-1||(x.h&&x.h.indexOf(raw)>-1)});
+  var items=pool.filter(function(x){return !(x.h&&state.blocked[x.h])&&(!raw||x.n.toLowerCase().indexOf(raw)>-1||(x.h&&x.h.indexOf(raw)>-1))});
   var noun=sk==="events"?"events":sk==="friends"?"rolls":"people";
   rl.textContent="";rem.textContent="";
   if(!items.length){
@@ -5246,6 +5333,7 @@ function updateNotif(){
   if(!ns.length)rem.textContent="Reactions and new viewers show up here.";
   var mine=null;
   ns.forEach(function(n){
+    if(n.type!=="ev"&&state.blocked[n.h])return;
     var P=(n.h===ME?MEP:personOf(n.h)),li=el("li"),row=el("button");row.className="nrow";row.type="button";
     var av=el("span");av.className="nav";var im=el("img");im.alt="";im.src=avOf(P);av.appendChild(im);
     var ty=el("span");ty.className="ntype";ty.innerHTML=n.type==="react"?'<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.8 6.4 4.8c2 0 3.7 1.1 5.6 3.2 1.9-2.1 3.6-3.2 5.6-3.2 3.4 0 5.5 3.5 4 6.9C19.5 16.4 12 21 12 21z"/></svg>':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C5 7.6 8.4 5.6 12 5.6s7 2 9.5 6.4C19 16.4 15.6 18.4 12 18.4S5 16.4 2.5 12z"/></svg>';av.appendChild(ty);
