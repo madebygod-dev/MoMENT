@@ -5233,7 +5233,7 @@ privacy:{t:"Privacy Policy",s:[
 ["Sharing","We share information only with: service providers that help us run MoMENT (such as secure hosting, storage, and crash reporting), who may use it only for us; other users, as described above; law enforcement or others when required by law or to protect someone\u2019s safety; and a buyer if MoMENT is ever sold or merged, with the same protections. When you use the share sheet to send a link or QR code to another app, that app\u2019s own rules apply."],
 ["Notifications","With your permission, we send notifications about reactions, new viewers, event invitations and live events. You can turn each type off in Settings and privacy, or in your phone\u2019s settings."],
 ["How long we keep it","We keep your information while your account is active. If you delete a moment, we stop showing it and remove it within a reasonable period. If you delete your account, we remove your profile, moments, reactions and settings, except for what we must keep for legal or safety reasons (for example, records of a report) or that remains in backups until they cycle out."],
-["Your choices and rights","You can edit your profile, delete moments, block and report people, choose a private account, control notifications, download your data and delete your account from Settings and privacy. Depending on where you live (for example in the EU, UK, or California) you may also have the right to access, correct, delete or move your data, to object to or limit certain uses, and to complain to your local privacy authority. Contact us and we will respond within the time the law requires."],
+["Your choices and rights","You can edit your profile, delete moments, block and report people, make your Roll private and delete your account from Settings and privacy. Depending on where you live (for example in the EU, UK, or California) you may also have the right to access, correct, delete or move your data, to object to or limit certain uses, and to complain to your local privacy authority. Contact us and we will respond within the time the law requires."],
 ["Children","MoMENT is not for children under 13 (or the higher minimum age in your country). If we learn that we have collected information from a child below that age, we will delete it. If you believe a child is using MoMENT, please contact us."],
 ["Security","We use reasonable technical and organizational measures to protect your information, such as encryption in transit and access controls. No system is perfectly secure, so we cannot promise absolute security."],
 ["International use","MoMENT may store and process information in countries other than your own. Where required, we use safeguards that the law accepts for these transfers."],
@@ -5277,7 +5277,7 @@ function openSettings(){
     var w=mk("div","stw");b.appendChild(w);var S=SET();
     stGroup(w,"Account",[stRow("user","Account",{fn:pgAccount})]);
     stGroup(w,"Visibility",[
-      stRow("lock","Private account",{right:S.priv?"On":"Off",fn:pgPrivate}),
+      stRow("lock","Private Roll",{right:S.priv?"On":"Off",fn:pgPrivate}),
       stRow("block","Blocked accounts",{right:String(Object.keys(state.blocked||{}).length),fn:openBlocked})]);
     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
     stGroup(w,"Login",[stRow("out","Log out",{red:1,noChev:1,fn:function(){
@@ -5286,8 +5286,8 @@ function openSettings(){
   }})
 }
 function pgPrivate(){
-  evPush({title:"Private account",build:function(b){var w=mk("div","stw");b.appendChild(w);var c=mk("div","stc pad");
-    c.appendChild(stSwitch("Private account","With a private account, only people you approve can add your Roll and see your moments. People who already have your Roll will not be affected.",function(){return SET().priv},function(v){SET().priv=v;save()}));
+  evPush({title:"Private Roll",build:function(b){var w=mk("div","stw");b.appendChild(w);var c=mk("div","stc pad");
+    c.appendChild(stSwitch("Private Roll","With a private Roll, only people you approve can add your Roll and see your moments. People who already have your Roll will not be affected.",function(){return SET().priv},function(v){SET().priv=v;save()}));
     w.appendChild(c);w.appendChild(mk("p","evnote","This setting is saved on this phone. It starts working for other people once accounts are turned on."))}})
 }
 function pgNotifSet(){
@@ -5303,6 +5303,7 @@ function pgAccount(){
     var AC=state.acct=state.acct||{};
     stGroup(w,"Sign-in",[
       stRow("mail","Email",{sub:AC.email||"Add your email",fn:function(){pgContact("email")}}),
+      stRow("cal","Birthday",{sub:AC.bday?bdTxt(AC.bday):"Add your birthday",fn:pgBirthday}),
       stRow("phone","Mobile number",{sub:AC.phone||"Add your number",fn:function(){pgContact("phone")}}),
       stRow("lock","Password",{sub:AC.pwAt?"Changed "+new Date(AC.pwAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"Set a password",fn:pgPassword})]);
     stGroup(w,"",[stRow("edit","Edit profile",{fn:function(){evCloseAll();setTimeout(openEdit,380)}})]);
@@ -5324,6 +5325,23 @@ function downloadData(){
   try{var a=mk("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast("Data file ready")}catch(e){toast("Couldn\u2019t create the file")}
 }
 
+
+function bdTxt(v){var p=v.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}
+function pgBirthday(){
+  var AC=state.acct=state.acct||{};
+  evPush({title:"Birthday",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);
+    w.appendChild(mk("p","evnote","Your birthday helps us keep MoMENT safe and age-appropriate. You must be at least 13 to use MoMENT. It isn\u2019t shown on your Roll."));
+    var f=mk("input","evin");f.type="date";f.value=AC.bday||"";f.max=new Date().toISOString().slice(0,10);f.min="1900-01-01";f.style.marginTop="14px";w.appendChild(f);
+    var er=mk("p","evnote");er.style.color="#ff3b30";w.appendChild(er);
+    var go=mk("button","evbtn","Save");go.type="button";go.style.marginTop="14px";w.appendChild(go);
+    f.oninput=function(){er.textContent=""};
+    go.onclick=function(){var v=f.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){er.textContent="Choose your birthday.";return}
+      var p=v.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]),n=new Date();
+      if(d>n||+p[0]<1900){er.textContent="Enter a valid date.";return}
+      var age=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))age--;
+      if(age<13){er.textContent="You must be at least 13 to use MoMENT.";return}
+      AC.bday=v;save();toast("Birthday saved");evPop()}}})
+}
 function pgContact(kind){
   var em=kind==="email",AC=state.acct=state.acct||{};
   evPush({title:em?"Email":"Mobile number",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);
