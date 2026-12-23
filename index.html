@@ -5168,7 +5168,6 @@ function openShs(P){
   item(r2,"Report","flag","g","",function(){openReport("profile",h,null)});
   item(r2,"Block","block","g","",function(){confirmBlock(h)});
   if(state.added[h])item(r2,"Remove Roll","minus","g","",function(){delete state.added[h];save();RCACHE={};fillRoll(P);toast("Removed from your Rolls")});
-  item(r2,"Send message","send","g","",function(){toast("Messages are coming soon")});
   void shsEl.offsetWidth;shsEl.classList.add("show");
 }
 (function(){var b=mk("button");b.id="pvd";b.type="button";b.setAttribute("aria-label","Profile options");b.innerHTML="<i></i><i></i><i></i>";b.onclick=function(e){e.stopPropagation();if(pvdP)openShs(pvdP)};stage.appendChild(b)})();
