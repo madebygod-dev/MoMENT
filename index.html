@@ -5591,7 +5591,7 @@ function wlGate(){
   var hq=rmHash();
   if(hq&&hq.access_token){
     if(hq.type==="recovery"){wRec=hq.access_token;wlOpen(false);return}
-    wlOpen(false);setTimeout(function(){rmCall("/auth/v1/user",{tok:hq.access_token}).then(function(r){if(r.ok&&r.j)rmEnter({access_token:hq.access_token,refresh_token:hq.refresh_token,expires_in:+hq.expires_in||3600,user:r.j})})},1900);return}
+    wlOpen(false);setTimeout(function(){rmCall("/auth/v1/user",{tok:hq.access_token}).then(function(r){if(r.ok&&r.j)rmEnter({access_token:hq.access_token,refresh_token:hq.refresh_token,expires_in:+hq.expires_in||3600,user:r.j},hq.type==="signup")})},1900);return}
   if(hq&&hq.error_description)wHashErr=hq.error_description;
   var intro=false;try{intro=!!sessionStorage.getItem("moment-intro");sessionStorage.removeItem("moment-intro")}catch(e){}
   if(AUTH.session&&AUTH.users.some(function(x){return x.a===AUTH.session})){if(intro)wlOpen(true);return}
@@ -5663,12 +5663,12 @@ function rmAvail(h){return rmCall("/rest/v1/rpc/username_available",{method:"POS
 function rmProfile(tok,uid){return rmCall("/rest/v1/profiles?id=eq."+uid+"&select=username,display_name",{tok:tok}).then(function(r){return r.ok&&r.j&&r.j[0]?r.j[0]:null})}
 function rmHash(){var h=location.hash||"";if(h.indexOf("access_token=")<0&&h.indexOf("error_code=")<0)return null;var q={};h.replace(/^#/,"").split("&").forEach(function(p){var k=p.split("=");q[k[0]]=decodeURIComponent((k[1]||"").replace(/\+/g," "))});try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return q}
 /* a signed-in person from the server becomes (or finds) their Roll on this phone */
-function rmEnter(sess){
+function rmEnter(sess,fresh){
   var u=sess.user||{},md=u.user_metadata||{};
   return rmProfile(sess.access_token,u.id).then(function(p){
     var uname=(p&&p.username)||md.username||"",dn=(p&&p.display_name)||md.display_name||uname;
     var rec=AUTH.users.filter(function(x){return x.uid===u.id})[0];
-    if(!rec){var mainFree=!wAdd&&!AUTH.users.some(function(x){return x.a==="main"}),target=mainFree?"main":"a"+Date.now().toString(36);rec={a:target,u:uname,uid:u.id};AUTH.users.push(rec)}
+    if(!rec){var ownsMain=AUTH.mainUid===u.id,mainFree=!fresh&&!wAdd&&!AUTH.mainUid&&!AUTH.users.some(function(x){return x.a==="main"}),target=(ownsMain||mainFree)?"main":"a"+Date.now().toString(36);if(target==="main")AUTH.mainUid=u.id;rec={a:target,u:uname,uid:u.id};AUTH.users.push(rec)}
     rec.u=uname;rec.email=(u.email||"").toLowerCase();rec.phone=String(md.phone||"").replace(/\D/g,"");rec.sess=rmSess(sess);AUTH.session=rec.a;saveAuth();
     var info={n:dn,h:uname,email:u.email||"",phone:md.phone||"",bday:md.birthday||""};
     if(wAdd&&rec.a===AREG.active){wlCancel();toast("You\u2019re already on @"+uname);return}
@@ -5772,14 +5772,14 @@ function wCreate(er){
       er.textContent=msg||"Couldn\u2019t create your Roll. Try again.";return}
     var u=r.j&&(r.j.user||r.j);
     if(u&&u.identities&&u.identities.length===0){er.textContent="That email already has a Roll. Go back to log in.";return}
-    if(r.j&&r.j.access_token){rmEnter(r.j);return}
+    if(r.j&&r.j.access_token){rmEnter(r.j,true);return}
     wEmailSent()})}
 function wEmailSent(){wShow(function(c){
   wHead(c,"Enter your code","");var p=mk("p","wsub");p.appendChild(document.createTextNode("We emailed a 6-digit code to "));p.appendChild(mk("b","",wD.email));p.appendChild(document.createTextNode(". Enter it to confirm your email."));c.appendChild(p);
   var er=wErr(c),f=wInput(c,"text","6-digit code","one-time-code","",go);f.inputMode="numeric";f.maxLength=6;f.className="wf wcode";f.oninput=function(){f.value=f.value.replace(/\D/g,"");er.textContent=""};
   function go(){if(wWait)return;if(f.value.length!==6){er.textContent="Enter the 6-digit code.";return}wWait=true;er.textContent="";
     rmCall("/auth/v1/verify",{method:"POST",body:{type:"signup",email:wD.email.toLowerCase(),token:f.value}}).then(function(r){wWait=false;
-      if(r.ok&&r.j&&r.j.access_token){rmEnter(r.j);return}
+      if(r.ok&&r.j&&r.j.access_token){rmEnter(r.j,true);return}
       if(r.status===0||r.status===429){rmFail(r,er);return}
       er.textContent="That code isn\u2019t right or has expired. Try again or resend."})}
   wBtn(c,"Verify",go);
