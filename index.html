@@ -5701,13 +5701,23 @@ function doLogin(i,p,er){
     wFails=0;rmEnter(r.j.session)})}
 /* ---------- forgot password (email link) ---------- */
 function wForgot(){wShow(function(c){
-  wHead(c,"Reset password","Enter the email on your Roll. We\u2019ll email you a link.",wLogin);
+  wHead(c,"Reset password","Enter the email on your Roll. We\u2019ll email you a 6-digit code.",wLogin);
   var f=wInput(c,"email","Email","email","",go),er=wErr(c);f.oninput=function(){er.textContent=""};
   function go(){if(wWait)return;var v=f.value.trim();if(!okEmail(v)){er.textContent="Enter a valid email address.";return}
-    wWait=true;rmCall("/auth/v1/recover?redirect_to="+encodeURIComponent(RM.site),{method:"POST",body:{email:v.toLowerCase()}}).then(function(r){wWait=false;
+    wWait=true;rmCall("/auth/v1/recover",{method:"POST",body:{email:v.toLowerCase()}}).then(function(r){wWait=false;
       if(r.status===0||r.status===429){rmFail(r,er);return}
-      wShow(function(c2){wHead(c2,"Check your email","",wForgot);var p=mk("p","wsub");p.appendChild(document.createTextNode("If there\u2019s a Roll with "));p.appendChild(mk("b","",v));p.appendChild(document.createTextNode(", we\u2019ve emailed a link to reset the password. Open it on this phone."));c2.appendChild(p);wBtn(c2,"Back to log in",wLogin)})})}
-  wBtn(c,"Send link",go)})}
+      wForgotCode(v.toLowerCase())})}
+  wBtn(c,"Send code",go)})}
+function wForgotCode(email){wShow(function(c){
+  wHead(c,"Enter your code","",wForgot);var p=mk("p","wsub");p.appendChild(document.createTextNode("If there\u2019s a Roll with "));p.appendChild(mk("b","",email));p.appendChild(document.createTextNode(", we\u2019ve emailed it a 6-digit code."));c.appendChild(p);
+  var er=wErr(c),f=wInput(c,"text","6-digit code","one-time-code","",go);f.inputMode="numeric";f.maxLength=6;f.className="wf wcode";f.oninput=function(){f.value=f.value.replace(/\D/g,"");er.textContent=""};
+  function go(){if(wWait)return;if(f.value.length!==6){er.textContent="Enter the 6-digit code.";return}wWait=true;
+    rmCall("/auth/v1/verify",{method:"POST",body:{type:"recovery",email:email,token:f.value}}).then(function(r){wWait=false;
+      if(r.ok&&r.j&&r.j.access_token){wRecovery(r.j.access_token);return}
+      if(r.status===0||r.status===429){rmFail(r,er);return}
+      er.textContent="That code isn\u2019t right or has expired. Try again or resend."})}
+  wBtn(c,"Verify",go);
+  var rs=mk("button","wlk mid","Resend code");rs.type="button";rs.onclick=function(){rmCall("/auth/v1/recover",{method:"POST",body:{email:email}}).then(function(r){toast(r.ok?"Code sent again":(r.status===429?"Wait a minute before resending":"Couldn\u2019t resend"))})};c.appendChild(rs)})}
 function wRecovery(tok){wShow(function(c){
   wHead(c,"New password","Choose a new password for your Roll.");
   var a=wPass(c,"New password","new-password",function(){b.focus()}),b=wPass(c,"Confirm password","new-password",go),er=wErr(c);a.oninput=b.oninput=function(){er.textContent=""};
@@ -5765,10 +5775,15 @@ function wCreate(er){
     if(r.j&&r.j.access_token){rmEnter(r.j);return}
     wEmailSent()})}
 function wEmailSent(){wShow(function(c){
-  wHead(c,"Check your email","");var p=mk("p","wsub");p.appendChild(document.createTextNode("We sent a link to "));p.appendChild(mk("b","",wD.email));p.appendChild(document.createTextNode(". Open it to confirm it\u2019s yours, then come back and tap Continue."));c.appendChild(p);
-  var er=wErr(c);
-  wBtn(c,"Continue",function(){if(wWait)return;wWait=true;er.textContent="";rmLogin(wD.email,wD.pw).then(function(r){wWait=false;if(r.ok&&r.j&&r.j.session){rmEnter(r.j.session);return}if(r.status===0){rmFail(r,er);return}er.textContent="We don\u2019t see the confirmation yet. Open the link in your email, then tap again."})});
-  var rs=mk("button","wlk mid","Resend link");rs.type="button";rs.onclick=function(){rmCall("/auth/v1/resend",{method:"POST",body:{type:"signup",email:wD.email.toLowerCase()}}).then(function(r){toast(r.ok?"Link sent again":(r.status===429?"Wait a minute before resending":"Couldn\u2019t resend"))})};c.appendChild(rs);
+  wHead(c,"Enter your code","");var p=mk("p","wsub");p.appendChild(document.createTextNode("We emailed a 6-digit code to "));p.appendChild(mk("b","",wD.email));p.appendChild(document.createTextNode(". Enter it to confirm your email."));c.appendChild(p);
+  var er=wErr(c),f=wInput(c,"text","6-digit code","one-time-code","",go);f.inputMode="numeric";f.maxLength=6;f.className="wf wcode";f.oninput=function(){f.value=f.value.replace(/\D/g,"");er.textContent=""};
+  function go(){if(wWait)return;if(f.value.length!==6){er.textContent="Enter the 6-digit code.";return}wWait=true;er.textContent="";
+    rmCall("/auth/v1/verify",{method:"POST",body:{type:"signup",email:wD.email.toLowerCase(),token:f.value}}).then(function(r){wWait=false;
+      if(r.ok&&r.j&&r.j.access_token){rmEnter(r.j);return}
+      if(r.status===0||r.status===429){rmFail(r,er);return}
+      er.textContent="That code isn\u2019t right or has expired. Try again or resend."})}
+  wBtn(c,"Verify",go);
+  var rs=mk("button","wlk mid","Resend code");rs.type="button";rs.onclick=function(){rmCall("/auth/v1/resend",{method:"POST",body:{type:"signup",email:wD.email.toLowerCase()}}).then(function(r){toast(r.ok?"Code sent again":(r.status===429?"Wait a minute before resending":"Couldn\u2019t resend"))})};c.appendChild(rs);
   var bk=mk("button","wlk mid","Back to log in");bk.type="button";bk.onclick=wLogin;c.appendChild(bk)})}
 /* ---------- the entrance: forms roll back into the bar, the bar travels up and becomes the dispenser ---------- */
 function wlEnter(){
