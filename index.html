@@ -673,6 +673,66 @@ li:first-child>.nrow{border-top:0}
 #acm .acb.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--rb),0 2px 6px rgba(0,0,0,.18)}
 #acm .acb.add{display:grid;place-items:center;background:rgba(255,255,255,.28);color:#15171a;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.3)}
 #acm .acb.add svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#stage.wlpend>*:not(#wl):not(#slot){opacity:0!important;pointer-events:none!important}
+#stage.wlpend #slot>*{opacity:0!important}
+#stage.wlfade #slot>*:not(#slit),#stage.wlfade #hint,#stage.wlfade #row>*:not(#shutter),#stage.wlfade #tabs,#stage.wlfade #toast{animation:wlf .85s ease backwards}
+@keyframes wlf{from{opacity:0}}
+#wl{position:absolute;inset:0;z-index:44;overflow:hidden;color:#fff;font-family:"Jost","Futura","Avenir Next",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#wl .wbg{position:absolute;inset:0;background:#4a5676;overflow:hidden;transition:opacity .95s ease .4s}
+#wl.leaving .wbg{opacity:0}
+#wl .wbg i{position:absolute;display:block;border-radius:50%;filter:blur(46px);opacity:.92;will-change:transform}
+#wl .b1{width:78vw;height:78vw;left:-22vw;top:-10vw;background:radial-gradient(circle at 40% 40%,#62d6cd,#3fb3c6 60%,transparent 72%);animation:wa1 21s ease-in-out infinite alternate}
+#wl .b2{width:88vw;height:88vw;right:-34vw;top:4vh;background:radial-gradient(circle at 50% 50%,#78a9ff,#5b86ee 58%,transparent 72%);animation:wa2 26s ease-in-out infinite alternate}
+#wl .b3{width:82vw;height:82vw;left:-30vw;top:40vh;background:radial-gradient(circle at 50% 50%,#ffcfa6,#f6a98f 58%,transparent 72%);animation:wa3 24s ease-in-out infinite alternate}
+#wl .b4{width:80vw;height:80vw;right:-26vw;top:56vh;background:radial-gradient(circle at 50% 50%,#ff9fd0,#e774b6 58%,transparent 72%);animation:wa4 29s ease-in-out infinite alternate}
+#wl .b5{width:70vw;height:70vw;left:12vw;bottom:-22vw;background:radial-gradient(circle at 50% 50%,#b6a2ff,#8e78f0 58%,transparent 72%);animation:wa5 23s ease-in-out infinite alternate}
+#wl .b6{width:58vw;height:58vw;left:30vw;top:28vh;background:radial-gradient(circle at 50% 50%,#fff2cf,#ffe0a8 55%,transparent 72%);opacity:.7;animation:wa6 31s ease-in-out infinite alternate}
+#wl .wst{inset:-10%!important;border-radius:0!important;filter:none!important;opacity:1!important;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 4px);mix-blend-mode:soft-light;animation:wst 9s linear infinite}
+#wl .wbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,24,40,.24),rgba(20,24,40,.08) 60%,rgba(20,24,40,.2))}
+@keyframes wa1{to{transform:translate(38vw,26vh) scale(1.25)}}
+@keyframes wa2{to{transform:translate(-40vw,34vh) scale(1.15)}}
+@keyframes wa3{to{transform:translate(46vw,-16vh) scale(1.2)}}
+@keyframes wa4{to{transform:translate(-44vw,-26vh) scale(1.3)}}
+@keyframes wa5{to{transform:translate(30vw,-30vh) scale(1.2)}}
+@keyframes wa6{to{transform:translate(-30vw,30vh) scale(1.35)}}
+@keyframes wst{to{transform:translateX(4px)}}
+#wl .wscroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#wl .wcol{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;padding:calc(var(--sat) + max(6vh,38px)) 0 calc(var(--sab,0px) + 34px)}
+#wl .wtop{display:flex;flex-direction:column;align-items:center;gap:12px;transition:opacity .3s ease}
+#wl.leaving .wtop{opacity:0}
+#wl .wlogo{position:relative;width:84px;height:76px}
+#wl .wlogo svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 10px rgba(0,0,0,.25))}
+#wl .wlens{position:absolute;left:27.3%;top:38%;width:36.4%;aspect-ratio:1;box-sizing:border-box;border-radius:50%;border:4.5px solid #fff;filter:drop-shadow(0 2px 8px rgba(0,0,0,.2))}
+#wl .wlens i{position:absolute;left:13.2%;top:13.2%;width:73.7%;height:73.7%;border-radius:50%;transform:scale(0);opacity:0}
+#wl .wmark{font:400 36px/1 "Archivo Black","Arial Black",Impact,sans-serif;letter-spacing:.01em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.28)}
+#wl .wslit{position:relative;z-index:3;flex:none;margin-top:26px;width:min(340px,88vw);height:16px;border-radius:8px;background:#050607;box-shadow:inset 0 3px 3px #000,0 1px 0 rgba(255,255,255,.4)}
+#wl .wclip{position:relative;z-index:2;flex:none;margin-top:-9px;width:min(304px,80vw);overflow:hidden}
+#wl.intro .wclip{display:none}
+#wl .wcard{position:relative;box-sizing:border-box;width:100%;padding:30px 20px 22px;border-radius:0 0 26px 26px;background:linear-gradient(180deg,rgba(28,30,46,.6),rgba(28,30,46,.44));-webkit-backdrop-filter:blur(26px) saturate(165%);backdrop-filter:blur(26px) saturate(165%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),inset 0 -1.5px 0 rgba(255,255,255,.2);will-change:transform}
+#wl .wh{margin:2px 0 6px;text-align:center;font:600 23px/1.15 "Jost",system-ui,sans-serif}
+#wl .wsub{margin:0 0 6px;text-align:center;font:500 15px/1.4 "Jost",system-ui,sans-serif;color:rgba(255,255,255,.78)}
+#wl .wsub b{color:#fff;font-weight:600;word-break:break-all}
+#wl .wbk{position:absolute;left:8px;top:22px;width:40px;height:40px;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+#wl .wf{display:block;width:100%;box-sizing:border-box;height:50px;margin-top:12px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;font:400 17px "Jost",system-ui,sans-serif;outline:0;-webkit-appearance:none;appearance:none}
+#wl .wf::placeholder{color:rgba(255,255,255,.7)}
+#wl .wf:focus{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.2)}
+#wl input[type=date].wf{min-height:50px;text-align:left;color-scheme:dark}
+#wl .wcode{text-align:center;letter-spacing:.5em;font-size:24px;font-weight:600}
+#wl .wfw{position:relative;margin-top:12px}#wl .wfw .wf{margin-top:0;padding-right:48px}
+#wl .weye{position:absolute;right:4px;top:0;width:44px;height:50px;border:0;background:transparent;color:rgba(255,255,255,.85);display:grid;place-items:center;cursor:pointer}
+#wl .werr{margin:10px 2px 0;min-height:18px;font:500 14.5px/1.35 "Jost",system-ui,sans-serif;color:#ff8a80}
+#wl .werr.ok{color:#7be3a2}
+#wl .wlk{display:block;margin:8px 0 0 auto;padding:6px 0;border:0;background:transparent;color:#fff;font:600 14.5px "Jost",system-ui,sans-serif;cursor:pointer}
+#wl .wlk.mid{margin:10px auto 0}
+#wl .wbtn{display:block;width:100%;height:50px;margin-top:12px;border:0;border-radius:12px;background:#0a84ff;color:#fff;font:600 17px "Jost",system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+#wl .wbtn:active{filter:brightness(.92);transform:scale(.99)}
+#wl .wpill{display:block;width:100%;height:46px;margin-top:20px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:600 16.5px "Jost",system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+#wl .wpill:active{background:rgba(255,255,255,.22)}
+#wl .wlg{margin:16px 2px 0;text-align:center;font:500 12.5px/1.45 "Jost",system-ui,sans-serif;color:rgba(255,255,255,.7)}
+#wl .wlg a{color:#fff;text-decoration:underline;cursor:pointer}
+#wl .wdemo{margin:14px 0 0;padding:11px 13px;border:1.5px dashed rgba(255,255,255,.5);border-radius:12px;background:rgba(255,255,255,.1);font:500 14px/1.4 "Jost",system-ui,sans-serif;color:#fff}
+#wl .wdemo b{color:#7cc0ff}
+@media (prefers-reduced-motion:reduce){#wl .wbg i,#wl .wst{animation:none}}
 .stc+.stc{margin-top:16px}
 .vfy{display:flex;flex-direction:column;--ef:#15171a;--em:#76746f}.vfy .at2{margin:6px 0 8px;font:600 25px "Jost",system-ui,sans-serif;text-align:center}.vfy .as{text-align:center;margin:0 0 6px;font:500 16px/1.4 "Jost",system-ui,sans-serif;color:var(--em)}.vfy .as b{color:var(--ef);word-break:break-all}.vfy .aico{align-self:center;width:72px;height:72px;margin-top:10px;border-radius:50%;background:rgba(10,132,255,.1);color:#0a84ff;display:grid;place-items:center}.vfy .ademo{margin:16px 0 0;padding:12px 14px;border:1.5px dashed rgba(10,132,255,.5);border-radius:14px;background:rgba(10,132,255,.06);font:500 14.5px/1.4 "Jost",system-ui,sans-serif}.vfy .ademo b{color:#0a84ff}.vfy .aerr{margin:10px 2px 0;min-height:18px;font:500 14.5px "Jost",system-ui,sans-serif;color:#e5352b}.vfy .alnk{align-self:center;margin-top:16px;padding:8px 10px;border:0;background:transparent;color:#0a84ff;font:600 16px "Jost",system-ui,sans-serif;cursor:pointer}.vfy .alnk.dis{color:#9a9892}.vfy .acode{text-align:center;letter-spacing:.5em;font-size:24px;font-weight:600}
 .stc.pad{padding:6px 16px 10px}.stc.pad .evsw{border-bottom:0}
@@ -5299,7 +5359,7 @@ function openSettings(){
       stRow("block","Blocked accounts",{right:String(Object.keys(state.blocked||{}).length),fn:openBlocked})]);
     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
     stGroup(w,"Login",[stRow("out","Log out",{red:1,noChev:1,fn:function(){
-      evConfirm("Log out?","You\u2019ll be logged out of @"+MEP.h+".","Log out",function(){evCloseAll();toast("Logged out. Sign-in arrives with accounts.")},true)}})]);
+      evConfirm("Log out?","You\u2019ll need to log in again to use MoMENT.","Log out",function(){AUTH.session=null;saveAuth();location.reload()},true)}})]);
     w.appendChild(mk("div","stv","MoMENT v0.9 (prototype)"));
   }})
 }
@@ -5330,6 +5390,7 @@ function pgAccount(){
   }})
 }
 function wipeAccount(){wiped=true;try{localStorage.removeItem(KEY)}catch(e){}
+  try{AUTH.users=AUTH.users.filter(function(x){return x.a!==AREG.active});AUTH.session=null;saveAuth()}catch(e){}
   var rest=AREG.list.filter(function(x){return x.id!==AREG.active});
   try{if(rest.length){AREG.list=rest;AREG.active=rest[0].id;localStorage.setItem("moment-accts",JSON.stringify(AREG))}else localStorage.removeItem("moment-accts")}catch(e){}
   try{var q=indexedDB.deleteDatabase(oldVdb);q.onsuccess=q.onerror=q.onblocked=function(){location.reload()}}catch(e){location.reload()}
@@ -5367,7 +5428,7 @@ function pgContact(kind){
   var em=kind==="email",AC=state.acct=state.acct||{},sent=null;
   evPush({title:em?"Email":"Mobile number",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);
     if(sent){var box=mk("div","vfy");w.appendChild(box);
-      buildVerify(box,kind,sent,function(){AC[kind]=sent;if(state.auth){if(em)state.auth.email=sent.toLowerCase();else state.auth.phone=sent.replace(/\D/g,"")}save();toast(em?"Email updated":"Number updated");evPop()},function(){sent=null;pg.render()});return}
+      buildVerify(box,kind,sent,function(){AC[kind]=sent;var rr=myRec();if(rr){if(em)rr.email=sent.toLowerCase();else rr.phone=sent.replace(/\D/g,"");saveAuth()}save();toast(em?"Email updated":"Number updated");evPop()},function(){sent=null;pg.render()});return}
     w.appendChild(mk("p","evnote",em?"Enter your new email. We\u2019ll send a link to it. Open the link to confirm it\u2019s yours.":"Enter your new number. We\u2019ll text a 6-digit code to it. Enter the code to confirm it\u2019s yours."));
     if(AC[kind]){var cu=mk("p","evnote","Current: "+AC[kind]);w.appendChild(cu)}
     var f=mk("input","evin");f.type=em?"email":"tel";f.placeholder=em?"New email":"New mobile number";f.autocomplete=em?"email":"tel";f.setAttribute("inputmode",em?"email":"tel");f.setAttribute("enterkeyhint","done");f.style.marginTop="14px";w.appendChild(f);
@@ -5378,14 +5439,14 @@ function pgContact(kind){
       if(AC[kind]&&AC[kind].toLowerCase()===v.toLowerCase()){er.textContent="That\u2019s already your "+(em?"email":"number")+".";return}sent=v;pg.render()}}})
 }
 function pgPassword(){
-  evPush({title:"Password",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);var A=state.auth;
+  evPush({title:"Password",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);var A=myRec();
     w.appendChild(mk("p","evnote","Please choose a new password. Strong passwords use a combination of lowercase and uppercase letters, numbers, and symbols."));
     function fld(ph,ac){var f=mk("input","evin");f.type="password";f.placeholder=ph;f.autocomplete=ac;f.style.marginTop="12px";w.appendChild(f);return f}
     var cur=A&&A.hash?fld("Current password","current-password"):null,n1=fld("New password","new-password"),n2=fld("Confirm password","new-password");
     var er=mk("p","evnote");er.style.color="#ff3b30";w.appendChild(er);
     var go=mk("button","evbtn","Save password");go.type="button";go.style.marginTop="14px";w.appendChild(go);
     function inp(){er.textContent=""}n1.oninput=n2.oninput=inp;if(cur)cur.oninput=inp;
-    function done(){var salt=newSalt();pwHash(n1.value,salt).then(function(h){if(state.auth){state.auth.salt=salt;state.auth.hash=h}(state.acct=state.acct||{}).pwAt=Date.now();save();toast("Password updated");evPop()})}
+    function done(){var salt=newSalt();pwHash(n1.value,salt).then(function(h){if(A){A.salt=salt;A.hash=h;saveAuth()}(state.acct=state.acct||{}).pwAt=Date.now();save();toast("Password updated");evPop()})}
     go.onclick=function(){
       var e=pwErr(n1.value);if(e){er.textContent=e;return}
       if(n1.value!==n2.value){er.textContent="The passwords don\u2019t match.";return}
@@ -5449,6 +5510,7 @@ function syncAcct(){var e=AREG.list.filter(function(x){return x.id===AREG.active
   if(JSON.stringify([e.n,e.h,e.av])!==c)try{localStorage.setItem("moment-accts",JSON.stringify(AREG))}catch(x){}}
 function acctAv(a){if(a.av)return a.av;if(a.id==="main"){var m=BPDEF.replace(/^url\(["']?/,"").replace(/["']?\)$/,"");if(m)return m}try{return monoAv({h:a.h||"me",n:a.n||"Me"})}catch(e){return""}}
 function acctInit(){
+  try{var pe=AREG.list.filter(function(x){return x.id===AREG.active})[0];if(pe&&pe.pend){var pd=pe.pend;delete pe.pend;wApply(pd);localStorage.setItem("moment-accts",JSON.stringify(AREG))}}catch(e){}
   try{syncAcct()}catch(e){}
   if(AREG.active!=="main"&&!state.ngone){state.ngone=1;try{MYPH.forEach(function(x,i){var D=MYD[i];state.gone[new Date(2026,D[0],D[1],D[2],D[3]).getTime()]=1})}catch(e){}state.myCount=0;save();RCACHE={};render();apply(false)}
   if(AREG.active!=="main"&&!(state.prof&&state.prof.av)){try{MY_AV="url("+monoAv({h:MEP.h,n:MEP.n})+")";$("bprofile").style.backgroundImage=MY_AV}catch(e){}}
@@ -5498,6 +5560,154 @@ function openAddAcct(){
   bp.addEventListener("contextmenu",function(e){e.preventDefault()});
   document.addEventListener("pointerdown",function(e){if(acmEl&&acmEl.classList.contains("show")&&!e.target.closest("#acm")&&!e.target.closest("#bprofile"))closeAcm()},true);
 })();
+
+/* ====================== welcome: log in / create a Roll (prototype, accounts live on this phone) ====================== */
+var AUTH=(function(){try{var a=JSON.parse(localStorage.getItem("moment-auth"));if(a&&a.users)return a}catch(e){}return{users:[],session:null}})();
+function saveAuth(){try{localStorage.setItem("moment-auth",JSON.stringify(AUTH))}catch(e){}}
+function myRec(){return AUTH.users.filter(function(x){return x.a===AREG.active})[0]}
+var wl=null,wCard=null,wSlit=null,wLens=null,wBusy=false,wD={},wFails=0,wLock=0;
+var WLOGO='<svg viewBox="0 0 110 100" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M10 30C10 17 18 11 28 11c8 0 13 4 15 9h14c2-5 7-9 15-9 10 0 18 6 18 19v52c0 6-4 10-10 10H20c-6 0-10-4-10-10zM17 58a33 33 0 1 0 66 0a33 33 0 1 0-66 0z"/><circle cx="99" cy="9" r="7" fill="#0a84ff"/></svg>';
+var EYE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYEX='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
+function wlGate(){
+  if(/[?&]noauth\b/.test(location.search))return;
+  var intro=false;try{intro=!!sessionStorage.getItem("moment-intro");sessionStorage.removeItem("moment-intro")}catch(e){}
+  if(AUTH.session&&AUTH.users.some(function(x){return x.a===AUTH.session})){if(intro)wlOpen(true);return}
+  AUTH.session=null;wlOpen(false)}
+function wlOpen(introOnly){
+  stage.classList.add("wlpend");
+  wl=mk("div");wl.id="wl";if(introOnly)wl.className="intro";
+  wl.innerHTML='<div class="wbg"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i><i class="b6"></i><i class="wst"></i></div><div class="wscroll"><div class="wcol"><div class="wtop"><div class="wlogo">'+WLOGO+'<span class="wlens"><i></i></span></div><div class="wmark">MoMENT</div></div><div class="wslit"></div><div class="wclip"><div class="wcard"></div></div></div></div>';
+  stage.appendChild(wl);wSlit=wl.querySelector(".wslit");wLens=wl.querySelector(".wlens");wCard=wl.querySelector(".wcard");
+  ["pointerdown","pointermove","pointerup","touchstart","touchmove","wheel","click"].forEach(function(t){wl.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
+  if(introOnly)setTimeout(wlEnter,450);else wLogin()}
+/* card show/hide: the strip slides out of the dispenser */
+function wShow(fn){
+  function run(){wCard.innerHTML="";fn(wCard);wCard.style.transition="none";wCard.style.transform="translateY(-103%)";void wCard.offsetHeight;wCard.style.transition="transform .62s cubic-bezier(.2,.85,.25,1)";wCard.style.transform="none";var sc=wl.querySelector(".wscroll");sc.scrollTop=0}
+  if(wCard.firstChild){wCard.style.transition="transform .32s cubic-bezier(.6,0,.9,.4)";wCard.style.transform="translateY(-103%)";setTimeout(run,340)}else run()}
+function wHead(c,title,sub,back){
+  if(back){var b=mk("button","wbk");b.type="button";b.setAttribute("aria-label","Back");b.innerHTML=ico("back",22);b.onclick=back;c.appendChild(b)}
+  if(title)c.appendChild(mk("h2","wh",title));if(sub)c.appendChild(mk("p","wsub",sub))}
+function wInput(c,type,ph,ac,val,onEnter){var f=mk("input","wf");f.type=type;f.placeholder=ph;f.autocomplete=ac||"off";f.value=val||"";f.setAttribute("autocapitalize","none");f.setAttribute("autocorrect","off");f.spellcheck=false;
+  if(onEnter)f.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();onEnter()}});c.appendChild(f);return f}
+function wPass(c,ph,ac,onEnter){var w=mk("div","wfw"),f=mk("input","wf");f.type="password";f.placeholder=ph;f.autocomplete=ac;f.setAttribute("autocapitalize","none");f.setAttribute("autocorrect","off");f.spellcheck=false;
+  var e=mk("button","weye");e.type="button";e.setAttribute("aria-label","Show password");e.innerHTML=EYEX;e.onclick=function(){var s=f.type==="password";f.type=s?"text":"password";e.innerHTML=s?EYE:EYEX};
+  if(onEnter)f.addEventListener("keydown",function(k){if(k.key==="Enter"){k.preventDefault();onEnter()}});w.appendChild(f);w.appendChild(e);c.appendChild(w);return f}
+function wErr(c){var e=mk("p","werr");c.appendChild(e);return e}
+function wBtn(c,label,fn){var b=mk("button","wbtn",label);b.type="button";b.onclick=fn;c.appendChild(b);return b}
+function wLegal(c,verb){var p=mk("p","wlg");p.appendChild(document.createTextNode("By "+(verb||"continuing")+" you agree to our "));var a=mk("a","","Terms");a.onclick=function(){pgDoc("terms")};p.appendChild(a);p.appendChild(document.createTextNode(" and "));var b=mk("a","","Privacy Policy");b.onclick=function(){pgDoc("privacy")};p.appendChild(b);p.appendChild(document.createTextNode("."));c.appendChild(p)}
+/* ---------- log in ---------- */
+function wLogin(){wShow(function(c){
+  var go=function(){doLogin(i,p,er)};
+  var i=wInput(c,"text","Username, email or phone","username","",function(){p.focus()}),p=wPass(c,"Password","current-password",go);var er=wErr(c);
+  i.oninput=p.oninput=function(){er.textContent=""};
+  var fg=mk("button","wlk","Forgot password?");fg.type="button";fg.onclick=wForgot;c.appendChild(fg);
+  wBtn(c,"Log in",go);
+  var cr=mk("button","wpill","Create new Roll");cr.type="button";cr.onclick=function(){wD={};wS1()};c.appendChild(cr);
+  wLegal(c)})}
+function doLogin(i,p,er){
+  if(wLock>Date.now()){er.textContent="Too many tries. Try again in a moment.";return}
+  var id=i.value.trim().toLowerCase().replace(/^@/,""),d=id.replace(/\D/g,"");
+  var rec=id?AUTH.users.filter(function(x){return x.u===id||x.email===id||(d.length>=7&&x.phone===d)})[0]:null;
+  function bad(){wFails++;if(wFails>=5){wLock=Date.now()+30000;wFails=0}er.textContent=AUTH.users.length?"Incorrect username or password.":"No Roll on this phone yet. Tap Create new Roll."}
+  if(!rec||!p.value){bad();return}
+  pwHash(p.value,rec.salt).then(function(h){if(h!==rec.hash){bad();return}
+    wFails=0;AUTH.session=rec.a;saveAuth();
+    if(rec.a!==AREG.active){AREG.active=rec.a;try{localStorage.setItem("moment-accts",JSON.stringify(AREG));sessionStorage.setItem("moment-intro","1")}catch(e){}location.reload();return}
+    wlEnter()})}
+/* ---------- forgot password ---------- */
+function wForgot(){wShow(function(c){
+  wHead(c,"Reset password","Enter the email or phone number on your Roll.",wLogin);
+  var f=wInput(c,"text","Email or phone","email","",go),er=wErr(c);f.oninput=function(){er.textContent=""};
+  function go(){var v=f.value.trim(),e=okEmail(v),ph=okPhone(v);if(!e&&!ph){er.textContent="Enter a valid email or phone number.";return}
+    var d=v.replace(/\D/g,""),rec=AUTH.users.filter(function(x){return e?x.email===v.toLowerCase():x.phone===d})[0];
+    if(!rec){wShow(function(c2){wHead(c2,"Check your "+(e?"email":"phone"),"",wForgot);c2.appendChild(mk("p","wsub","If there\u2019s a Roll with "+v+", we\u2019ll send you a way to reset your password."));var dm=mk("div","wdemo");dm.appendChild(mk("b","","Demo mode "));dm.appendChild(document.createTextNode("No Roll with that "+(e?"email":"number")+" is on this phone."));c2.appendChild(dm);wBtn(c2,"Back to log in",wLogin)});return}
+    wShow(function(c2){wVerify(c2,e?"email":"phone",v,function(){wReset(rec)},wForgot)})}
+  wBtn(c,"Continue",go)})}
+function wReset(rec){wShow(function(c){
+  wHead(c,"New password","Choose a new password for your Roll.");
+  var a=wPass(c,"New password","new-password"),b=wPass(c,"Confirm password","new-password",go),er=wErr(c);a.oninput=b.oninput=function(){er.textContent=""};
+  function go(){var e=pwErr(a.value);if(e){er.textContent=e;return}if(a.value!==b.value){er.textContent="The passwords don\u2019t match.";return}
+    var salt=newSalt();pwHash(a.value,salt).then(function(h){rec.salt=salt;rec.hash=h;saveAuth();wLogin();setTimeout(function(){toast("Password updated. Log in with your new password.")},700)})}
+  wBtn(c,"Save password",go)})}
+/* ---------- verification (demo: nothing is really sent yet) ---------- */
+function wVerify(c,kind,val,onOk,onBack){
+  var em=kind==="email",code=String(Math.floor(100000+Math.random()*900000));
+  wHead(c,em?"Check your email":"Enter your code","",onBack);
+  var p=mk("p","wsub");p.appendChild(document.createTextNode(em?"We sent a link to ":"We texted a 6-digit code to "));p.appendChild(mk("b","",val));p.appendChild(document.createTextNode(em?". Open it to confirm it\u2019s yours.":"."));c.appendChild(p);
+  var dm=mk("div","wdemo");dm.appendChild(mk("b","","Demo mode "));var tx=document.createTextNode(em?"No real email is sent yet. Tap below to pretend you opened the link.":"No real text is sent yet. Your code is "+code+".");dm.appendChild(tx);c.appendChild(dm);
+  var er=wErr(c);
+  if(em)wBtn(c,"Open the link (demo)",onOk);
+  else{var f=wInput(c,"text","6-digit code","one-time-code","",chk);f.inputMode="numeric";f.maxLength=6;f.className="wf wcode";f.oninput=function(){f.value=f.value.replace(/\D/g,"");er.textContent=""};
+    function chk(){if(f.value===code)onOk();else er.textContent="That code isn\u2019t right. Try again."}wBtn(c,"Verify",chk)}
+  var rs=mk("button","wlk mid","Resend "+(em?"link":"code"));rs.type="button";rs.onclick=function(){if(!em){code=String(Math.floor(100000+Math.random()*900000));tx.nodeValue="No real text is sent yet. Your code is "+code+"."}toast(em?"Link sent again":"Code sent again")};c.appendChild(rs)}
+/* ---------- create a Roll ---------- */
+function wUserErr(h){if(!/^[a-z0-9._]{3,24}$/.test(h))return"Use 3 to 24 letters, numbers, . or _";if(/^\.|\.$|\.\./.test(h))return"A period can\u2019t start, end or repeat.";
+  var own=!AUTH.users.some(function(x){return x.a==="main"})?"main":"";
+  if(["admin","moment","moments","support","help","settings","official","staff","moderator"].indexOf(h)>-1||PEOPLE.some(function(x){return x.h===h})||DEMOS.some(function(x){return x.h===h})||AUTH.users.some(function(x){return x.u===h})||AREG.list.some(function(x){return x.h===h&&x.id!==own&&x.id!=="main"}))return"That username is taken.";return""}
+function wS1(){wShow(function(c){
+  wHead(c,"Create your Roll","Choose your name and username.",wLogin);
+  var first=!AUTH.users.some(function(x){return x.a==="main"});
+  var n=wInput(c,"text","Name","name",wD.name||(first?MEP.n:""),function(){u.focus()});n.maxLength=40;
+  var u=wInput(c,"text","Username","username",wD.user||(first?MEP.h:""),go);u.maxLength=24;var st=wErr(c);
+  function chk(){var h=u.value.trim().toLowerCase();if(!h){st.textContent="";st.className="werr";return false}var e=wUserErr(h);if(e){st.textContent=e;st.className="werr";return false}st.textContent="@"+h+" is available";st.className="werr ok";return true}
+  u.oninput=function(){u.value=u.value.toLowerCase().replace(/[^a-z0-9._]/g,"");chk()};if(u.value)chk();
+  function go(){var nm=n.value.trim().replace(/\s+/g," ");if(!nm){st.textContent="Add your name.";st.className="werr";return}if(!chk()){if(!u.value.trim()){st.textContent="Choose a username.";st.className="werr"}return}wD.name=nm;wD.user=u.value.trim().toLowerCase();wS2()}
+  wBtn(c,"Next",go)})}
+function wS2(){wShow(function(c){
+  wHead(c,"Set a password","Use at least 8 characters with letters and a number.",wS1);
+  var a=wPass(c,"Password","new-password",function(){b.focus()}),b=wPass(c,"Confirm password","new-password",go),er=wErr(c);a.oninput=b.oninput=function(){er.textContent=""};
+  function go(){var e=pwErr(a.value);if(e){er.textContent=e;return}if(a.value!==b.value){er.textContent="The passwords don\u2019t match.";return}wD.pw=a.value;wS3()}
+  wBtn(c,"Next",go)})}
+function wS3(){wShow(function(c){
+  wHead(c,"Your email and number","We\u2019ll verify both. They help you get back into your Roll.",wS2);
+  var e=wInput(c,"email","Email","email",wD.email||"",function(){p.focus()}),p=wInput(c,"tel","Phone number","tel",wD.phone||"",go);e.setAttribute("inputmode","email");p.setAttribute("inputmode","tel");var er=wErr(c);e.oninput=p.oninput=function(){er.textContent=""};
+  function go(){var ev=okEmail(e.value),pv=okPhone(p.value);if(!ev){er.textContent="Enter a valid email address.";return}if(!pv){er.textContent="Enter a valid phone number.";return}
+    if(AUTH.users.some(function(x){return x.email===ev.toLowerCase()})){er.textContent="That email is already used by another Roll.";return}
+    if(AUTH.users.some(function(x){return x.phone===pv.replace(/\D/g,"")})){er.textContent="That number is already used by another Roll.";return}
+    wD.email=ev;wD.phone=pv;wShow(function(c2){wVerify(c2,"email",ev,function(){wShow(function(c3){wVerify(c3,"phone",pv,wS4,wS3)})},wS3)})}
+  wBtn(c,"Next",go)})}
+function wS4(){wShow(function(c){
+  wHead(c,"Almost there","When\u2019s your birthday? You must be at least 13. It isn\u2019t shown on your Roll.",wS3);
+  var f=wInput(c,"date","","bday",wD.bday||"",go);f.max=new Date().toISOString().slice(0,10);f.min="1900-01-01";var er=wErr(c);f.oninput=function(){er.textContent=""};
+  function go(){var v=f.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){er.textContent="Choose your birthday.";return}var a=ageOf(v);if(a<0||+v.slice(0,4)<1900){er.textContent="Enter a valid date.";return}if(a<13){er.textContent="You must be at least 13 to use MoMENT.";return}wD.bday=v;wCreate()}
+  wBtn(c,"Create Roll",go);wLegal(c,"creating a Roll")})}
+function wApply(i){
+  state.prof=Object.assign({bio:MEP.bio||"",links:{}},state.prof||{},{n:i.n,h:i.h});MEP.n=i.n;MEP.h=i.h;
+  var A=state.acct=state.acct||{};A.email=i.email;A.phone=i.phone;A.bday=i.bday;A.pwAt=Date.now();RCACHE={};save()}
+function wCreate(){
+  var mainFree=!AUTH.users.some(function(x){return x.a==="main"}),target=mainFree?"main":"a"+Date.now().toString(36),salt=newSalt();
+  pwHash(wD.pw,salt).then(function(hash){
+    AUTH.users.push({a:target,u:wD.user,email:wD.email.toLowerCase(),phone:wD.phone.replace(/\D/g,""),salt:salt,hash:hash});AUTH.session=target;saveAuth();
+    var info={n:wD.name,h:wD.user,email:wD.email,phone:wD.phone,bday:wD.bday};
+    if(target===AREG.active){wApply(info);wlEnter();return}
+    var e=AREG.list.filter(function(x){return x.id===target})[0];if(!e){e={id:target};AREG.list.push(e)}e.n=info.n;e.h=info.h;e.pend=info;AREG.active=target;
+    try{localStorage.setItem("moment-accts",JSON.stringify(AREG));sessionStorage.setItem("moment-intro","1")}catch(x){}location.reload()})}
+/* ---------- the entrance: dispenser goes up, the lens ring becomes the shutter, the app fades in ---------- */
+function wlEnter(){
+  if(wBusy||!wl)return;wBusy=true;
+  var sr=stage.getBoundingClientRect();
+  function R(el){var r=el.getBoundingClientRect();return{l:r.left-sr.left,t:r.top-sr.top,w:r.width,h:r.height}}
+  var s0=R(wSlit),l0=R(wLens),sT=R($("slit")),lT=R($("shutter")),sh=$("shutter"),shc=getComputedStyle(sh),ic=getComputedStyle(sh.querySelector("i"));
+  var endBg=shc.backgroundColor,endBd=shc.borderTopColor,endSh=shc.boxShadow,inBg=ic.backgroundColor;
+  wCard.style.transition="transform .4s cubic-bezier(.6,0,.9,.4)";wCard.style.transform="translateY(-104%)";
+  var ph=mk("div");ph.style.cssText="height:"+s0.h+"px;margin-top:"+getComputedStyle(wSlit).marginTop+";flex:none";wSlit.parentNode.insertBefore(ph,wSlit);
+  function lift(el,r){el.style.position="absolute";el.style.left=r.l+"px";el.style.top=r.t+"px";el.style.width=r.w+"px";el.style.height=r.h+"px";el.style.margin="0";el.style.transition="none";wl.appendChild(el)}
+  lift(wSlit,s0);lift(wLens,l0);wLens.style.aspectRatio="auto";wLens.style.zIndex="4";wSlit.style.zIndex="4";
+  var inn=wLens.firstChild;inn.style.background=inBg;
+  void wl.offsetHeight;wl.classList.add("leaving");
+  var E="cubic-bezier(.65,0,.2,1)",D=".95s";
+  wSlit.style.transition="left "+D+" "+E+" .25s,top "+D+" "+E+" .25s,width "+D+" "+E+" .25s,height "+D+" "+E+" .25s";
+  wLens.style.transition="left "+D+" "+E+" .3s,top "+D+" "+E+" .3s,width "+D+" "+E+" .3s,height "+D+" "+E+" .3s,border-color .5s ease .3s,border-width .5s ease .3s,background-color .5s ease .3s,box-shadow .6s ease .3s";
+  wSlit.style.left=sT.l+"px";wSlit.style.top=sT.t+"px";wSlit.style.width=sT.w+"px";wSlit.style.height=sT.h+"px";
+  wLens.style.left=lT.l+"px";wLens.style.top=lT.t+"px";wLens.style.width=lT.w+"px";wLens.style.height=lT.h+"px";
+  wLens.style.borderColor=endBd;wLens.style.borderWidth="1px";wLens.style.backgroundColor=endBg;wLens.style.boxShadow=endSh==="none"?"none":endSh;
+  inn.style.transition="transform .7s cubic-bezier(.2,.9,.3,1) .55s,opacity .5s ease .55s";inn.style.transform="scale(1)";inn.style.opacity="1";
+  setTimeout(function(){
+    stage.classList.remove("wlpend");stage.classList.add("wlfade");
+    if(wl.parentNode)wl.parentNode.removeChild(wl);
+    setTimeout(function(){stage.classList.remove("wlfade");wBusy=false;wl=null;
+      try{var r=myRec();if(r)toast("Welcome, @"+r.u)}catch(e){}},950)},1320)}
 
 /* ====================== wiring ====================== */
 
@@ -5762,7 +5972,7 @@ addEventListener("resize",function(){if(searching)layoutR()});
 addEventListener("resize",function(){apply(false)});
 if(!reduce)setTimeout(function(){setPull(70,true);setTimeout(function(){if(!drag&&pull<=70)setPull(0,true)},700)},700);
 /* first draw happens last, after every table (events, videos) exists */
-initLive();tabs();render();apply(false);updateNew();acctInit();
+initLive();tabs();render();apply(false);updateNew();acctInit();wlGate();
 })();
 </script>
 </body>
