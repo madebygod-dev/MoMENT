@@ -5733,8 +5733,8 @@ function wUserErr(h){if(!/^[a-z0-9._]{3,24}$/.test(h))return"Use 3 to 24 letters
 function wS1(){wShow(function(c){
   wHead(c,"Create your Roll","Choose your name and username.",wLogin);
   var first=!wAdd&&!AUTH.users.some(function(x){return x.a==="main"});
-  var n=wInput(c,"text","Name","name",wD.name||(first?MEP.n:""),function(){u.focus()});n.maxLength=40;
-  var u=wInput(c,"text","Username","username",wD.user||(first?MEP.h:""),go);u.maxLength=24;var st=wErr(c),tmr=0,seq=0;
+  var n=wInput(c,"text","Name","name",wD.name||"",function(){u.focus()});n.maxLength=40;
+  var u=wInput(c,"text","Username","username",wD.user||"",go);u.maxLength=24;var st=wErr(c),tmr=0,seq=0;
   function chk(){var h=u.value.trim().toLowerCase();clearTimeout(tmr);seq++;if(!h){st.textContent="";st.className="werr";return}var e=wUserErr(h);if(e){st.textContent=e;st.className="werr";return}
     st.textContent="Checking\u2026";st.className="werr";var s=seq;tmr=setTimeout(function(){rmAvail(h).then(function(a){if(s!==seq)return;if(a===null){st.textContent="Can\u2019t check right now. Check your connection.";st.className="werr"}else if(a){st.textContent="@"+h+" is available";st.className="werr ok"}else{st.textContent="That username is taken.";st.className="werr"}})},350)}
   u.oninput=function(){u.value=u.value.toLowerCase().replace(/[^a-z0-9._]/g,"");chk()};if(u.value)chk();
@@ -5748,7 +5748,7 @@ function wS2(){wShow(function(c){
   function go(){var e=pwErr(a.value);if(e){er.textContent=e;return}if(a.value!==b.value){er.textContent="The passwords don\u2019t match.";return}wD.pw=a.value;wS3()}
   wBtn(c,"Next",go)})}
 function wS3(){wShow(function(c){
-  wHead(c,"Your email and number","We\u2019ll email you a link to confirm your email. Your number helps you get back into your Roll.",wS2);
+  wHead(c,"Your email and number","We\u2019ll email you a code to confirm your email. Your number helps you get back into your Roll.",wS2);
   var e=wInput(c,"email","Email","email",wD.email||"",function(){p.focus()}),p=wInput(c,"tel","Phone number","tel",wD.phone||"",go);e.setAttribute("inputmode","email");p.setAttribute("inputmode","tel");var er=wErr(c);e.oninput=p.oninput=function(){er.textContent=""};
   function go(){var ev=okEmail(e.value),pv=okPhone(p.value);if(!ev){er.textContent="Enter a valid email address.";return}if(!pv){er.textContent="Enter a valid phone number.";return}wD.email=ev;wD.phone=pv;wS4()}
   wBtn(c,"Next",go)})}
