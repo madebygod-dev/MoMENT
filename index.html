@@ -5407,7 +5407,7 @@ function openSettings(){
     stGroup(w,"Visibility",[
       stRow("lock","Private Roll",{right:S.priv?"On":"Off",fn:pgPrivate}),
       stRow("block","Blocked accounts",{right:String(Object.keys(state.blocked||{}).length),fn:openBlocked})]);
-    stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
+    stGroup(w,"Backup",[stRow("doc","Moments backup",{noChev:1,right:upLabel(),sub:upSub()||null})]);     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
     stGroup(w,"Login",[stRow("out","Log out",{red:1,noChev:1,fn:function(){
       evConfirm("Log out?","You\u2019ll need to log in again to use MoMENT.","Log out",function(){var lr=myRec();if(lr&&lr.sess){rmCall("/auth/v1/logout",{method:"POST",tok:lr.sess.at,keep:true});delete lr.sess}AUTH.session=null;saveAuth();location.reload()},true)}})]);
     w.appendChild(mk("div","stv","MoMENT v0.9 (prototype)"));
@@ -5734,9 +5734,12 @@ function upBlob(t,j){
 function upExt(b,k){var m=(b.type||"").split(";")[0];return k==="photo"?(/png/.test(m)?"png":/webp/.test(m)?"webp":"jpg"):(/quicktime/.test(m)?"mov":/webm/.test(m)?"webm":"mp4")}
 function upMime(b,k){var m=(b.type||"").split(";")[0];return m||(k==="photo"?"image/jpeg":"video/mp4")}
 /* one job at a time: first remove what you deleted, then send what is new */
+function upErr(s,m){var u=upSt();u.err={s:s,m:String(m||"").replace(/\s+/g," ").slice(0,110),t:Date.now()}}
+function upFail(j,s,m){upErr(s,m);j.n=(j.n||0)+1;if(j.n>=6)j.dead=1}
+function upPick(u){var ks=Object.keys(u.q);for(var i=0;i<ks.length;i++)if(!u.q[ks[i]].dead)return ks[i];return null}
 function upSync(){
-  if(upBusy)return;var r=upRec();if(!r)return;var u=upSt();
-  if(!u.x.length&&!Object.keys(u.q).length)return;
+  if(upBusy)return;var r=upRec();if(!r)return;var u=upSt(),t=upPick(u);
+  if(!u.x.length&&t===null)return;
   if(navigator.onLine===false){upLater();return}
   upBusy=true;
   function done(retry){upBusy=false;save();if(retry)upLater();else setTimeout(upSync,50)}
@@ -5748,23 +5751,33 @@ function upSync(){
         if(a.status===0||a.status>=500||a.status===401||a.status===429){done(true);return}
         fetch(RM.url+"/storage/v1/object/moments/"+x.p,{method:"DELETE",headers:H}).then(function(){u.x.shift();done(false)},function(){done(true)})});
       return}
-    var t=Object.keys(u.q)[0],j=u.q[t];
+    var j=u.q[t];
     upBlob(t,j).then(function(b){
       if(!b){delete u.q[t];delete UPB[t];done(false);return}
       var path=r.uid+"/"+j.id+"."+upExt(b,j.k),hh={apikey:H.apikey,Authorization:H.Authorization,"Content-Type":upMime(b,j.k)};
-      fetch(RM.url+"/storage/v1/object/moments/"+path,{method:"POST",headers:hh,body:b}).then(function(x){
-        if(!x.ok&&x.status!==409){
-          if(x.status===0||x.status>=500||x.status===401||x.status===429||x.status===408){done(true);return}
-          if(++j.n>=3){delete u.q[t];delete UPB[t]}done(j.n<3&&!!u.q[t]);return}
-        rmCall("/rest/v1/moments",{method:"POST",tok:tok,body:{id:j.id,kind:j.k,path:path,taken_at:new Date(+t).toISOString(),filter:j.f||null}}).then(function(y){
-          if(y.ok||y.status===409){u.d[t]={id:j.id,p:path};delete u.q[t];delete UPB[t];done(false);return}
+      function addRow(){
+        rmCall("/rest/v1/moments",{method:"POST",tok:tok,body:{id:j.id,owner:r.uid,kind:j.k,path:path,taken_at:new Date(+t).toISOString(),filter:j.f||null}}).then(function(y){
+          if(y.ok||y.status===409){u.d[t]={id:j.id,p:path};delete u.q[t];delete UPB[t];delete u.err;done(false);return}
           if(y.status===0||y.status>=500||y.status===401||y.status===429){done(true);return}
-          if(++j.n>=3){delete u.q[t];delete UPB[t]}done(!!u.q[t])})
+          upFail(j,y.status,y.j&&(y.j.message||y.j.msg||y.j.error));done(!j.dead)})}
+      fetch(RM.url+"/storage/v1/object/moments/"+path,{method:"POST",headers:hh,body:b}).then(function(x){
+        if(x.ok||x.status===409){addRow();return}
+        if(x.status===0||x.status>=500||x.status===401||x.status===429||x.status===408){done(true);return}
+        x.text().then(function(m){var q=null;try{q=JSON.parse(m)}catch(e){}upFail(j,x.status,(q&&(q.message||q.error))||m);done(!j.dead)})
       },function(){done(true)})})
   },function(){done(true)})}
+/* anything of yours that is not on the server yet (older moments, or ones that failed before) is queued again */
+function upBackfill(){
+  var r=upRec();if(!r)return;var u=upSt(),seen={};
+  function add(k,t){if(!t||seen[t]||u.q[t]||u.d[t]||(state.gone&&state.gone[t]))return;seen[t]=1;u.q[t]={id:upId(),k:k,n:0,f:""}}
+  state.strips.forEach(function(s){s.frames.forEach(function(f){if(f.me&&f.src&&!f.evid)add("photo",f.t)})});
+  OWNV.forEach(function(f){if(f.me&&!f.evid&&!/^ev:/.test(f.tab||""))add("video",f.t)});
+  Object.keys(u.q).forEach(function(k){u.q[k].n=0;delete u.q[k].dead});save()}
+function upLabel(){if(!upRec())return"Off";var u=upSt(),n=Object.keys(u.q).length;return n?(u.err?"Problem":"Waiting ("+n+")"):"Up to date"}
+function upSub(){var u=upSt();if(!upRec())return"Log in with a real account to back up your moments.";if(u.err&&Object.keys(u.q).length)return"Error "+u.err.s+": "+u.err.m;return""}
 /* you deleted a moment: remove its server copy too */
 function upDrop(t){var u=state.up;if(!u)return;if(u.q)delete u.q[t];delete UPB[t];var d=u.d&&u.d[t];if(d){delete u.d[t];(u.x||(u.x=[])).push(d);save();upSync()}}
-window.addEventListener("online",upSync);setTimeout(upSync,4000);
+window.addEventListener("online",upSync);setTimeout(function(){upBackfill();upSync()},5000);
 /* ---------- log in ---------- */
 function wLogin(){wShow(function(c){
   var go=function(){doLogin(i,p,er)};
