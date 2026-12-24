@@ -132,6 +132,11 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 #fhl{position:absolute;left:50%;top:4px;bottom:4px;width:84px;margin-left:-42px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(0,0,0,.2)}
 #fsc{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 #fsc::-webkit-scrollbar{display:none}
+#cfl{position:absolute;left:6px;top:50%;width:34px;height:34px;margin-top:-17px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:transparent;color:#fff;z-index:4;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));transition:background-color .2s ease,transform .15s ease}
+#cfl:active{transform:scale(.92)}
+#cfl .fn{display:none}
+#cfl.on{background:#ff9500;filter:drop-shadow(0 2px 8px rgba(255,149,0,.55))}
+#cfl.on .fo{display:none}#cfl.on .fn{display:block}
 .fi{flex:none;width:84px;height:100%;scroll-snap-align:center;border:0;background:transparent;color:#fff;font:600 12px system-ui,-apple-system,sans-serif;letter-spacing:.7px;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.45);transition:color .18s ease;padding:0}
 .fi.on{color:var(--ink);text-shadow:none}
 /* live filter look over the camera picture (same recipe as the one baked into photos and videos) */
@@ -807,7 +812,7 @@ li:first-child>.nrow{border-top:0}
     <div id="dock">
       <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button></div>
       <div id="tabs" class="glass"></div>
-      <div id="ftabs" class="glass" aria-label="Filters"><div id="fhl"></div><div id="fsc" role="listbox"></div></div>
+      <div id="ftabs" class="glass" aria-label="Filters"><div id="fhl"></div><div id="fsc" role="listbox"></div><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button></div>
     </div>
   </main>
 </div>
@@ -1455,7 +1460,22 @@ function camZset(i,quiet){
 function camZnext(){
   if(rec||pv||camBusy)return;var n=camZi;do{n=(n+1)%ZSTEP.length}while(ZSTEP[n]===.5&&!camZok());camZset(n)
 }
+/* ---- flash: back camera = the phone's light (where the browser allows it); front camera = a white screen flash ---- */
+var camFlash=!!state.camFlash,flWarned=false;
+function flSync(){var b=$("cfl");b.classList.toggle("on",camFlash);b.setAttribute("aria-pressed",String(camFlash));b.setAttribute("aria-label","Flash "+(camFlash?"on":"off"))}
+function flTrack(){var t=camStream&&camStream.getVideoTracks&&camStream.getVideoTracks()[0];return t&&!cam.classList.contains("front")?t:null}
+function torchSet(on){var t=flTrack();if(!t)return false;var cp={};try{cp=t.getCapabilities?t.getCapabilities():{}}catch(e){}if(!cp.torch)return false;try{t.applyConstraints({advanced:[{torch:!!on}]}).catch(function(){})}catch(e){return false}return true}
+function flNote(){if(flWarned||!camFlash||cam.classList.contains("front")||!camStream)return;var t=flTrack();var cp={};try{cp=t&&t.getCapabilities?t.getCapabilities():{}}catch(e){}if(t&&!cp.torch){flWarned=true;toast("This browser can\u2019t switch the phone\u2019s light on yet. It will work in the full app.")}}
+$("cfl").addEventListener("click",function(e){e.stopPropagation();camFlash=!camFlash;state.camFlash=camFlash;save();flSync();if(!camFlash)torchSet(false);else flNote()});
+flSync();
 function camShoot(){
+  if(!camOpen||camBusy||pv)return;
+  if(!camFlash||cam.classList.contains("vid")){camShoot0();return}
+  camBusy=true;var tor=torchSet(true),front=cam.classList.contains("front"),f=$("cflash");
+  if(!tor&&front){f.style.transition="opacity .12s";f.style.opacity=1}
+  else if(!tor)flNote();
+  setTimeout(function(){camBusy=false;camShoot0();setTimeout(function(){torchSet(false)},160)},tor?420:(front?240:0))}
+function camShoot0(){
   if(!camOpen||camBusy||pv)return;camBusy=true;setTimeout(function(){camBusy=false},380);
   var url,full,v=cfg;
   if(camStream&&v.videoWidth&&camR.w){
@@ -1656,6 +1676,7 @@ function recTime(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
 function startRec(){
   if(rec||camBusy)return;
   if(!camStream||!cfg.videoWidth||!window.MediaRecorder){toast("Recording isn't available here yet.");return}
+  if(camFlash){if(!torchSet(true))flNote()}
   camBusy=true;var mime=recMime(),r={chunks:[],t0:0,raf:0,timer:0,keep:true,mime:mime,tmr:0,mic:null};rec=r;
   var cv=document.createElement("canvas");cv.width=800;cv.height=640;var x=cv.getContext("2d"),front=cam.classList.contains("front");
   var cvF=document.createElement("canvas");cvF.width=480;cvF.height=2*Math.round(480*camR.H/camR.W/2);var xF=cvF.getContext("2d");r.cvF=cvF;r.cv=cv;[cv,cvF].forEach(function(c){c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c)});
@@ -1724,7 +1745,7 @@ function startRec(){
   else if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)navigator.mediaDevices.getUserMedia({audio:true,video:false}).then(function(m){go(m,true)},function(){toast("Mic is blocked, so this video will have no sound.");go(null,false)});else go(null,false);
 }
 function stopRec(keep){
-  var r=rec;if(!r)return;r.keep=keep;
+  var r=rec;if(!r)return;r.keep=keep;torchSet(false);
   try{if(r.cvF&&keep){r.poster=r.cvF.toDataURL("image/jpeg",.85);r.posterC=r.cv.toDataURL("image/jpeg",.85)}}catch(ep){}
   if(keep&&r.mr){clearTimeout(r.fto);r.fto=setTimeout(function(){if(r.shown)return;if(!r.fullDone){r.fullDone=true;r.mrF=null}r.ex.forEach(function(e){e.done=true});if(!r.mainDone){r.mainDone=true;r.el2=Date.now()-r.t0;rec=null;cam.classList.remove("rec");stage.classList.remove("camrec");camBusy=false;camLabels()}if(r.fin)r.fin()},3500)}
   if(!r.mr){cancelAnimationFrame(r.raf);vfcOff(r.vf,cfg);rec=null;cam.classList.remove("rec");stage.classList.remove("camrec");camBusy=false;return}
