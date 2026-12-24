@@ -1972,7 +1972,8 @@ if(state.prof&&state.prof.n){MEP.n=state.prof.n;MEP.h=state.prof.h;MEP.bio=state
 if(AREG.active!=="main"){MEP.vw=0;MEP.rl=0}
 var BIOS=["Shooting the night • Always on the move","Collecting moments • Coffee first","Good light only • Film in my head","Friends, fits and late nights","Here for the plot • Camera always on","Chasing sunsets • Saving the funny ones","Weekend archivist • Roll on repeat"];
 var AVI=[17,25,20,6,11,4,8,1,2,13,9,21,18,19];
-function personOf(h){for(var i=0;i<PEOPLE.length;i++)if(PEOPLE[i].h===h)return PEOPLE[i];for(var j=0;j<DEMOS.length;j++)if(DEMOS[j].h===h)return DEMOS[j];return PEOPLE[0]}
+var REAL={};
+function personOf(h){if(REAL[h])return REAL[h];for(var i=0;i<PEOPLE.length;i++)if(PEOPLE[i].h===h)return PEOPLE[i];for(var j=0;j<DEMOS.length;j++)if(DEMOS[j].h===h)return DEMOS[j];return PEOPLE[0]}
 function fmtN(n){if(n<1000)return String(n);if(n<10000)return (n/1000).toFixed(1).replace(/\.0$/,"")+"K";if(n<1000000)return Math.round(n/1000)+"K";return (n/1000000).toFixed(1).replace(/\.0$/,"")+"M"}
 var MONO={};
 function monoAv(P){
@@ -1986,6 +1987,7 @@ function monoAv(P){
 }
 function rollInfo(P){
   if(P.me)return{n:P.n,h:P.h,bio:P.bio,mo:myTotal(),vi:P.vw+(state.nview||0),ro:P.rl+Object.keys(state.added).length,av:null};
+  if(P.real)return{n:P.n,h:P.h,bio:"",mo:0,vi:0,ro:0,av:monoAv(P)};
   if(P.demo)return{n:P.n,h:P.h,bio:P.cat+" • Demo",mo:P.c,vi:P.vw,ro:P.rl,av:monoAv(P),vf:1};
   var h=rhash("roll"+P.h);
   return{n:P.n,h:P.h,bio:BIOS[h%BIOS.length],mo:P.c,vi:60+(h>>>5)%260+(state.added[P.h]?1:0),ro:4+(h>>>11)%60,av:pool()[AVI[(h>>>3)%AVI.length]]};
@@ -2006,6 +2008,7 @@ function rollTabFrames(rv){
   return rows;
 }
 function rollEvents(P){
+  if(P.real)return[];
   if(P.me){var mine=["Holy Ground","Taken Night","Pool hall night","Sunset cookout","Sunday pop-up"];var made=EV2.list.map(evByName).filter(function(e){return e&&e.m.host===ME}).sort(function(a,b){return b.m.start-a.m.start});return made.concat(mine.map(function(m){return EVENTS.filter(function(e){return e.n===m})[0]}))}
   var h=rhash("re"+P.h),n=[0,1,1,2,3,0,2][h%7],out=[],i=0;
   while(out.length<n&&i<EVENTS.length*2){var e=EVENTS[((h>>>4)+i*5)%EVENTS.length];if(out.indexOf(e)<0)out.push(e);i++}
@@ -2042,6 +2045,7 @@ function myTotal(){
   return n;
 }
 function rollFrames(P){
+  if(P.real)return[];
   var key=P.h+"|"+(P.me?state.myCount:0);if(RCACHE[key])return RCACHE[key];pool();
   var out=[];
   if(P.me){
@@ -2103,8 +2107,10 @@ function fillRoll(P){
   var btn=$("rbtn");btn.className="";
   if(P.me){btn.textContent="EDIT PROFILE";btn.onclick=function(){openEdit()}}
   else{
-    var set=function(){var d=!!state.added[P.h];btn.textContent=d?"ADDED":"+ADD ROLL";btn.className=d?"done":""};set();
-    btn.onclick=function(){if(state.added[P.h])return;state.added[P.h]=1;save();set();$("rvi").textContent=fmtN(rollInfo(P).vi)};
+    var set=function(){var d=!!state.added[P.h],pn=!d&&P.real&&state.pend&&state.pend[P.h];btn.textContent=d?"ADDED":pn?"REQUESTED":"+ADD ROLL";btn.className=(d||pn)?"done":""};set();
+    btn.onclick=function(){if(state.added[P.h]||(P.real&&state.pend&&state.pend[P.h]))return;
+      if(P.real){if(!upRec()){toast("Log in to add Rolls.");return}btn.disabled=true;soAdd(P,function(ok,st){btn.disabled=false;if(!ok){toast(st==="offline"?"No connection. Try again in a moment.":"Couldn\u2019t add this Roll.");return}set();RCACHE={};if(st==="pending")toast("Request sent.")});return}
+      state.added[P.h]=1;save();set();$("rvi").textContent=fmtN(rollInfo(P).vi)};
   }
   $("rlinks").onclick=function(){toggleLinks(P)};
   $("bprofile").style.backgroundImage=I.av?"url("+I.av+")":MY_AV;
@@ -5263,6 +5269,7 @@ function openReport(kind,h,f){
     go.onclick=function(){
       if(go.disabled)return;
       state.reports.push({t:Date.now(),kind:kind,who:h,ft:f?f.t:null,reason:list[pick],text:other?txt.trim():""});
+      if(REAL[h])soReport(REAL[h],kind,list[pick],other?txt.trim():"");
       if(kind==="moment"&&f)state.hid[h+"|"+f.t]=1;
       save();evCloseAll();toast("Thanks. We\u2019ll review it.");
       if(kind==="moment"){render();apply(false)}};
@@ -5270,7 +5277,7 @@ function openReport(kind,h,f){
   evPush(P);
 }
 function blockUser(h){
-  state.blocked[h]=1;delete state.added[h];save();RCACHE={};
+  state.blocked[h]=1;delete state.added[h];if(REAL[h])soBlock(REAL[h]);save();RCACHE={};
   toast("Blocked @"+h+". Undo it in Edit Profile.");
   if(eventView&&eventView.roll&&eventView.P&&eventView.P.h===h&&!eventView.sub){exitRoll();return}
   if(eventView&&eventView.roll&&eventView.P&&eventView.P.h===h)eventView.sub=null;
@@ -5285,7 +5292,7 @@ function frameMenu(btn,d,f){
 }
 function profileMenu(btn,P){
   var items=[];
-  if(state.added[P.h])items.push({label:"Remove Roll",icon:"minus",fn:function(){delete state.added[P.h];save();RCACHE={};fillRoll(P);toast("Removed from your Rolls")}});
+  if(state.added[P.h])items.push({label:"Remove Roll",icon:"minus",fn:function(){delete state.added[P.h];if(state.pend)delete state.pend[P.h];if(P.real)soRemove(P);save();RCACHE={};fillRoll(P);toast("Removed from your Rolls")}});
   items.push({label:"Block @"+P.h,icon:"block",red:1,fn:function(){confirmBlock(P.h)}});
   items.push({label:"Report @"+P.h,icon:"flag",fn:function(){openReport("profile",P.h,null)}});
   popMenu(btn,items,true,btn);
@@ -5294,7 +5301,7 @@ function openBlocked(){
   evPush({title:"Blocked accounts",build:function(b,pg){
     var w=mk("div");b.appendChild(w);var ks=Object.keys(state.blocked);
     if(!ks.length)w.appendChild(mk("div","evempty","You haven\u2019t blocked anyone."));
-    ks.forEach(function(h){w.appendChild(person(h,"",[["Unblock",function(){delete state.blocked[h];save();RCACHE={};render();apply(false);pg.render();toast("Unblocked @"+h)}]]))});
+    ks.forEach(function(h){w.appendChild(person(h,"",[["Unblock",function(){delete state.blocked[h];if(REAL[h])soUnblock(REAL[h]);save();RCACHE={};render();apply(false);pg.render();toast("Unblocked @"+h)}]]))});
   }});
 }
 (function(){var f=$("eform");if(!f)return;var b=mk("button","evblk","Blocked accounts");b.type="button";b.onclick=function(e){e.stopPropagation();openBlocked()};f.appendChild(b)})();
@@ -5325,7 +5332,7 @@ function openShs(P){
   item(r2,"QR code","qr","g","",function(){var q=qrcode(0,"M");q.addData(url);q.make();shsEl.classList.add("qr");shsEl.classList.add("show");sh.innerHTML="";sh.appendChild(mk("div","gr"));sh.appendChild(mk("div","tt","@"+h+"\u2019s Roll"));var w=mk("div","qrb"),qi=mk("div","qi");qi.innerHTML=q.createSvgTag(6,0);w.appendChild(qi);var d=mk("button","","Done");d.type="button";d.onclick=closeShs;w.appendChild(d);sh.appendChild(w)});
   item(r2,"Report","flag","g","",function(){openReport("profile",h,null)});
   item(r2,"Block","block","g","",function(){confirmBlock(h)});
-  if(state.added[h])item(r2,"Remove Roll","minus","g","",function(){delete state.added[h];save();RCACHE={};fillRoll(P);toast("Removed from your Rolls")});
+  if(state.added[h])item(r2,"Remove Roll","minus","g","",function(){delete state.added[h];if(state.pend)delete state.pend[h];if(P.real)soRemove(P);save();RCACHE={};fillRoll(P);toast("Removed from your Rolls")});
   void shsEl.offsetWidth;shsEl.classList.add("show");
 }
 (function(){var b=mk("button");b.id="pvd";b.type="button";b.setAttribute("aria-label","Profile options");b.innerHTML="<i></i><i></i><i></i>";b.onclick=function(e){e.stopPropagation();if(pvdP)openShs(pvdP)};stage.appendChild(b)})();
@@ -5778,6 +5785,57 @@ function upSub(){var u=upSt();if(!upRec())return"Log in with a real account to b
 /* you deleted a moment: remove its server copy too */
 function upDrop(t){var u=state.up;if(!u)return;if(u.q)delete u.q[t];delete UPB[t];var d=u.d&&u.d[t];if(d){delete u.d[t];(u.x||(u.x=[])).push(d);save();upSync()}}
 window.addEventListener("online",upSync);setTimeout(function(){upBackfill();upSync()},5000);
+
+/* ---------- real people (stage 2C): search, Rolls, block, report on the server ---------- */
+var SO={res:[],q:"",tm:0,busy:0};
+function soCall(path,o){var r=upRec();if(!r)return Promise.resolve({ok:false,status:0,j:null,off:1});
+  return rmToken(r).then(function(tok){if(!tok)return{ok:false,status:401,j:null};o=o||{};o.tok=tok;return rmCall(path,o)})}
+function soPerson(row){var h=row.username;if(!h)return null;
+  var P=REAL[h]||(REAL[h]={});P.n=row.display_name||h;P.h=h;P.uid=row.id;P.real=1;P.priv=!!row.is_private;P.c=0;P.vw=0;P.rl=0;
+  state.realp=state.realp||{};state.realp[h]={n:P.n,uid:P.uid,priv:P.priv};return P}
+function soLoad(){var m=state.realp||{};Object.keys(m).forEach(function(h){REAL[h]={n:m[h].n,h:h,uid:m[h].uid,real:1,priv:m[h].priv,c:0,vw:0,rl:0}})}
+function soSearch(q){clearTimeout(SO.tm);
+  if(q.length<2){SO.res=[];SO.q="";return}
+  if(SO.q===q)return;
+  SO.tm=setTimeout(function(){var qq=q;if(!upRec())return;
+    soCall("/rest/v1/rpc/search_profiles",{method:"POST",body:{q:qq}}).then(function(r){
+      if(!r.ok||!r.j||!r.j.map)return;
+      SO.q=qq;SO.res=r.j.map(function(row){var P=soPerson(row);if(P){if(row.my_status==="active"){state.added[P.h]=1;delete (state.pend||{})[P.h]}else if(row.my_status==="pending"){state.pend=state.pend||{};state.pend[P.h]=1}}return P}).filter(Boolean);
+      save();if(searching&&!nmode&&qEl.value.trim().toLowerCase().replace(/^@/,"")===qq)updateSearch()})},350)}
+function soAdd(P,done){
+  soCall("/rest/v1/rpc/add_roll",{method:"POST",body:{target:P.uid}}).then(function(r){
+    if(r.ok){var st=(typeof r.j==="string")?r.j:"active";
+      if(st==="pending"){state.pend=state.pend||{};state.pend[P.h]=1;delete state.added[P.h]}else{state.added[P.h]=1;delete (state.pend||{})[P.h]}
+      save();done(true,st);return}
+    done(false,r.status===0?"offline":((r.j&&(r.j.message||r.j.error))||"error"))})}
+function soRemove(P){
+  var r=upRec();if(!r||!P.uid)return;
+  soCall("/rest/v1/rolls?follower=eq."+r.uid+"&followee=eq."+P.uid,{method:"DELETE"}).then(function(x){if(!x.ok){state.soq=state.soq||[];state.soq.push({a:"rm",u:P.uid});save()}})}
+function soBlock(P){var r=upRec();if(!r||!P.uid)return;
+  soCall("/rest/v1/blocks",{method:"POST",body:{blocker:r.uid,blocked:P.uid}}).then(function(x){if(!x.ok&&x.status!==409){state.soq=state.soq||[];state.soq.push({a:"bl",u:P.uid});save()}})}
+function soUnblock(P){var r=upRec();if(!r||!P.uid)return;
+  soCall("/rest/v1/blocks?blocker=eq."+r.uid+"&blocked=eq."+P.uid,{method:"DELETE"}).then(function(x){if(!x.ok){state.soq=state.soq||[];state.soq.push({a:"ub",u:P.uid});save()}})}
+function soReport(P,kind,reason,text){var r=upRec();if(!r||!P||!P.uid)return;
+  soCall("/rest/v1/reports",{method:"POST",body:{reporter:r.uid,kind:kind==="moment"?"moment":"profile",target_user:P.uid,reason:reason,details:text||null}}).then(function(x){if(!x.ok){state.soq=state.soq||[];state.soq.push({a:"rp",u:P.uid,k:kind,r:reason,t:text||""});save()}})}
+/* things that failed (offline) are repeated the next time the app starts or comes online */
+function soFlush(){var q=state.soq;if(!q||!q.length||!upRec())return;state.soq=[];var r=upRec();
+  q.forEach(function(j){var P={uid:j.u};
+    if(j.a==="rm")soRemove(P);else if(j.a==="bl")soBlock(P);else if(j.a==="ub")soUnblock(P);else if(j.a==="rp")soReport(P,j.k,j.r,j.t)})}
+function soPull(){var r=upRec();if(!r)return;
+  soCall("/rest/v1/rolls?select=followee,status&follower=eq."+r.uid,{}).then(function(x){
+    if(!x.ok||!x.j||!x.j.map)return;var ids=x.j.map(function(z){return z.followee});
+    var st={};x.j.forEach(function(z){st[z.followee]=z.status});
+    var have={};Object.keys(REAL).forEach(function(h){have[REAL[h].uid]=h});
+    /* people I added on the server are in my Rolls here; people I removed elsewhere are not */
+    Object.keys(REAL).forEach(function(h){var u=REAL[h].uid;if(st[u]==="active"){state.added[h]=1}else if(st[u]==="pending"){state.pend=state.pend||{};state.pend[h]=1;delete state.added[h]}else{delete state.added[h];delete (state.pend||{})[h]}});
+    var miss=ids.filter(function(i){return!have[i]});
+    if(!miss.length){save();return}
+    soCall("/rest/v1/profiles?select=id,username,display_name,is_private&id=in.("+miss.join(",")+")",{}).then(function(y){
+      if(y.ok&&y.j&&y.j.map)y.j.forEach(function(row){var P=soPerson(row);if(P){if(st[row.id]==="active")state.added[P.h]=1;else{state.pend=state.pend||{};state.pend[P.h]=1}}});
+      save();RCACHE={};if(searching&&!nmode)updateSearch()})})}
+soLoad();
+window.addEventListener("online",soFlush);setTimeout(function(){soFlush();soPull()},6000);
+
 /* ---------- log in ---------- */
 function wLogin(){wShow(function(c){
   var go=function(){doLogin(i,p,er)};
@@ -6002,7 +6060,9 @@ function updateSearch(){
   if(nmode){updateNotif();return}
   var sk=scopeKey();qEl.placeholder=PH[sk];
   var typed=qEl.value.trim(),raw=typed.toLowerCase().replace(/^@/,"");
-  var pool=sk==="events"?EVENTS:sk==="world"?DEMOS.concat(PEOPLE):PEOPLE.filter(function(p){return p.f||state.added[p.h]}).concat(DEMOS.filter(function(p){return state.added[p.h]}));
+  var realIn=Object.keys(REAL).map(function(h){return REAL[h]}),
+    pool=sk==="events"?EVENTS:sk==="world"?DEMOS.concat(PEOPLE).concat(SO.res.filter(function(p){return!state.blocked[p.h]})):PEOPLE.filter(function(p){return p.f||state.added[p.h]}).concat(DEMOS.filter(function(p){return state.added[p.h]})).concat(realIn.filter(function(p){return state.added[p.h]}));
+  if(sk==="world")soSearch(raw);
   var items=pool.filter(function(x){return !(x.h&&state.blocked[x.h])&&(!raw||x.n.toLowerCase().indexOf(raw)>-1||(x.h&&x.h.indexOf(raw)>-1))});
   var noun=sk==="events"?"events":sk==="friends"?"rolls":"people";
   rl.textContent="";rem.textContent="";
@@ -6017,8 +6077,8 @@ function updateSearch(){
       var li=el("li"),ed=el("div");ed.className="edge";
       ed.appendChild(el("span","Moment 400"));ed.appendChild(el("span",String(i+1)));
       ed.appendChild(el("span",sk==="events"?x.d:fmt(nowT-(i+1)*41*60000)));
-      var cv=el("img");cv.className="cv";cv.alt="";var cvd=x.v?evCover(x):{src:SAMPLES[x.k]};cv.src=cvd.src;styleMedia(cv,cvd);
-      var tx=el("span"),nm=el("span",x.n),sb=el("span",sk==="events"?"Event strip":"@"+x.h),ct=el("span",(sk==="events"?evTotal(x):x.c)+((sk==="events"?evTotal(x):x.c)===1?" moment":" moments"));
+      var cv=el("img");cv.className="cv";cv.alt="";var cvd=x.v?evCover(x):x.real?{src:monoAv(x)}:{src:SAMPLES[x.k]};cv.src=cvd.src;styleMedia(cv,cvd);
+      var tx=el("span"),nm=el("span",x.n),sb=el("span",sk==="events"?"Event strip":"@"+x.h),ct=el("span",x.real?"On Moment":(sk==="events"?evTotal(x):x.c)+((sk==="events"?evTotal(x):x.c)===1?" moment":" moments"));
       if(x.vf){var vb0=el("span");vb0.className="vf";nm.appendChild(vb0)}nm.className="nm";sb.className="sub";ct.className="ct";tx.appendChild(nm);tx.appendChild(sb);tx.appendChild(ct);
       var row;
       if(sk==="events"){
