@@ -5624,7 +5624,7 @@ function wlOpen(introOnly){
   ["pointerdown","pointermove","pointerup","touchstart","touchmove","wheel","click"].forEach(function(t){wl.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
   window.addEventListener("resize",wResize);
   if(introOnly){requestAnimationFrame(function(){wl.classList.add("in")});setTimeout(function(){if(wl)wl.classList.add("bar")},450);setTimeout(wlEnter,red?100:1150);return}
-  if(wRec){var rt=wRec;wRec=null;wRecovery(rt)}else wLogin();
+  if(wRec){var rt=wRec;wRec=null;wRecovery(rt)}else if(wAdd)wS1();else wLogin();
   if(wHashErr){var he=wHashErr;wHashErr="";setTimeout(function(){toast(/expired|invalid/i.test(he)?"That link expired. Request a new one.":he)},2400)}
   if(red){wl.classList.add("in","bar","open");wCard.classList.add("show");return}
   requestAnimationFrame(function(){requestAnimationFrame(function(){wl.classList.add("in")})});
@@ -5731,7 +5731,7 @@ function wUserErr(h){if(!/^[a-z0-9._]{3,24}$/.test(h))return"Use 3 to 24 letters
   var own=!AUTH.users.some(function(x){return x.a==="main"})?"main":"";
   if(["admin","moment","moments","support","help","settings","official","staff","moderator"].indexOf(h)>-1||PEOPLE.some(function(x){return x.h===h})||DEMOS.some(function(x){return x.h===h})||AREG.list.some(function(x){return x.h===h&&x.id!==own&&x.id!=="main"}))return"That username is taken.";return""}
 function wS1(){wShow(function(c){
-  wHead(c,"Create your Roll","Choose your name and username.",wLogin);
+  wHead(c,"Create your Roll","Choose your name and username.",wAdd?wlCancel:wLogin);
   var first=!wAdd&&!AUTH.users.some(function(x){return x.a==="main"});
   var n=wInput(c,"text","Name","name",wD.name||"",function(){u.focus()});n.maxLength=40;
   var u=wInput(c,"text","Username","username",wD.user||"",go);u.maxLength=24;var st=wErr(c),tmr=0,seq=0;
