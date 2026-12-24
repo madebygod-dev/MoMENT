@@ -5375,7 +5375,7 @@ function openSettings(){
       stRow("block","Blocked accounts",{right:String(Object.keys(state.blocked||{}).length),fn:openBlocked})]);
     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
     stGroup(w,"Login",[stRow("out","Log out",{red:1,noChev:1,fn:function(){
-      evConfirm("Log out?","You\u2019ll need to log in again to use MoMENT.","Log out",function(){AUTH.session=null;saveAuth();location.reload()},true)}})]);
+      evConfirm("Log out?","You\u2019ll need to log in again to use MoMENT.","Log out",function(){var lr=myRec();if(lr&&lr.sess){rmCall("/auth/v1/logout",{method:"POST",tok:lr.sess.at,keep:true});delete lr.sess}AUTH.session=null;saveAuth();location.reload()},true)}})]);
     w.appendChild(mk("div","stv","MoMENT v0.9 (prototype)"));
   }})
 }
@@ -5458,16 +5458,16 @@ function pgPassword(){
   evPush({title:"Password",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);var A=myRec();
     w.appendChild(mk("p","evnote","Please choose a new password. Strong passwords use a combination of lowercase and uppercase letters, numbers, and symbols."));
     function fld(ph,ac){var f=mk("input","evin");f.type="password";f.placeholder=ph;f.autocomplete=ac;f.style.marginTop="12px";w.appendChild(f);return f}
-    var cur=A&&A.hash?fld("Current password","current-password"):null,n1=fld("New password","new-password"),n2=fld("Confirm password","new-password");
+    var cur=A&&(A.hash||A.uid)?fld("Current password","current-password"):null,n1=fld("New password","new-password"),n2=fld("Confirm password","new-password");
     var er=mk("p","evnote");er.style.color="#ff3b30";w.appendChild(er);
     var go=mk("button","evbtn","Save password");go.type="button";go.style.marginTop="14px";w.appendChild(go);
     function inp(){er.textContent=""}n1.oninput=n2.oninput=inp;if(cur)cur.oninput=inp;
-    function done(){var salt=newSalt();pwHash(n1.value,salt).then(function(h){if(A){A.salt=salt;A.hash=h;saveAuth()}(state.acct=state.acct||{}).pwAt=Date.now();save();toast("Password updated");evPop()})}
+    function done(){if(A&&A.uid){rmToken(A).then(function(tk){return rmCall("/auth/v1/user",{method:"PUT",tok:tk,body:{password:n1.value}})}).then(function(r){if(!r.ok){er.textContent=r.status===0?"Can\u2019t reach MoMENT.":((r.j&&(r.j.msg||r.j.message))||"Couldn\u2019t update. Log in again and retry.");return}(state.acct=state.acct||{}).pwAt=Date.now();save();toast("Password updated");evPop()});return}var salt=newSalt();pwHash(n1.value,salt).then(function(h){if(A){A.salt=salt;A.hash=h;saveAuth()}(state.acct=state.acct||{}).pwAt=Date.now();save();toast("Password updated");evPop()})}
     go.onclick=function(){
       var e=pwErr(n1.value);if(e){er.textContent=e;return}
       if(n1.value!==n2.value){er.textContent="The passwords don\u2019t match.";return}
-      if(cur){pwHash(cur.value,A.salt).then(function(h){if(h!==A.hash){er.textContent="Your current password isn\u2019t right.";return}done()})}else done()};
-    w.appendChild(mk("p","evnote","Your account lives only on this phone for now, so your password is checked here."))}})
+      if(cur&&A.uid){rmLogin(A.u,cur.value).then(function(r){if(!(r.ok&&r.j&&r.j.session)){er.textContent="Your current password isn\u2019t right.";return}done()})}else if(cur){pwHash(cur.value,A.salt).then(function(h){if(h!==A.hash){er.textContent="Your current password isn\u2019t right.";return}done()})}else done()};
+    if(!(A&&A.uid))w.appendChild(mk("p","evnote","Your account lives only on this phone for now, so your password is checked here."))}})
 }
 function pgLegal(){
   evPush({title:"Terms and Policies",build:function(b){var w=mk("div","stw");b.appendChild(w);
@@ -5588,6 +5588,11 @@ var EYEX='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="cu
 function wReduce(){try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
 function wlGate(){
   if(/[?&]noauth\b/.test(location.search))return;
+  var hq=rmHash();
+  if(hq&&hq.access_token){
+    if(hq.type==="recovery"){wRec=hq.access_token;wlOpen(false);return}
+    wlOpen(false);setTimeout(function(){rmCall("/auth/v1/user",{tok:hq.access_token}).then(function(r){if(r.ok&&r.j)rmEnter({access_token:hq.access_token,refresh_token:hq.refresh_token,expires_in:+hq.expires_in||3600,user:r.j})})},1900);return}
+  if(hq&&hq.error_description)wHashErr=hq.error_description;
   var intro=false;try{intro=!!sessionStorage.getItem("moment-intro");sessionStorage.removeItem("moment-intro")}catch(e){}
   if(AUTH.session&&AUTH.users.some(function(x){return x.a===AUTH.session})){if(intro)wlOpen(true);return}
   AUTH.session=null;wlOpen(false)}
@@ -5619,7 +5624,8 @@ function wlOpen(introOnly){
   ["pointerdown","pointermove","pointerup","touchstart","touchmove","wheel","click"].forEach(function(t){wl.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
   window.addEventListener("resize",wResize);
   if(introOnly){requestAnimationFrame(function(){wl.classList.add("in")});setTimeout(function(){if(wl)wl.classList.add("bar")},450);setTimeout(wlEnter,red?100:1150);return}
-  wLogin();
+  if(wRec){var rt=wRec;wRec=null;wRecovery(rt)}else wLogin();
+  if(wHashErr){var he=wHashErr;wHashErr="";setTimeout(function(){toast(/expired|invalid/i.test(he)?"That link expired. Request a new one.":he)},2400)}
   if(red){wl.classList.add("in","bar","open");wCard.classList.add("show");return}
   requestAnimationFrame(function(){requestAnimationFrame(function(){wl.classList.add("in")})});
   setTimeout(function(){if(wl)wl.classList.add("bar")},900);
@@ -5645,6 +5651,37 @@ function wBtn(c,label,fn){var b=mk("button","wbtn",label);b.type="button";b.oncl
 function wLegal(c,verb,compact){var p=mk("p","wlg");
   if(compact){var a0=mk("a","","Terms of Service");a0.onclick=function(){pgDoc("terms")};p.appendChild(a0);p.appendChild(document.createTextNode(" \u00b7 "));var b0=mk("a","","Privacy Policy");b0.onclick=function(){pgDoc("privacy")};p.appendChild(b0);c.appendChild(p);return}
   p.appendChild(document.createTextNode("By "+(verb||"continuing")+" you agree to our "));var a=mk("a","","Terms");a.onclick=function(){pgDoc("terms")};p.appendChild(a);p.appendChild(document.createTextNode(" and "));var b=mk("a","","Privacy Policy");b.onclick=function(){pgDoc("privacy")};p.appendChild(b);p.appendChild(document.createTextNode("."));c.appendChild(p)}
+/* ---------- the MoMENT server (Supabase): sign up, log in, reset password ---------- */
+var RM={url:"https://hcywvxoziwfnybzkwqfo.supabase.co",key:"sb_publishable_2B4li2psq6otCrOzMp8eqA_Q0CPz1Gu",site:"https://madebygod-dev.github.io/MoMENT/",phoneVerify:false},wRec=null,wHashErr="",wWait=false;
+function rmCall(path,o){o=o||{};var h={"apikey":RM.key,"Content-Type":"application/json"};if(o.tok)h.Authorization="Bearer "+o.tok;
+  return fetch(RM.url+path,{method:o.method||"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined,keepalive:!!o.keep}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}return{ok:r.ok,status:r.status,j:j}})},function(){return{ok:false,status:0,j:null}})}
+function rmSess(s){return{at:s.access_token,rt:s.refresh_token,exp:s.expires_at||Math.floor(Date.now()/1000)+(+s.expires_in||3600)}}
+function rmToken(rec){var s=rec&&rec.sess;if(!s)return Promise.resolve(null);if(s.exp-60>Date.now()/1000)return Promise.resolve(s.at);
+  return rmCall("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:s.rt}}).then(function(r){if(r.ok&&r.j&&r.j.access_token){rec.sess=rmSess(r.j);saveAuth();return rec.sess.at}return null})}
+function rmLogin(id,pw){return rmCall("/functions/v1/login",{method:"POST",body:{id:id,password:pw}})}
+function rmAvail(h){return rmCall("/rest/v1/rpc/username_available",{method:"POST",body:{u:h}}).then(function(r){return r.ok?(r.j===true):null})}
+function rmProfile(tok,uid){return rmCall("/rest/v1/profiles?id=eq."+uid+"&select=username,display_name",{tok:tok}).then(function(r){return r.ok&&r.j&&r.j[0]?r.j[0]:null})}
+function rmHash(){var h=location.hash||"";if(h.indexOf("access_token=")<0&&h.indexOf("error_code=")<0)return null;var q={};h.replace(/^#/,"").split("&").forEach(function(p){var k=p.split("=");q[k[0]]=decodeURIComponent((k[1]||"").replace(/\+/g," "))});try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return q}
+/* a signed-in person from the server becomes (or finds) their Roll on this phone */
+function rmEnter(sess){
+  var u=sess.user||{},md=u.user_metadata||{};
+  return rmProfile(sess.access_token,u.id).then(function(p){
+    var uname=(p&&p.username)||md.username||"",dn=(p&&p.display_name)||md.display_name||uname;
+    var rec=AUTH.users.filter(function(x){return x.uid===u.id})[0];
+    if(!rec){var mainFree=!wAdd&&!AUTH.users.some(function(x){return x.a==="main"}),target=mainFree?"main":"a"+Date.now().toString(36);rec={a:target,u:uname,uid:u.id};AUTH.users.push(rec)}
+    rec.u=uname;rec.email=(u.email||"").toLowerCase();rec.phone=String(md.phone||"").replace(/\D/g,"");rec.sess=rmSess(sess);AUTH.session=rec.a;saveAuth();
+    var info={n:dn,h:uname,email:u.email||"",phone:md.phone||"",bday:md.birthday||""};
+    if(wAdd&&rec.a===AREG.active){wlCancel();toast("You\u2019re already on @"+uname);return}
+    if(rec.a===AREG.active){wApply(info);wlEnter();return}
+    var e=AREG.list.filter(function(x){return x.id===rec.a})[0];if(!e){e={id:rec.a};AREG.list.push(e)}e.n=info.n;e.h=info.h;e.pend=info;AREG.active=rec.a;
+    try{localStorage.setItem("moment-accts",JSON.stringify(AREG));sessionStorage.setItem("moment-intro","1")}catch(x){}location.reload()})}
+function rmFail(r,er){
+  if(r.status===0){er.textContent="Can\u2019t reach MoMENT. Check your connection.";return}
+  if(r.status===429){er.textContent="Too many tries. Wait a minute and try again.";return}
+  if(r.j&&r.j.error){er.textContent=r.j.error;return}
+  if(r.status===404){er.textContent="Login isn\u2019t set up on the server yet.";return}
+  if(r.j&&(r.j.message||r.j.msg)){er.textContent="Server problem: "+(r.j.message||r.j.msg);return}
+  er.textContent="Something went wrong. Try again."}
 /* ---------- log in ---------- */
 function wLogin(){wShow(function(c){
   var go=function(){doLogin(i,p,er)};
@@ -5655,54 +5692,45 @@ function wLogin(){wShow(function(c){
   var cr=mk("button","wpill","Create New Roll");cr.type="button";cr.onclick=function(){wD={};wS1()};c.appendChild(cr);
   wLegal(c,"",true)})}
 function doLogin(i,p,er){
+  if(wWait)return;
   if(wLock>Date.now()){er.textContent="Too many tries. Try again in a moment.";return}
-  var id=i.value.trim().toLowerCase().replace(/^@/,""),d=id.replace(/\D/g,"");
-  var rec=id?AUTH.users.filter(function(x){return x.u===id||x.email===id||(d.length>=7&&x.phone===d)})[0]:null;
-  function bad(){wFails++;if(wFails>=5){wLock=Date.now()+30000;wFails=0}er.textContent=AUTH.users.length?"Incorrect username or password.":"No Roll on this phone yet. Tap Create new Roll."}
-  if(!rec||!p.value){bad();return}
-  pwHash(p.value,rec.salt).then(function(h){if(h!==rec.hash){bad();return}
-    wFails=0;AUTH.session=rec.a;saveAuth();
-    if(wAdd&&rec.a===AREG.active){wlCancel();toast("You\u2019re already on @"+rec.u);return}
-    if(rec.a!==AREG.active){AREG.active=rec.a;try{localStorage.setItem("moment-accts",JSON.stringify(AREG));sessionStorage.setItem("moment-intro","1")}catch(e){}location.reload();return}
-    wlEnter()})}
-/* ---------- forgot password ---------- */
+  var id=i.value.trim();if(!id||!p.value){er.textContent="Enter your username and password.";return}
+  wWait=true;er.textContent="";
+  rmLogin(id,p.value).then(function(r){wWait=false;
+    if(!r.ok||!r.j||!r.j.session){if(r.status===401&&r.j&&r.j.error)wFails++;if(wFails>=5){wLock=Date.now()+30000;wFails=0}rmFail(r,er);return}
+    wFails=0;rmEnter(r.j.session)})}
+/* ---------- forgot password (email link) ---------- */
 function wForgot(){wShow(function(c){
-  wHead(c,"Reset password","Enter the email or phone number on your Roll.",wLogin);
-  var f=wInput(c,"text","Email or phone","email","",go),er=wErr(c);f.oninput=function(){er.textContent=""};
-  function go(){var v=f.value.trim(),e=okEmail(v),ph=okPhone(v);if(!e&&!ph){er.textContent="Enter a valid email or phone number.";return}
-    var d=v.replace(/\D/g,""),rec=AUTH.users.filter(function(x){return e?x.email===v.toLowerCase():x.phone===d})[0];
-    if(!rec){wShow(function(c2){wHead(c2,"Check your "+(e?"email":"phone"),"",wForgot);c2.appendChild(mk("p","wsub","If there\u2019s a Roll with "+v+", we\u2019ll send you a way to reset your password."));var dm=mk("div","wdemo");dm.appendChild(mk("b","","Demo mode "));dm.appendChild(document.createTextNode("No Roll with that "+(e?"email":"number")+" is on this phone."));c2.appendChild(dm);wBtn(c2,"Back to log in",wLogin)});return}
-    wShow(function(c2){wVerify(c2,e?"email":"phone",v,function(){wReset(rec)},wForgot)})}
-  wBtn(c,"Continue",go)})}
-function wReset(rec){wShow(function(c){
+  wHead(c,"Reset password","Enter the email on your Roll. We\u2019ll email you a link.",wLogin);
+  var f=wInput(c,"email","Email","email","",go),er=wErr(c);f.oninput=function(){er.textContent=""};
+  function go(){if(wWait)return;var v=f.value.trim();if(!okEmail(v)){er.textContent="Enter a valid email address.";return}
+    wWait=true;rmCall("/auth/v1/recover?redirect_to="+encodeURIComponent(RM.site),{method:"POST",body:{email:v.toLowerCase()}}).then(function(r){wWait=false;
+      if(r.status===0||r.status===429){rmFail(r,er);return}
+      wShow(function(c2){wHead(c2,"Check your email","",wForgot);var p=mk("p","wsub");p.appendChild(document.createTextNode("If there\u2019s a Roll with "));p.appendChild(mk("b","",v));p.appendChild(document.createTextNode(", we\u2019ve emailed a link to reset the password. Open it on this phone."));c2.appendChild(p);wBtn(c2,"Back to log in",wLogin)})})}
+  wBtn(c,"Send link",go)})}
+function wRecovery(tok){wShow(function(c){
   wHead(c,"New password","Choose a new password for your Roll.");
-  var a=wPass(c,"New password","new-password"),b=wPass(c,"Confirm password","new-password",go),er=wErr(c);a.oninput=b.oninput=function(){er.textContent=""};
-  function go(){var e=pwErr(a.value);if(e){er.textContent=e;return}if(a.value!==b.value){er.textContent="The passwords don\u2019t match.";return}
-    var salt=newSalt();pwHash(a.value,salt).then(function(h){rec.salt=salt;rec.hash=h;saveAuth();wLogin();setTimeout(function(){toast("Password updated. Log in with your new password.")},700)})}
+  var a=wPass(c,"New password","new-password",function(){b.focus()}),b=wPass(c,"Confirm password","new-password",go),er=wErr(c);a.oninput=b.oninput=function(){er.textContent=""};
+  function go(){if(wWait)return;var e=pwErr(a.value);if(e){er.textContent=e;return}if(a.value!==b.value){er.textContent="The passwords don\u2019t match.";return}
+    wWait=true;rmCall("/auth/v1/user",{method:"PUT",tok:tok,body:{password:a.value}}).then(function(r){wWait=false;
+      if(!r.ok){er.textContent=r.status===0?"Can\u2019t reach MoMENT. Check your connection.":((r.j&&(r.j.msg||r.j.message))||"That link may have expired. Request a new one.");return}
+      wLogin();setTimeout(function(){toast("Password updated. Log in with your new password.")},700)})}
   wBtn(c,"Save password",go)})}
-/* ---------- verification (demo: nothing is really sent yet) ---------- */
-function wVerify(c,kind,val,onOk,onBack){
-  var em=kind==="email",code=String(Math.floor(100000+Math.random()*900000));
-  wHead(c,em?"Check your email":"Enter your code","",onBack);
-  var p=mk("p","wsub");p.appendChild(document.createTextNode(em?"We sent a link to ":"We texted a 6-digit code to "));p.appendChild(mk("b","",val));p.appendChild(document.createTextNode(em?". Open it to confirm it\u2019s yours.":"."));c.appendChild(p);
-  var dm=mk("div","wdemo");dm.appendChild(mk("b","","Demo mode "));var tx=document.createTextNode(em?"No real email is sent yet. Tap below to pretend you opened the link.":"No real text is sent yet. Your code is "+code+".");dm.appendChild(tx);c.appendChild(dm);
-  var er=wErr(c);
-  if(em)wBtn(c,"Open the link (demo)",onOk);
-  else{var f=wInput(c,"text","6-digit code","one-time-code","",chk);f.inputMode="numeric";f.maxLength=6;f.className="wf wcode";f.oninput=function(){f.value=f.value.replace(/\D/g,"");er.textContent=""};
-    function chk(){if(f.value===code)onOk();else er.textContent="That code isn\u2019t right. Try again."}wBtn(c,"Verify",chk)}
-  var rs=mk("button","wlk mid","Resend "+(em?"link":"code"));rs.type="button";rs.onclick=function(){if(!em){code=String(Math.floor(100000+Math.random()*900000));tx.nodeValue="No real text is sent yet. Your code is "+code+"."}toast(em?"Link sent again":"Code sent again")};c.appendChild(rs)}
 /* ---------- create a Roll ---------- */
 function wUserErr(h){if(!/^[a-z0-9._]{3,24}$/.test(h))return"Use 3 to 24 letters, numbers, . or _";if(/^\.|\.$|\.\./.test(h))return"A period can\u2019t start, end or repeat.";
   var own=!AUTH.users.some(function(x){return x.a==="main"})?"main":"";
-  if(["admin","moment","moments","support","help","settings","official","staff","moderator"].indexOf(h)>-1||PEOPLE.some(function(x){return x.h===h})||DEMOS.some(function(x){return x.h===h})||AUTH.users.some(function(x){return x.u===h})||AREG.list.some(function(x){return x.h===h&&x.id!==own&&x.id!=="main"}))return"That username is taken.";return""}
+  if(["admin","moment","moments","support","help","settings","official","staff","moderator"].indexOf(h)>-1||PEOPLE.some(function(x){return x.h===h})||DEMOS.some(function(x){return x.h===h})||AREG.list.some(function(x){return x.h===h&&x.id!==own&&x.id!=="main"}))return"That username is taken.";return""}
 function wS1(){wShow(function(c){
   wHead(c,"Create your Roll","Choose your name and username.",wLogin);
   var first=!wAdd&&!AUTH.users.some(function(x){return x.a==="main"});
   var n=wInput(c,"text","Name","name",wD.name||(first?MEP.n:""),function(){u.focus()});n.maxLength=40;
-  var u=wInput(c,"text","Username","username",wD.user||(first?MEP.h:""),go);u.maxLength=24;var st=wErr(c);
-  function chk(){var h=u.value.trim().toLowerCase();if(!h){st.textContent="";st.className="werr";return false}var e=wUserErr(h);if(e){st.textContent=e;st.className="werr";return false}st.textContent="@"+h+" is available";st.className="werr ok";return true}
+  var u=wInput(c,"text","Username","username",wD.user||(first?MEP.h:""),go);u.maxLength=24;var st=wErr(c),tmr=0,seq=0;
+  function chk(){var h=u.value.trim().toLowerCase();clearTimeout(tmr);seq++;if(!h){st.textContent="";st.className="werr";return}var e=wUserErr(h);if(e){st.textContent=e;st.className="werr";return}
+    st.textContent="Checking\u2026";st.className="werr";var s=seq;tmr=setTimeout(function(){rmAvail(h).then(function(a){if(s!==seq)return;if(a===null){st.textContent="Can\u2019t check right now. Check your connection.";st.className="werr"}else if(a){st.textContent="@"+h+" is available";st.className="werr ok"}else{st.textContent="That username is taken.";st.className="werr"}})},350)}
   u.oninput=function(){u.value=u.value.toLowerCase().replace(/[^a-z0-9._]/g,"");chk()};if(u.value)chk();
-  function go(){var nm=n.value.trim().replace(/\s+/g," ");if(!nm){st.textContent="Add your name.";st.className="werr";return}if(!chk()){if(!u.value.trim()){st.textContent="Choose a username.";st.className="werr"}return}wD.name=nm;wD.user=u.value.trim().toLowerCase();wS2()}
+  function go(){if(wWait)return;var nm=n.value.trim().replace(/\s+/g," "),h=u.value.trim().toLowerCase();if(!nm){st.textContent="Add your name.";st.className="werr";return}
+    if(!h){st.textContent="Choose a username.";st.className="werr";return}var e=wUserErr(h);if(e){st.textContent=e;st.className="werr";return}
+    wWait=true;rmAvail(h).then(function(a){wWait=false;if(a===null){st.textContent="Can\u2019t reach MoMENT. Check your connection.";st.className="werr";return}if(!a){st.textContent="That username is taken.";st.className="werr";return}wD.name=nm;wD.user=h;wS2()})}
   wBtn(c,"Next",go)})}
 function wS2(){wShow(function(c){
   wHead(c,"Set a password","Use at least 8 characters with letters and a number.",wS1);
@@ -5710,29 +5738,38 @@ function wS2(){wShow(function(c){
   function go(){var e=pwErr(a.value);if(e){er.textContent=e;return}if(a.value!==b.value){er.textContent="The passwords don\u2019t match.";return}wD.pw=a.value;wS3()}
   wBtn(c,"Next",go)})}
 function wS3(){wShow(function(c){
-  wHead(c,"Your email and number","We\u2019ll verify both. They help you get back into your Roll.",wS2);
+  wHead(c,"Your email and number","We\u2019ll email you a link to confirm your email. Your number helps you get back into your Roll.",wS2);
   var e=wInput(c,"email","Email","email",wD.email||"",function(){p.focus()}),p=wInput(c,"tel","Phone number","tel",wD.phone||"",go);e.setAttribute("inputmode","email");p.setAttribute("inputmode","tel");var er=wErr(c);e.oninput=p.oninput=function(){er.textContent=""};
-  function go(){var ev=okEmail(e.value),pv=okPhone(p.value);if(!ev){er.textContent="Enter a valid email address.";return}if(!pv){er.textContent="Enter a valid phone number.";return}
-    if(AUTH.users.some(function(x){return x.email===ev.toLowerCase()})){er.textContent="That email is already used by another Roll.";return}
-    if(AUTH.users.some(function(x){return x.phone===pv.replace(/\D/g,"")})){er.textContent="That number is already used by another Roll.";return}
-    wD.email=ev;wD.phone=pv;wShow(function(c2){wVerify(c2,"email",ev,function(){wShow(function(c3){wVerify(c3,"phone",pv,wS4,wS3)})},wS3)})}
+  function go(){var ev=okEmail(e.value),pv=okPhone(p.value);if(!ev){er.textContent="Enter a valid email address.";return}if(!pv){er.textContent="Enter a valid phone number.";return}wD.email=ev;wD.phone=pv;wS4()}
   wBtn(c,"Next",go)})}
 function wS4(){wShow(function(c){
   wHead(c,"Almost there","When\u2019s your birthday? You must be at least 13. It isn\u2019t shown on your Roll.",wS3);
   var f=wInput(c,"date","","bday",wD.bday||"",go);f.max=new Date().toISOString().slice(0,10);f.min="1900-01-01";var er=wErr(c);f.oninput=function(){er.textContent=""};
-  function go(){var v=f.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){er.textContent="Choose your birthday.";return}var a=ageOf(v);if(a<0||+v.slice(0,4)<1900){er.textContent="Enter a valid date.";return}if(a<13){er.textContent="You must be at least 13 to use MoMENT.";return}wD.bday=v;wCreate()}
+  function go(){var v=f.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){er.textContent="Choose your birthday.";return}var a=ageOf(v);if(a<0||+v.slice(0,4)<1900){er.textContent="Enter a valid date.";return}if(a<13){er.textContent="You must be at least 13 to use MoMENT.";return}wD.bday=v;wCreate(er)}
   wBtn(c,"Create Roll",go);wLegal(c,"creating a Roll")})}
 function wApply(i){
   state.prof=Object.assign({bio:MEP.bio||"",links:{}},state.prof||{},{n:i.n,h:i.h});MEP.n=i.n;MEP.h=i.h;
   var A=state.acct=state.acct||{};A.email=i.email;A.phone=i.phone;A.bday=i.bday;A.pwAt=Date.now();RCACHE={};save()}
-function wCreate(){
-  var mainFree=!wAdd&&!AUTH.users.some(function(x){return x.a==="main"}),target=mainFree?"main":"a"+Date.now().toString(36),salt=newSalt();
-  pwHash(wD.pw,salt).then(function(hash){
-    AUTH.users.push({a:target,u:wD.user,email:wD.email.toLowerCase(),phone:wD.phone.replace(/\D/g,""),salt:salt,hash:hash});AUTH.session=target;saveAuth();
-    var info={n:wD.name,h:wD.user,email:wD.email,phone:wD.phone,bday:wD.bday};
-    if(target===AREG.active){wApply(info);wlEnter();return}
-    var e=AREG.list.filter(function(x){return x.id===target})[0];if(!e){e={id:target};AREG.list.push(e)}e.n=info.n;e.h=info.h;e.pend=info;AREG.active=target;
-    try{localStorage.setItem("moment-accts",JSON.stringify(AREG));sessionStorage.setItem("moment-intro","1")}catch(x){}location.reload()})}
+function wCreate(er){
+  if(wWait)return;wWait=true;er.textContent="";
+  rmCall("/auth/v1/signup?redirect_to="+encodeURIComponent(RM.site),{method:"POST",body:{email:wD.email.toLowerCase(),password:wD.pw,data:{username:wD.user,display_name:wD.name,birthday:wD.bday,phone:wD.phone}}}).then(function(r){wWait=false;
+    var msg=(r.j&&(r.j.msg||r.j.message||r.j.error_description))||"";
+    if(!r.ok){
+      if(r.status===0||r.status===429){rmFail(r,er);return}
+      if(/database error|username|duplicate|unique/i.test(msg)){er.textContent="That username was just taken. Go back and pick another.";return}
+      if(/13/.test(msg)){er.textContent="You must be at least 13 to use MoMENT.";return}
+      if(/password/i.test(msg)){er.textContent="Choose a stronger password.";return}
+      er.textContent=msg||"Couldn\u2019t create your Roll. Try again.";return}
+    var u=r.j&&(r.j.user||r.j);
+    if(u&&u.identities&&u.identities.length===0){er.textContent="That email already has a Roll. Go back to log in.";return}
+    if(r.j&&r.j.access_token){rmEnter(r.j);return}
+    wEmailSent()})}
+function wEmailSent(){wShow(function(c){
+  wHead(c,"Check your email","");var p=mk("p","wsub");p.appendChild(document.createTextNode("We sent a link to "));p.appendChild(mk("b","",wD.email));p.appendChild(document.createTextNode(". Open it to confirm it\u2019s yours, then come back and tap Continue."));c.appendChild(p);
+  var er=wErr(c);
+  wBtn(c,"Continue",function(){if(wWait)return;wWait=true;er.textContent="";rmLogin(wD.email,wD.pw).then(function(r){wWait=false;if(r.ok&&r.j&&r.j.session){rmEnter(r.j.session);return}if(r.status===0){rmFail(r,er);return}er.textContent="We don\u2019t see the confirmation yet. Open the link in your email, then tap again."})});
+  var rs=mk("button","wlk mid","Resend link");rs.type="button";rs.onclick=function(){rmCall("/auth/v1/resend",{method:"POST",body:{type:"signup",email:wD.email.toLowerCase()}}).then(function(r){toast(r.ok?"Link sent again":(r.status===429?"Wait a minute before resending":"Couldn\u2019t resend"))})};c.appendChild(rs);
+  var bk=mk("button","wlk mid","Back to log in");bk.type="button";bk.onclick=wLogin;c.appendChild(bk)})}
 /* ---------- the entrance: forms roll back into the bar, the bar travels up and becomes the dispenser ---------- */
 function wlEnter(){
   if(wBusy||!wl)return;wBusy=true;window.removeEventListener("resize",wResize);
