@@ -5892,13 +5892,17 @@ function soReact(rid,i){var r=upRec();if(!r||!rid)return;
   job.then(function(x){if(!x.ok&&x.status!==409){state.soq=state.soq||[];state.soq.push({a:"rx",id:rid,i:i});save()}})}
 /* ---- notifications and new moments, asked for every few seconds while the app is open ---- */
 SOF.ids={};
+/* times from the server can have 1 to 6 decimals; Safari is picky, so make it exactly 3 */
+function soTime(s){if(!s)return NaN;var x=String(s).replace(/(\.\d+)/,function(m){return (m+"000").slice(0,4)}).replace(" ","T");var v=Date.parse(x);return v}
+/* the moment time I know it by: ask my own upload list first, it knows the server id */
+function soIdT(id){var d=state.up&&state.up.d;if(id&&d)for(var k in d)if(d[k]&&d[k].id===id)return +k;return null}
 function soNotif(){var r=upRec();if(!r)return;
   soCall("/rest/v1/rpc/my_notifications",{method:"POST",body:{p_after:state.sonid||0}}).then(function(x){
     if(!x.ok||!x.j||!x.j.map||!x.j.length)return;var gotAdd=0;
     x.j.forEach(function(n){state.sonid=Math.max(state.sonid||0,n.id);
       var P=soPerson({id:n.actor,username:n.username,display_name:n.display_name,avatar_url:n.avatar_url});if(!P||state.blocked[P.h])return;
-      var t=Date.parse(n.created_at)||Date.now();
-      if(n.type==="react")addNotif({type:"react",h:P.h,rx:n.rx,ft:n.moment_t?Date.parse(n.moment_t):null,t:t,sid:n.id});
+      var t=soTime(n.created_at)||Date.now();
+      if(n.type==="react")addNotif({type:"react",h:P.h,rx:n.rx,ft:soIdT(n.moment_id)||(n.moment_t?soTime(n.moment_t):null),t:t,sid:n.id});
       else{gotAdd=1;addNotif({type:"add",h:P.h,t:t,sid:n.id})}});
     save();if(gotAdd)soCounts(r.uid,null)})}
 function onArriveReal(f,kind){
@@ -5911,7 +5915,7 @@ function soLive(){var r=upRec();if(!r||document.hidden||SOF.busy)return;
   if(!state.socur){state.socur=new Date().toISOString();save();return}
   soCall("/rest/v1/rpc/roll_new",{method:"POST",body:{p_after:state.socur}}).then(function(x){
     if(!x.ok||!x.j||!x.j.map||!x.j.length)return;
-    var mx=Date.parse(state.socur)||0;x.j.forEach(function(m){var t=Date.parse(m.created_at)||0;if(t>mx)mx=t});state.socur=new Date(mx).toISOString();
+    var mx=Date.parse(state.socur)||0;x.j.forEach(function(m){var t=soTime(m.created_at)||0;if(t>mx)mx=t});state.socur=new Date(mx).toISOString();
     var rows=x.j.filter(function(m){return !SOF.ids[m.id]&&!state.blocked[m.username]});save();
     if(!rows.length)return;
     soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(frs){
@@ -5925,7 +5929,7 @@ function soSign(paths){
   return soCall("/storage/v1/object/sign/moments",{method:"POST",body:{expiresIn:7200,paths:paths}}).then(function(r){
     var m={};if(r.ok&&r.j&&r.j.forEach)r.j.forEach(function(x){if(x&&x.signedURL&&!x.error)m[x.path]=RM.url+"/storage/v1"+x.signedURL});return m})}
 function soFrame(row,by,i){
-  var t=Date.parse(row.taken_at)||Date.now();
+  var t=soTime(row.taken_at)||Date.now();
   if(row.kind==="video"){var k=VIDS.push({w:960,h:768,d:""})-1;VURL[k]=row.url;return{k:k,t:t,by:by,num:i,real:1,rid:row.id}}
   return{src:row.url,z:1,ox:50,oy:50,fx:"",by:by,num:i,t:t,real:1,rid:row.id}}
 function soBuild(rows,nameOf){
