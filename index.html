@@ -1258,7 +1258,7 @@ $("tref").addEventListener("click",function(e){
   e.stopPropagation();if(editing||evOn||eventView||searching||camOpen||rfBusy)return;
   var b=this,key=curKey();b.classList.add("push");setTimeout(function(){b.classList.remove("push")},260);
   rfBusy=true;
-  function fin(){rfBusy=false;rfSwap(key)}
+  function fin(){var go=function(){soTake();rfBusy=false;rfSwap(key)};if(typeof soFeedLoad==='function'&&upRec())soFeedLoad(2500).then(go,go);else go()}
   if(pull<3){setTimeout(fin,260);return}
   rollTo(0,true);
   var t0=Date.now();(function w(){if((rolling&&!drag&&Date.now()-t0<3000)||Date.now()-t0<300){setTimeout(w,60);return}fin()})();
@@ -1946,7 +1946,7 @@ function curFrames(){
   if(!eventView&&state.cur==="events")return rfEvents(EVENTS.filter(isHome)).map(function(ev){var c=evCover(ev);c.ev=ev;c.t=evBase(ev);return c});
   if(eventView){var efr=evPhotoItems(eventView).concat(evVideoItems(eventView)).sort(function(a,b){return b.t-a.t});return efr.length?efr:[{note:"No moments yet.",t:0}]}
   var s=cur(),vd=mode==="video",id=s.id;
-  var rs=RS[mode+"|"+id];return (vd?(rs?rs.vid:vitems(s)).concat(OWNV.filter(function(f){return f.tab===id})):(rs?s.frames.filter(function(f){return f.me}).concat(rs.base):s.frames)).concat(id==="friends"?state.fx[vd?"video":"photo"]:[],extras(id,vd?"video":"photo")).sort(function(a,b){return b.t-a.t});
+  var rs=RS[mode+"|"+id];return (vd?(rs?rs.vid:vitems(s)).concat(OWNV.filter(function(f){return f.tab===id})):(rs?s.frames.filter(function(f){return f.me}).concat(rs.base):s.frames)).concat(id==="friends"?state.fx[vd?"video":"photo"].concat(SOF.live[vd?"video":"photo"]):[],extras(id,vd?"video":"photo")).sort(function(a,b){return b.t-a.t});
 }
 function setTitle(t){
   var el2=$("ttl");if(el2.textContent===t)return;
@@ -1987,7 +1987,7 @@ function monoAv(P){
 }
 function rollInfo(P){
   if(P.me)return{n:P.n,h:P.h,bio:P.bio,mo:myTotal(),vi:P.vw+(state.nview||0),ro:P.rl+Object.keys(state.added).length,av:null};
-  if(P.real)return{n:P.n,h:P.h,bio:"",mo:0,vi:0,ro:0,av:monoAv(P)};
+  if(P.real)return{n:P.n,h:P.h,bio:"",mo:(SOR[P.uid]&&SOR[P.uid].n)||0,vi:0,ro:0,av:monoAv(P)};
   if(P.demo)return{n:P.n,h:P.h,bio:P.cat+" • Demo",mo:P.c,vi:P.vw,ro:P.rl,av:monoAv(P),vf:1};
   var h=rhash("roll"+P.h);
   return{n:P.n,h:P.h,bio:BIOS[h%BIOS.length],mo:P.c,vi:60+(h>>>5)%260+(state.added[P.h]?1:0),ro:4+(h>>>11)%60,av:pool()[AVI[(h>>>3)%AVI.length]]};
@@ -2045,7 +2045,7 @@ function myTotal(){
   return n;
 }
 function rollFrames(P){
-  if(P.real)return[];
+  if(P.real){soLoadRoll(P);var cc=SOR[P.uid];return cc&&cc.fr?cc.fr:[]}
   var key=P.h+"|"+(P.me?state.myCount:0);if(RCACHE[key])return RCACHE[key];pool();
   var out=[];
   if(P.me){
@@ -2109,7 +2109,7 @@ function fillRoll(P){
   else{
     var set=function(){var d=!!state.added[P.h],pn=!d&&P.real&&state.pend&&state.pend[P.h];btn.textContent=d?"ADDED":pn?"REQUESTED":"+ADD ROLL";btn.className=(d||pn)?"done":""};set();
     btn.onclick=function(){if(state.added[P.h]||(P.real&&state.pend&&state.pend[P.h]))return;
-      if(P.real){if(!upRec()){toast("Log in to add Rolls.");return}btn.disabled=true;soAdd(P,function(ok,st){btn.disabled=false;if(!ok){toast(st==="offline"?"No connection. Try again in a moment.":"Couldn\u2019t add this Roll.");return}set();RCACHE={};if(st==="pending")toast("Request sent.")});return}
+      if(P.real){if(!upRec()){toast("Log in to add Rolls.");return}btn.disabled=true;soAdd(P,function(ok,st){btn.disabled=false;if(!ok){toast(st==="offline"?"No connection. Try again in a moment.":"Couldn\u2019t add this Roll.");return}set();RCACHE={};if(st==="pending")toast("Request sent.");else{soLoadRoll(P,true)}});return}
       state.added[P.h]=1;save();set();$("rvi").textContent=fmtN(rollInfo(P).vi)};
   }
   $("rlinks").onclick=function(){toggleLinks(P)};
@@ -5806,7 +5806,7 @@ function soAdd(P,done){
   soCall("/rest/v1/rpc/add_roll",{method:"POST",body:{target:P.uid}}).then(function(r){
     if(r.ok){var st=(typeof r.j==="string")?r.j:"active";
       if(st==="pending"){state.pend=state.pend||{};state.pend[P.h]=1;delete state.added[P.h]}else{state.added[P.h]=1;delete (state.pend||{})[P.h]}
-      save();done(true,st);return}
+      delete SOR[P.uid];save();done(true,st);return}
     done(false,r.status===0?"offline":((r.j&&(r.j.message||r.j.error))||"error"))})}
 function soRemove(P){
   var r=upRec();if(!r||!P.uid)return;
@@ -5835,6 +5835,44 @@ function soPull(){var r=upRec();if(!r)return;
       save();RCACHE={};if(searching&&!nmode)updateSearch()})})}
 soLoad();
 window.addEventListener("online",soFlush);setTimeout(function(){soFlush();soPull()},6000);
+/* real moments (stage 2C-b): other people's approved moments, read from the server */
+var SOR={},SOF={live:{photo:[],video:[]},fresh:null,t:0,busy:null};
+function soSign(paths){
+  if(!paths.length)return Promise.resolve({});
+  return soCall("/storage/v1/object/sign/moments",{method:"POST",body:{expiresIn:7200,paths:paths}}).then(function(r){
+    var m={};if(r.ok&&r.j&&r.j.forEach)r.j.forEach(function(x){if(x&&x.signedURL&&!x.error)m[x.path]=RM.url+"/storage/v1"+x.signedURL});return m})}
+function soFrame(row,by,i){
+  var t=Date.parse(row.taken_at)||Date.now();
+  if(row.kind==="video"){var k=VIDS.push({w:960,h:768,d:""})-1;VURL[k]=row.url;return{k:k,t:t,by:by,num:i,real:1,rid:row.id}}
+  return{src:row.url,z:1,ox:50,oy:50,fx:"",by:by,num:i,t:t,real:1,rid:row.id}}
+function soBuild(rows,nameOf){
+  return soSign(rows.map(function(r){return r.path})).then(function(m){
+    var out=[];rows.forEach(function(r,i){var u=m[r.path];if(!u)return;r.url=u;out.push(soFrame(r,nameOf(r),rows.length-i))});return out})}
+/* one person's Roll */
+function soLoadRoll(P,force){
+  var c=SOR[P.uid];if(c&&(c.busy||(!force&&Date.now()-c.t<60000)))return;
+  c=SOR[P.uid]=c||{fr:[],t:0};c.busy=1;
+  soCall("/rest/v1/moments?select=id,kind,path,taken_at&owner=eq."+P.uid+"&order=taken_at.desc&limit=40",{}).then(function(r){
+    if(!r.ok||!r.j||!r.j.map){c.busy=0;c.t=Date.now();return}
+    soBuild(r.j,function(){return P.h}).then(function(fr){c.fr=fr;c.t=Date.now();c.busy=0;c.n=fr.length;RCACHE={};
+      if(eventView&&eventView.roll&&eventView.P&&eventView.P.h===P.h){fillRoll(P);render();apply(false)}})})}
+/* the Rolls feed: newest moments from the Rolls I added */
+function soFeedLoad(ms){
+  var r=upRec();if(!r)return Promise.resolve();
+  if(SOF.busy)return SOF.busy;
+  var p=soCall("/rest/v1/rpc/roll_feed",{method:"POST",body:{p_kind:null,p_before:new Date(Date.now()+60000).toISOString(),p_limit:40}}).then(function(x){
+    if(!x.ok||!x.j||!x.j.map)return;
+    var rows=x.j;
+    return soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(fr){
+      SOF.fresh={photo:fr.filter(function(f){return f.k==null}),video:fr.filter(function(f){return f.k!=null})};SOF.t=Date.now()})
+  }).then(function(){SOF.busy=null},function(){SOF.busy=null});
+  SOF.busy=p;
+  return Promise.race([p,new Promise(function(res){setTimeout(res,ms||8000)})])}
+function soTake(){if(SOF.fresh){SOF.live=SOF.fresh;SOF.fresh=null}}
+setTimeout(function(){soFeedLoad().then(function(){
+  if(!SOF.fresh)return;soTake();
+  if(pull<3&&!eventView&&!searching&&!camOpen&&!drag){RCACHE={};pull=0;render();pull=0;apply(false);delete edges[curKey()];savedPull[curKey()]=0;updateNew()}})},7500);
+
 
 /* ---------- log in ---------- */
 function wLogin(){wShow(function(c){
