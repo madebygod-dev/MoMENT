@@ -904,7 +904,7 @@ function ruser(f,key){return f.me?"@you":f.by?"@"+f.by:"@"+rperson(key).h}
 function rnum(f,key){return f.me?(f.num||state.myCount||1):f.by?f.num:1+((rhash(key)>>>13)%rperson(key).c)}
 function nextNum(){var n=Math.max(myTotal()+1,(state.lastNum||0)+1);state.lastNum=n;state.myCount=n;return n}
 function buildBadge(f,key){
-  var c=f.me?[0,0,0,0,0]:rcounts(key),mine=state.reacts[key];if(f.by){var ag=Math.min(1,(Date.now()-f.t)/2400000);c=c.map(function(v){return Math.floor(v*ag)})}var lg=(f.me||f.by===MEP.h)?state.rxlog[f.t]:null;if(lg)c=c.map(function(v,i){return v+(lg[i]||0)});if(mine!=null)c[mine]+=1;
+  var c=(f.me||f.real)?[0,0,0,0,0]:rcounts(key),mine=state.reacts[key];if(f.by){var ag=Math.min(1,(Date.now()-f.t)/2400000);c=c.map(function(v){return Math.floor(v*ag)})}var lg=(f.me||f.by===MEP.h)?state.rxlog[f.t]:null;if(lg)c=c.map(function(v,i){return v+(lg[i]||0)});if(mine!=null)c[mine]+=1;
   var idx=[0,1,2,3,4].filter(function(i){return c[i]>0}).sort(function(x,y){return ((y===mine)-(x===mine))||(c[y]-c[x])}).slice(0,3);
   if(!idx.length)return null;
   var b=el("div");b.className="rxb";
@@ -991,6 +991,7 @@ function openRx(fr,x,y){
 function chooseRx(i){
   if(!rxFor)return;var key=rxFor.dataset.key,fr=rxFor;
   if(state.reacts[key]===i)delete state.reacts[key];else state.reacts[key]=i;
+  if(fr._f&&fr._f.real&&fr._f.rid)soReact(fr._f.rid,state.reacts[key]==null?null:state.reacts[key]);
   save();refreshBadge(fr);closeRx();
 }
 function tapAt(x,y){
@@ -1992,7 +1993,7 @@ function monoAv(P){
 }
 function rollInfo(P){
   if(P.me){var sr=upRec(),sc=sr&&SOC[sr.uid];return{n:P.n,h:P.h,bio:P.bio,mo:myTotal(),vi:sc?sc.vi:P.vw+(state.nview||0),ro:sc?sc.ro:P.rl+Object.keys(state.added).length,av:null}}
-  if(P.real){var cc=SOC[P.uid]||{};return{n:P.n,h:P.h,bio:"",mo:Math.max((SOR[P.uid]&&SOR[P.uid].n)||0,cc.mo||0),vi:cc.vi||0,ro:cc.ro||0,av:monoAv(P)}}
+  if(P.real){var cc=SOC[P.uid]||{},pp=SOP[P.uid]||{};return{n:P.n,h:P.h,bio:pp.bio||"",mo:Math.max((SOR[P.uid]&&SOR[P.uid].n)||0,cc.mo||0),vi:cc.vi||0,ro:cc.ro||0,av:pp.av||P.av||monoAv(P)}}
   if(P.demo)return{n:P.n,h:P.h,bio:P.cat+" • Demo",mo:P.c,vi:P.vw,ro:P.rl,av:monoAv(P),vf:1};
   var h=rhash("roll"+P.h);
   return{n:P.n,h:P.h,bio:BIOS[h%BIOS.length],mo:P.c,vi:60+(h>>>5)%260+(state.added[P.h]?1:0),ro:4+(h>>>11)%60,av:pool()[AVI[(h>>>3)%AVI.length]]};
@@ -2095,7 +2096,7 @@ function linkLabel(k,v){
 }
 function toggleLinks(P){
   if(stage.classList.contains("linksopen")){closeLinks();return}
-  var box=$("rlk"),L=P.me?((state.prof&&state.prof.links)||{}):{},ks=["ig","fb","li","web"].filter(function(k){return L[k]});
+  var box=$("rlk"),L=P.me?((state.prof&&state.prof.links)||{}):(P.real&&SOP[P.uid]?SOP[P.uid].links||{}:{}),ks=["ig","fb","li","web"].filter(function(k){return L[k]});
   box.textContent="";
   if(!ks.length)box.appendChild(el("span","No links yet")).className="lkn";
   ks.forEach(function(k){var a=el("a");a.href=linkUrl(k,L[k]);a.target="_blank";a.rel="noopener noreferrer";a.innerHTML=LKI[k];var b=el("b",linkLabel(k,L[k]));a.appendChild(b);a.setAttribute("aria-label",linkLabel(k,L[k]));box.appendChild(a)});
@@ -2108,7 +2109,7 @@ function fillRoll(P){
   var rn=$("rname");rn.textContent=I.n;if(I.vf){var bd=el("span");bd.className="vf";bd.setAttribute("aria-label","Verified");rn.appendChild(bd)}
   var hd=$("rhandle");hd.textContent="";var b=el("b","@"+I.h);hd.appendChild(b);hd.appendChild(document.createTextNode("’s Roll"));
   pvdP=P.me?null:P;var sgb=$("stgb");if(sgb)sgb.classList.toggle("on",!!P.me);var pvb=$("pvd");if(pvb)pvb.classList.toggle("on",!!pvdP);
-  if(P.real)soCounts(P.uid,P);else if(P.me){var sr0=upRec();if(sr0)soCounts(sr0.uid,P)}
+  if(P.real){soCounts(P.uid,P);soProfile(P)}else if(P.me){var sr0=upRec();if(sr0)soCounts(sr0.uid,P)}
   $("rbio").textContent=I.bio;$("rmo").textContent=fmtN(I.mo);$("rvi").textContent=fmtN(I.vi);$("rro").textContent=fmtN(I.ro);
   var btn=$("rbtn");btn.className="";
   if(P.me){btn.textContent="EDIT PROFILE";btn.onclick=function(){openEdit()}}
@@ -2172,8 +2173,16 @@ function saveEdit(){
   var e=$("eerr");
   if(err){e.textContent=err;e.classList.add("show");$("eform").scrollTop=0;return}
   var L={};LK.forEach(function(k){var v=$("e"+k).value.trim();if(v)L[k]=v});
-  MEP.n=n;MEP.h=h;MEP.bio=b;var av=newAv||(state.prof&&state.prof.av)||null;state.prof={n:n,h:h,bio:b,links:L};if(av){state.prof.av=av;MY_AV="url("+av+")"}newAv=null;save();RCACHE={};
-  fillRoll(MEP);toast("Saved");closeEdit();
+  var av=newAv||(state.prof&&state.prof.av)||null;
+  var fin=function(msg){MEP.n=n;MEP.h=h;MEP.bio=b;state.prof={n:n,h:h,bio:b,links:L};if(av){state.prof.av=av;MY_AV="url("+av+")"}newAv=null;save();RCACHE={};fillRoll(MEP);toast(msg||"Saved");closeEdit()};
+  if(!upRec()){fin();return}
+  if(window.__pfSaving)return;window.__pfSaving=1;
+  var prev=state.prof;state.prof={n:n,h:h,bio:b,links:L,av:av};if(newAv)state.pfav=1;
+  soPushProfile().then(function(x){window.__pfSaving=0;state.prof=prev;
+    if(x&&x.ok){state.pfdirty=0;fin();return}
+    if(x&&x.status===0){state.pfdirty=1;fin("Saved here. It will sync when you are online.");return}
+    var msg=(x&&(x.status===409||(x.j&&x.j.code==="23505")))?"That username is taken.":"Couldn\u2019t save. Try again.";
+    e.textContent=msg;e.classList.add("show");$("eform").scrollTop=0})
 }
 
 $("echg").onclick=function(e){e.stopPropagation();if(editing&&!editBusy)$("efile").click()};
@@ -5700,7 +5709,7 @@ function wLegal(c,verb,compact){var p=mk("p","wlg");
   p.appendChild(document.createTextNode("By "+(verb||"continuing")+" you agree to our "));var a=mk("a","","Terms");a.onclick=function(){pgDoc("terms")};p.appendChild(a);p.appendChild(document.createTextNode(" and "));var b=mk("a","","Privacy Policy");b.onclick=function(){pgDoc("privacy")};p.appendChild(b);p.appendChild(document.createTextNode("."));c.appendChild(p)}
 /* ---------- the MoMENT server (Supabase): sign up, log in, reset password ---------- */
 var RM={url:"https://hcywvxoziwfnybzkwqfo.supabase.co",key:"sb_publishable_2B4li2psq6otCrOzMp8eqA_Q0CPz1Gu",site:"https://madebygod-dev.github.io/MoMENT/",phoneVerify:false},wRec=null,wHashErr="",wWait=false;
-function rmCall(path,o){o=o||{};var h={"apikey":RM.key,"Content-Type":"application/json"};if(o.tok)h.Authorization="Bearer "+o.tok;
+function rmCall(path,o){o=o||{};var h={"apikey":RM.key,"Content-Type":"application/json"};if(o.hdr)for(var hk in o.hdr)h[hk]=o.hdr[hk];if(o.tok)h.Authorization="Bearer "+o.tok;
   return fetch(RM.url+path,{method:o.method||"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined,keepalive:!!o.keep}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}return{ok:r.ok,status:r.status,j:j}})},function(){return{ok:false,status:0,j:null}})}
 function rmSess(s){return{at:s.access_token,rt:s.refresh_token,exp:s.expires_at||Math.floor(Date.now()/1000)+(+s.expires_in||3600)}}
 function rmToken(rec){var s=rec&&rec.sess;if(!s)return Promise.resolve(null);if(s.exp-60>Date.now()/1000)return Promise.resolve(s.at);
@@ -5797,7 +5806,7 @@ var SO={res:[],q:"",tm:0,busy:0};
 function soCall(path,o){var r=upRec();if(!r)return Promise.resolve({ok:false,status:0,j:null,off:1});
   return rmToken(r).then(function(tok){if(!tok)return{ok:false,status:401,j:null};o=o||{};o.tok=tok;return rmCall(path,o)})}
 function soPerson(row){var h=row.username;if(!h)return null;
-  var P=REAL[h]||(REAL[h]={});P.n=row.display_name||h;P.h=h;P.uid=row.id;P.real=1;P.priv=!!row.is_private;P.c=0;P.vw=0;P.rl=0;
+  var P=REAL[h]||(REAL[h]={});P.n=row.display_name||h;P.h=h;P.uid=row.id;P.real=1;P.priv=!!row.is_private;if(row.avatar_url)P.av=row.avatar_url;P.c=0;P.vw=0;P.rl=0;
   state.realp=state.realp||{};state.realp[h]={n:P.n,uid:P.uid,priv:P.priv};return P}
 function soLoad(){var m=state.realp||{};Object.keys(m).forEach(function(h){REAL[h]={n:m[h].n,h:h,uid:m[h].uid,real:1,priv:m[h].priv,c:0,vw:0,rl:0}})}
 function soSearch(q){clearTimeout(SO.tm);
@@ -5824,9 +5833,9 @@ function soUnblock(P){var r=upRec();if(!r||!P.uid)return;
 function soReport(P,kind,reason,text){var r=upRec();if(!r||!P||!P.uid)return;
   soCall("/rest/v1/reports",{method:"POST",body:{reporter:r.uid,kind:kind==="moment"?"moment":"profile",target_user:P.uid,reason:reason,details:text||null}}).then(function(x){if(!x.ok){state.soq=state.soq||[];state.soq.push({a:"rp",u:P.uid,k:kind,r:reason,t:text||""});save()}})}
 /* things that failed (offline) are repeated the next time the app starts or comes online */
-function soFlush(){var q=state.soq;if(!q||!q.length||!upRec())return;state.soq=[];var r=upRec();
+function soFlush(){if(state.pfdirty&&upRec())soPushProfile().then(function(x){if(x&&x.ok){state.pfdirty=0;save()}});var q=state.soq;if(!q||!q.length||!upRec())return;state.soq=[];var r=upRec();
   q.forEach(function(j){var P={uid:j.u};
-    if(j.a==="rm")soRemove(P);else if(j.a==="bl")soBlock(P);else if(j.a==="ub")soUnblock(P);else if(j.a==="rp")soReport(P,j.k,j.r,j.t)})}
+    if(j.a==="rm")soRemove(P);else if(j.a==="bl")soBlock(P);else if(j.a==="ub")soUnblock(P);else if(j.a==="rp")soReport(P,j.k,j.r,j.t);else if(j.a==="rx")soReact(j.id,j.i)})}
 function soPull(){var r=upRec();if(!r)return;
   soCall("/rest/v1/rolls?select=followee,status&follower=eq."+r.uid,{}).then(function(x){
     if(!x.ok||!x.j||!x.j.map)return;var ids=x.j.map(function(z){return z.followee});
@@ -5840,7 +5849,7 @@ function soPull(){var r=upRec();if(!r)return;
       if(y.ok&&y.j&&y.j.map)y.j.forEach(function(row){var P=soPerson(row);if(P){if(st[row.id]==="active")state.added[P.h]=1;else{state.pend=state.pend||{};state.pend[P.h]=1}}});
       save();RCACHE={};if(searching&&!nmode)updateSearch()})})}
 soLoad();
-window.addEventListener("online",soFlush);setTimeout(function(){soFlush();soPull()},6000);
+window.addEventListener("online",soFlush);setTimeout(function(){soFlush();soPull();soPullMe()},6000);
 /* real moments (stage 2C-b): other people's approved moments, read from the server */
 var SOR={},SOF={live:{photo:[],video:[]},fresh:null,t:0,busy:null};
 /* real numbers on a Roll: Viewers = people who added it, Rolls = Rolls it added, Moments */
@@ -5851,6 +5860,66 @@ function soCounts(uid,P){
     var o=r.ok&&r.j?(Array.isArray(r.j)?r.j[0]:r.j):null;if(!o)return;
     SOC[uid]={vi:+o.viewers||0,ro:+o.rolls||0,mo:+o.moments||0};
     if(P&&(P.me?!pvdP:pvdP===P)){var I=rollInfo(P);$("rmo").textContent=fmtN(I.mo);$("rvi").textContent=fmtN(I.vi);$("rro").textContent=fmtN(I.ro)}})}
+
+/* ---- profiles on the server: bio, links, picture (stage 2D) ---- */
+var SOP={};
+function soUpload(path,blob,mime){var r=upRec();if(!r)return Promise.resolve({ok:false,status:0});
+  return rmToken(r).then(function(tok){if(!tok)return{ok:false,status:401};
+    return fetch(RM.url+"/storage/v1/object/"+path,{method:"POST",headers:{"apikey":RM.key,"Authorization":"Bearer "+tok,"Content-Type":mime,"x-upsert":"true"},body:blob}).then(function(x){return{ok:x.ok,status:x.status}},function(){return{ok:false,status:0}})})}
+function soPushProfile(){var r=upRec();if(!r||!state.prof)return Promise.resolve({ok:true});
+  var p=state.prof,body={username:p.h,display_name:p.n,bio:p.bio||"",links:p.links||{}},step=Promise.resolve(null);
+  if(state.pfav&&p.av&&/^data:/.test(p.av)){
+    step=fetch(p.av).then(function(x){return x.blob()}).then(function(b){return soUpload("avatars/"+r.uid+"/avatar.jpg",b,"image/jpeg")}).then(function(u){
+      if(u.ok){body.avatar_url=RM.url+"/storage/v1/object/public/avatars/"+r.uid+"/avatar.jpg?v="+Date.now();state.pfav=0;return null}return u})}
+  return step.then(function(bad){if(bad)return bad;
+    return soCall("/rest/v1/profiles?id=eq."+r.uid,{method:"PATCH",body:body}).then(function(x){if(x.ok){r.u=p.h;saveAuth()}return x})})}
+function soProfile(P){if(!P.uid)return;var c=SOP[P.uid];if(c&&Date.now()-c.t<120000)return;
+  SOP[P.uid]={t:Date.now(),bio:c?c.bio:"",links:c?c.links:{},av:c?c.av:null};
+  soCall("/rest/v1/profiles?id=eq."+P.uid+"&select=display_name,bio,links,avatar_url",{}).then(function(r){
+    var o=r.ok&&r.j&&r.j[0];if(!o)return;
+    SOP[P.uid]={t:Date.now(),bio:o.bio||"",links:o.links||{},av:o.avatar_url||null};if(o.display_name)P.n=o.display_name;
+    if(pvdP===P){var I=rollInfo(P);$("rname").textContent=I.n;$("rbio").textContent=I.bio;$("bprofile").style.backgroundImage="url("+I.av+")"}})}
+function soPullMe(){var r=upRec();if(!r)return;
+  soCall("/rest/v1/profiles?id=eq."+r.uid+"&select=bio,links,avatar_url",{}).then(function(x){
+    var o=x.ok&&x.j&&x.j[0];if(!o||!state.prof)return;var ch=0;
+    if(!state.prof.bio&&o.bio){state.prof.bio=o.bio;MEP.bio=o.bio;ch=1}
+    if(!Object.keys(state.prof.links||{}).length&&o.links&&Object.keys(o.links).length){state.prof.links=o.links;ch=1}
+    if(!state.prof.av&&o.avatar_url){state.prof.av=o.avatar_url;MY_AV="url("+o.avatar_url+")";$("bprofile").style.backgroundImage=MY_AV;ch=1}
+    if(ch){save();RCACHE={}}})}
+/* ---- reactions on other people's moments ---- */
+function soReact(rid,i){var r=upRec();if(!r||!rid)return;
+  var job=i==null?soCall("/rest/v1/reactions?moment_id=eq."+rid+"&reactor=eq."+r.uid,{method:"DELETE"}):soCall("/rest/v1/reactions?on_conflict=moment_id,reactor",{method:"POST",hdr:{"Prefer":"resolution=merge-duplicates"},body:{moment_id:rid,reactor:r.uid,rx:i}});
+  job.then(function(x){if(!x.ok&&x.status!==409){state.soq=state.soq||[];state.soq.push({a:"rx",id:rid,i:i});save()}})}
+/* ---- notifications and new moments, asked for every few seconds while the app is open ---- */
+SOF.ids={};
+function soNotif(){var r=upRec();if(!r)return;
+  soCall("/rest/v1/rpc/my_notifications",{method:"POST",body:{p_after:state.sonid||0}}).then(function(x){
+    if(!x.ok||!x.j||!x.j.map||!x.j.length)return;var gotAdd=0;
+    x.j.forEach(function(n){state.sonid=Math.max(state.sonid||0,n.id);
+      var P=soPerson({id:n.actor,username:n.username,display_name:n.display_name,avatar_url:n.avatar_url});if(!P||state.blocked[P.h])return;
+      var t=Date.parse(n.created_at)||Date.now();
+      if(n.type==="react")addNotif({type:"react",h:P.h,rx:n.rx,ft:n.moment_t?Date.parse(n.moment_t):null,t:t,sid:n.id});
+      else{gotAdd=1;addNotif({type:"add",h:P.h,t:t,sid:n.id})}});
+    save();if(gotAdd)soCounts(r.uid,null)})}
+function onArriveReal(f,kind){
+  if(state.cur==="friends"&&!eventView&&mode===kind)markEdge();else markEdgeAway(kind);
+  held[f.t]={tab:"friends",k:kind};warm(f);
+  save();tabs();updateNew();
+  if(state.cur==="friends"&&!eventView&&!searching&&mode===kind)insertNow();
+}
+function soLive(){var r=upRec();if(!r||document.hidden||SOF.busy)return;
+  if(!state.socur){state.socur=new Date().toISOString();save();return}
+  soCall("/rest/v1/rpc/roll_new",{method:"POST",body:{p_after:state.socur}}).then(function(x){
+    if(!x.ok||!x.j||!x.j.map||!x.j.length)return;
+    var mx=Date.parse(state.socur)||0;x.j.forEach(function(m){var t=Date.parse(m.created_at)||0;if(t>mx)mx=t});state.socur=new Date(mx).toISOString();
+    var rows=x.j.filter(function(m){return !SOF.ids[m.id]&&!state.blocked[m.username]});save();
+    if(!rows.length)return;
+    soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(frs){
+      frs.forEach(function(f){var kind=f.k!=null?"video":"photo";SOF.ids[f.rid]=1;SOF.live[kind].unshift(f);state.unseen[kind]=(state.unseen[kind]||0)+1;RCACHE={};onArriveReal(f,kind)})})})}
+function soTick(){if(document.hidden||!upRec())return;soNotif();soLive()}
+setInterval(soTick,15000);document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(soTick,500)});
+setTimeout(soTick,10000);
+
 function soSign(paths){
   if(!paths.length)return Promise.resolve({});
   return soCall("/storage/v1/object/sign/moments",{method:"POST",body:{expiresIn:7200,paths:paths}}).then(function(r){
@@ -5874,10 +5943,12 @@ function soLoadRoll(P,force){
 function soFeedLoad(ms){
   var r=upRec();if(!r)return Promise.resolve();
   if(SOF.busy)return SOF.busy;
+  var t0=Date.now()-3000;
   var p=soCall("/rest/v1/rpc/roll_feed",{method:"POST",body:{p_kind:null,p_before:new Date(Date.now()+60000).toISOString(),p_limit:40}}).then(function(x){
     if(!x.ok||!x.j||!x.j.map)return;
     var rows=x.j;
     return soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(fr){
+      fr.forEach(function(f){SOF.ids[f.rid]=1});if(t0&&(!state.socur||Date.parse(state.socur)<t0)){state.socur=new Date(t0).toISOString()}
       SOF.fresh={photo:fr.filter(function(f){return f.k==null}),video:fr.filter(function(f){return f.k!=null})};SOF.t=Date.now()})
   }).then(function(){SOF.busy=null},function(){SOF.busy=null});
   SOF.busy=p;
@@ -6130,7 +6201,7 @@ function updateSearch(){
       var li=el("li"),ed=el("div");ed.className="edge";
       ed.appendChild(el("span","Moment 400"));ed.appendChild(el("span",String(i+1)));
       ed.appendChild(el("span",sk==="events"?x.d:fmt(nowT-(i+1)*41*60000)));
-      var cv=el("img");cv.className="cv";cv.alt="";var cvd=x.v?evCover(x):x.real?{src:monoAv(x)}:{src:SAMPLES[x.k]};cv.src=cvd.src;styleMedia(cv,cvd);
+      var cv=el("img");cv.className="cv";cv.alt="";var cvd=x.v?evCover(x):x.real?{src:x.av||monoAv(x)}:{src:SAMPLES[x.k]};cv.src=cvd.src;styleMedia(cv,cvd);
       var tx=el("span"),nm=el("span",x.n),sb=el("span",sk==="events"?"Event strip":"@"+x.h),ct=el("span",x.real?"On Moment":(sk==="events"?evTotal(x):x.c)+((sk==="events"?evTotal(x):x.c)===1?" moment":" moments"));
       if(x.vf){var vb0=el("span");vb0.className="vf";nm.appendChild(vb0)}nm.className="nm";sb.className="sub";ct.className="ct";tx.appendChild(nm);tx.appendChild(sb);tx.appendChild(ct);
       var row;
