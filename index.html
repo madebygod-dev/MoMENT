@@ -2109,7 +2109,7 @@ function fillRoll(P){
   else{
     var set=function(){var d=!!state.added[P.h],pn=!d&&P.real&&state.pend&&state.pend[P.h];btn.textContent=d?"ADDED":pn?"REQUESTED":"+ADD ROLL";btn.className=(d||pn)?"done":""};set();
     btn.onclick=function(){if(state.added[P.h]||(P.real&&state.pend&&state.pend[P.h]))return;
-      if(P.real){if(!upRec()){toast("Log in to add Rolls.");return}btn.disabled=true;soAdd(P,function(ok,st){btn.disabled=false;if(!ok){toast(st==="offline"?"No connection. Try again in a moment.":"Couldn\u2019t add this Roll.");return}set();RCACHE={};if(st==="pending")toast("Request sent.");else{soLoadRoll(P,true)}});return}
+      if(P.real){if(!upRec()){toast("Log in to add Rolls.");return}btn.disabled=true;soAdd(P,function(ok,st){btn.disabled=false;if(!ok){toast(st==="offline"?"No connection. Try again in a moment.":/available|blocked/i.test(st)?"This Roll isn\u2019t available. One of you may have blocked the other.":/own Roll/i.test(st)?"That\u2019s your own Roll.":/No such/i.test(st)?"That Roll no longer exists.":"Couldn\u2019t add this Roll: "+String(st).slice(0,90));return}set();RCACHE={};if(st==="pending")toast("Request sent.");else{soLoadRoll(P,true)}});return}
       state.added[P.h]=1;save();set();$("rvi").textContent=fmtN(rollInfo(P).vi)};
   }
   $("rlinks").onclick=function(){toggleLinks(P)};
