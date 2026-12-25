@@ -1986,8 +1986,8 @@ function monoAv(P){
   return MONO[P.h]=c.toDataURL("image/jpeg",.85);
 }
 function rollInfo(P){
-  if(P.me)return{n:P.n,h:P.h,bio:P.bio,mo:myTotal(),vi:P.vw+(state.nview||0),ro:P.rl+Object.keys(state.added).length,av:null};
-  if(P.real)return{n:P.n,h:P.h,bio:"",mo:(SOR[P.uid]&&SOR[P.uid].n)||0,vi:0,ro:0,av:monoAv(P)};
+  if(P.me){var sr=upRec(),sc=sr&&SOC[sr.uid];return{n:P.n,h:P.h,bio:P.bio,mo:myTotal(),vi:sc?sc.vi:P.vw+(state.nview||0),ro:sc?sc.ro:P.rl+Object.keys(state.added).length,av:null}}
+  if(P.real){var cc=SOC[P.uid]||{};return{n:P.n,h:P.h,bio:"",mo:Math.max((SOR[P.uid]&&SOR[P.uid].n)||0,cc.mo||0),vi:cc.vi||0,ro:cc.ro||0,av:monoAv(P)}}
   if(P.demo)return{n:P.n,h:P.h,bio:P.cat+" • Demo",mo:P.c,vi:P.vw,ro:P.rl,av:monoAv(P),vf:1};
   var h=rhash("roll"+P.h);
   return{n:P.n,h:P.h,bio:BIOS[h%BIOS.length],mo:P.c,vi:60+(h>>>5)%260+(state.added[P.h]?1:0),ro:4+(h>>>11)%60,av:pool()[AVI[(h>>>3)%AVI.length]]};
@@ -2103,13 +2103,14 @@ function fillRoll(P){
   var rn=$("rname");rn.textContent=I.n;if(I.vf){var bd=el("span");bd.className="vf";bd.setAttribute("aria-label","Verified");rn.appendChild(bd)}
   var hd=$("rhandle");hd.textContent="";var b=el("b","@"+I.h);hd.appendChild(b);hd.appendChild(document.createTextNode("’s Roll"));
   pvdP=P.me?null:P;var sgb=$("stgb");if(sgb)sgb.classList.toggle("on",!!P.me);var pvb=$("pvd");if(pvb)pvb.classList.toggle("on",!!pvdP);
+  if(P.real)soCounts(P.uid,P);else if(P.me){var sr0=upRec();if(sr0)soCounts(sr0.uid,P)}
   $("rbio").textContent=I.bio;$("rmo").textContent=fmtN(I.mo);$("rvi").textContent=fmtN(I.vi);$("rro").textContent=fmtN(I.ro);
   var btn=$("rbtn");btn.className="";
   if(P.me){btn.textContent="EDIT PROFILE";btn.onclick=function(){openEdit()}}
   else{
     var set=function(){var d=!!state.added[P.h],pn=!d&&P.real&&state.pend&&state.pend[P.h];btn.textContent=d?"ADDED":pn?"REQUESTED":"+ADD ROLL";btn.className=(d||pn)?"done":""};set();
     btn.onclick=function(){if(state.added[P.h]||(P.real&&state.pend&&state.pend[P.h]))return;
-      if(P.real){if(!upRec()){toast("Log in to add Rolls.");return}btn.disabled=true;soAdd(P,function(ok,st){btn.disabled=false;if(!ok){toast(st==="offline"?"No connection. Try again in a moment.":/available|blocked/i.test(st)?"This Roll isn\u2019t available. One of you may have blocked the other.":/own Roll/i.test(st)?"That\u2019s your own Roll.":/No such/i.test(st)?"That Roll no longer exists.":"Couldn\u2019t add this Roll: "+String(st).slice(0,90));return}set();RCACHE={};if(st==="pending")toast("Request sent.");else{soLoadRoll(P,true)}});return}
+      if(P.real){if(!upRec()){toast("Log in to add Rolls.");return}btn.disabled=true;soAdd(P,function(ok,st){btn.disabled=false;if(!ok){toast(st==="offline"?"No connection. Try again in a moment.":/available|blocked/i.test(st)?"This Roll isn\u2019t available. One of you may have blocked the other.":/own Roll/i.test(st)?"That\u2019s your own Roll.":/No such/i.test(st)?"That Roll no longer exists.":"Couldn\u2019t add this Roll: "+String(st).slice(0,90));return}set();RCACHE={};if(st==="pending")toast("Request sent.");else{soLoadRoll(P,true)}soCounts(P.uid,P);{var sr1=upRec();if(sr1)soCounts(sr1.uid,null)}});return}
       state.added[P.h]=1;save();set();$("rvi").textContent=fmtN(rollInfo(P).vi)};
   }
   $("rlinks").onclick=function(){toggleLinks(P)};
@@ -5810,7 +5811,7 @@ function soAdd(P,done){
     done(false,r.status===0?"offline":((r.j&&(r.j.message||r.j.error))||"error"))})}
 function soRemove(P){
   var r=upRec();if(!r||!P.uid)return;
-  soCall("/rest/v1/rolls?follower=eq."+r.uid+"&followee=eq."+P.uid,{method:"DELETE"}).then(function(x){if(!x.ok){state.soq=state.soq||[];state.soq.push({a:"rm",u:P.uid});save()}})}
+  soCall("/rest/v1/rolls?follower=eq."+r.uid+"&followee=eq."+P.uid,{method:"DELETE"}).then(function(x){if(!x.ok){state.soq=state.soq||[];state.soq.push({a:"rm",u:P.uid});save()}else{soCounts(P.uid,P.h?P:null);soCounts(r.uid,null)}})}
 function soBlock(P){var r=upRec();if(!r||!P.uid)return;
   soCall("/rest/v1/blocks",{method:"POST",body:{blocker:r.uid,blocked:P.uid}}).then(function(x){if(!x.ok&&x.status!==409){state.soq=state.soq||[];state.soq.push({a:"bl",u:P.uid});save()}})}
 function soUnblock(P){var r=upRec();if(!r||!P.uid)return;
@@ -5837,6 +5838,14 @@ soLoad();
 window.addEventListener("online",soFlush);setTimeout(function(){soFlush();soPull()},6000);
 /* real moments (stage 2C-b): other people's approved moments, read from the server */
 var SOR={},SOF={live:{photo:[],video:[]},fresh:null,t:0,busy:null};
+/* real numbers on a Roll: Viewers = people who added it, Rolls = Rolls it added, Moments */
+var SOC={};
+function soCounts(uid,P){
+  if(!uid||!upRec())return;
+  soCall("/rest/v1/rpc/roll_counts",{method:"POST",body:{target:uid}}).then(function(r){
+    var o=r.ok&&r.j?(Array.isArray(r.j)?r.j[0]:r.j):null;if(!o)return;
+    SOC[uid]={vi:+o.viewers||0,ro:+o.rolls||0,mo:+o.moments||0};
+    if(P&&(P.me?!pvdP:pvdP===P)){var I=rollInfo(P);$("rmo").textContent=fmtN(I.mo);$("rvi").textContent=fmtN(I.vi);$("rro").textContent=fmtN(I.ro)}})}
 function soSign(paths){
   if(!paths.length)return Promise.resolve({});
   return soCall("/storage/v1/object/sign/moments",{method:"POST",body:{expiresIn:7200,paths:paths}}).then(function(r){
