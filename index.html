@@ -5680,7 +5680,7 @@ function wlOpen(introOnly){
   ["pointerdown","pointermove","pointerup","touchstart","touchmove","wheel","click"].forEach(function(t){wl.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
   window.addEventListener("resize",wResize);
   if(introOnly){requestAnimationFrame(function(){wl.classList.add("in")});setTimeout(function(){if(wl)wl.classList.add("bar")},450);setTimeout(wlEnter,red?100:1150);return}
-  if(wRec){var rt=wRec;wRec=null;wRecovery(rt)}else if(wAdd)wS1();else wLogin();
+  if(wRec){var rt=wRec;wRec=null;wRecovery(rt)}else wLogin();
   if(wHashErr){var he=wHashErr;wHashErr="";setTimeout(function(){toast(/expired|invalid/i.test(he)?"That link expired. Request a new one.":he)},2400)}
   if(red){wl.classList.add("in","bar","open");wCard.classList.add("show");return}
   requestAnimationFrame(function(){requestAnimationFrame(function(){wl.classList.add("in")})});
@@ -5724,11 +5724,11 @@ function rmEnter(sess,fresh){
   return rmProfile(sess.access_token,u.id).then(function(p){
     var uname=(p&&p.username)||md.username||"",dn=(p&&p.display_name)||md.display_name||uname;
     var rec=AUTH.users.filter(function(x){return x.uid===u.id})[0];
-    if(!rec){var ownsMain=AUTH.mainUid===u.id,mainFree=DEMO&&!fresh&&!wAdd&&!AUTH.mainUid&&!AUTH.users.some(function(x){return x.a==="main"}),target=(ownsMain||mainFree)?"main":"a"+Date.now().toString(36);if(target==="main")AUTH.mainUid=u.id;rec={a:target,u:uname,uid:u.id};AUTH.users.push(rec)}
+    if(!rec){var oldA=AREG.list.filter(function(x){return x.id!=="main"&&x.h===uname&&!AUTH.users.some(function(a){return a.a===x.id})})[0];var ownsMain=AUTH.mainUid===u.id,mainFree=DEMO&&!fresh&&!wAdd&&!AUTH.mainUid&&!AUTH.users.some(function(x){return x.a==="main"}),target=oldA?oldA.id:(ownsMain||mainFree)?"main":"a"+Date.now().toString(36);if(target==="main")AUTH.mainUid=u.id;rec={a:target,u:uname,uid:u.id};AUTH.users.push(rec)}
     rec.u=uname;rec.email=(u.email||"").toLowerCase();rec.phone=String(md.phone||"").replace(/\D/g,"");rec.sess=rmSess(sess);AUTH.session=rec.a;saveAuth();
     var info={n:dn,h:uname,email:u.email||"",phone:md.phone||"",bday:md.birthday||""};
     if(wAdd&&rec.a===AREG.active){wlCancel();toast("You\u2019re already on @"+uname);return}
-    if(rec.a===AREG.active){wApply(info);wlEnter();return}
+    if(rec.a===AREG.active){wApply(info);wlEnter();setTimeout(function(){soPullMe();soRestoreMe()},1500);return}
     var e=AREG.list.filter(function(x){return x.id===rec.a})[0];if(!e){e={id:rec.a};AREG.list.push(e)}if(!DEMO)AREG.list=AREG.list.filter(function(x){return x.id!=="main"||AUTH.users.some(function(u){return u.a==="main"})});e.n=info.n;e.h=info.h;e.pend=info;AREG.active=rec.a;
     try{localStorage.setItem("moment-accts",JSON.stringify(AREG));sessionStorage.setItem("moment-intro","1")}catch(x){}location.reload()})}
 function rmFail(r,er){
@@ -5849,7 +5849,7 @@ function soPull(){var r=upRec();if(!r)return;
       if(y.ok&&y.j&&y.j.map)y.j.forEach(function(row){var P=soPerson(row);if(P){if(st[row.id]==="active")state.added[P.h]=1;else{state.pend=state.pend||{};state.pend[P.h]=1}}});
       save();RCACHE={};if(searching&&!nmode)updateSearch()})})}
 soLoad();
-window.addEventListener("online",soFlush);setTimeout(function(){soFlush();soPull();soPullMe()},6000);
+window.addEventListener("online",soFlush);setTimeout(function(){soFlush();soPull();soPullMe();soRestoreMe()},3500);
 /* real moments (stage 2C-b): other people's approved moments, read from the server */
 var SOR={},SOF={live:{photo:[],video:[]},fresh:null,t:0,busy:null};
 /* real numbers on a Roll: Viewers = people who added it, Rolls = Rolls it added, Moments */
@@ -5886,6 +5886,31 @@ function soPullMe(){var r=upRec();if(!r)return;
     if(!Object.keys(state.prof.links||{}).length&&o.links&&Object.keys(o.links).length){state.prof.links=o.links;ch=1}
     if(!state.prof.av&&o.avatar_url){state.prof.av=o.avatar_url;MY_AV="url("+o.avatar_url+")";$("bprofile").style.backgroundImage=MY_AV;ch=1}
     if(ch){save();RCACHE={}}})}
+/* ---- restore: your own moments come back from the server (new phone, new browser, lost local data) ---- */
+var SORM=0;
+function soBlobData(b){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.onerror=function(){res(null)};fr.readAsDataURL(b)})}
+function soRestoreMe(){var r=upRec();if(!r||SORM)return;SORM=1;
+  soCall("/rest/v1/moments?owner=eq."+r.uid+"&status=neq.blocked&select=id,kind,path,taken_at&order=taken_at.desc&limit=40",{}).then(function(x){
+    var rows=x.ok&&x.j&&x.j.forEach?x.j:null;if(!rows){SORM=0;return}
+    var u=upSt(),have={},del={},ph=0,vd=0,todo=[];state.rest=state.rest||{};
+    state.strips.forEach(function(s){s.frames.forEach(function(f){if(f.me)have[f.t]=1})});OWNV.forEach(function(f){if(f.me)have[f.t]=1});
+    u.x.forEach(function(d){del[d.id]=1});
+    rows.forEach(function(m){var t=Date.parse(m.taken_at);if(!t||have[t]||u.q[t]||state.rest[m.id]||(state.gone&&state.gone[t])||del[m.id])return;
+      if(m.kind==="photo"){if(ph++>=20)return}else{if(vd++>=8)return}
+      todo.push({m:m,t:t})});
+    if(!todo.length){SORM=0;return}
+    soSign(todo.map(function(o){return o.m.path})).then(function(sg){
+      todo.sort(function(a,b){return a.t-b.t});var got=0,chain=Promise.resolve();
+      function mark(o){state.rest[o.m.id]=1;u.d[o.t]={id:o.m.id,p:o.m.path};got++}
+      todo.forEach(function(o){chain=chain.then(function(){var url=sg[o.m.path];if(!url)return;
+        return fetch(url).then(function(z){return z.ok?z.blob():null}).then(function(b){if(!b)return;
+          if(o.m.kind==="photo")return soBlobData(b).then(function(d){if(!d)return;
+            var fs=state.strips.filter(function(s){return s.id==="friends"})[0],i=0;if(!fs)return;
+            while(i<fs.frames.length&&fs.frames[i].t>o.t)i++;fs.frames.splice(i,0,{src:d,t:o.t,me:1,num:nextNum()});mark(o)});
+          var num=nextNum();vput({t:o.t,blob:b,num:num,tab:"friends"});ownVideo(b,o.t,num,"friends");mark(o)}).catch(function(){})})});
+      chain.then(function(){SORM=0;if(!got)return;OWNV.sort(function(a,b){return b.t-a.t});save();
+        if(pull<3&&!eventView&&!searching&&!camOpen&&!drag){RCACHE={};pull=0;render();pull=0;apply(false);delete edges[curKey()];savedPull[curKey()]=0;updateNew()}
+        soCounts(r.uid,null)})})}).catch(function(){SORM=0})}
 /* ---- reactions on other people's moments ---- */
 function soReact(rid,i){var r=upRec();if(!r||!rid)return;
   var job=i==null?soCall("/rest/v1/reactions?moment_id=eq."+rid+"&reactor=eq."+r.uid,{method:"DELETE"}):soCall("/rest/v1/reactions?on_conflict=moment_id,reactor",{method:"POST",hdr:{"Prefer":"resolution=merge-duplicates"},body:{moment_id:rid,reactor:r.uid,rx:i}});
@@ -6043,7 +6068,7 @@ function wUserErr(h){if(!/^[a-z0-9._]{3,24}$/.test(h))return"Use 3 to 24 letters
   var own=!AUTH.users.some(function(x){return x.a==="main"})?"main":"";
   if(["admin","moment","moments","support","help","settings","official","staff","moderator"].indexOf(h)>-1||PEOPLE.some(function(x){return x.h===h})||DEMOS.some(function(x){return x.h===h})||AREG.list.some(function(x){return x.h===h&&x.id!==own&&x.id!=="main"}))return"That username is taken.";return""}
 function wS1(){wShow(function(c){
-  wHead(c,"Create your Roll","Choose your name and username.",wAdd?wlCancel:wLogin);
+  wHead(c,"Create your Roll","Choose your name and username.",wLogin);
   var first=!wAdd&&!AUTH.users.some(function(x){return x.a==="main"});
   var n=wInput(c,"text","Name","name",wD.name||"",function(){u.focus()});n.maxLength=40;
   var u=wInput(c,"text","Username","username",wD.user||"",go);u.maxLength=24;var st=wErr(c),tmr=0,seq=0;
