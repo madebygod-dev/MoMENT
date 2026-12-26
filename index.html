@@ -1963,13 +1963,20 @@ function evPhotoItems(ev){
   return evShotsOf(ev).concat(g);
 }
 function evVideoItems(ev){var b=evBase(ev),own=ev.m?OWNV.filter(function(f){return f.evid===ev.n&&visMoment(f,ev.m)}):[];return own.concat(ev.v.map(function(k,i){return{k:k,t:evT(ev,"v",i,b+(ev.v.length-1-i)*11*60000)}}))}
+/* my own moments always show in Discover too (the ones taken or restored while in Rolls are not in the Discover strip itself) */
+function ownDisc(vd){
+  var have={};
+  if(vd){OWNV.forEach(function(f){if(f.tab==="world")have[f.t]=1});return OWNV.filter(function(f){return f.tab==="friends"&&!f.evid&&!have[f.t]})}
+  var ws=state.strips.filter(function(x){return x.id==="world"})[0],fs=state.strips.filter(function(x){return x.id==="friends"})[0];
+  if(ws)ws.frames.forEach(function(f){if(f.me)have[f.t]=1});
+  return fs?fs.frames.filter(function(f){return f.me&&!have[f.t]}):[]}
 function curFrames(){
   if(eventView&&eventView.single)return[eventView.single];
   if(eventView&&eventView.roll)return rollTabFrames(eventView);
   if(!eventView&&state.cur==="events")return rfEvents(EVENTS.filter(isHome)).map(function(ev){var c=evCover(ev);c.ev=ev;c.t=evBase(ev);return c});
   if(eventView){var efr=evPhotoItems(eventView).concat(evVideoItems(eventView)).sort(function(a,b){return b.t-a.t});return efr.length?efr:[{note:"No moments yet.",t:0}]}
   var s=cur(),vd=mode==="video",id=s.id;
-  var rs=RS[mode+"|"+id];return (vd?(rs?rs.vid:vitems(s)).concat(OWNV.filter(function(f){return f.tab===id})):(rs?s.frames.filter(function(f){return f.me}).concat(rs.base):s.frames)).concat(id==="friends"?state.fx[vd?"video":"photo"].concat(SOF.live[vd?"video":"photo"]):(id==="world"?SOD.live[vd?"video":"photo"]:[]),extras(id,vd?"video":"photo")).sort(function(a,b){return b.t-a.t});
+  var rs=RS[mode+"|"+id];return (vd?(rs?rs.vid:vitems(s)).concat(OWNV.filter(function(f){return f.tab===id})):(rs?s.frames.filter(function(f){return f.me}).concat(rs.base):s.frames)).concat(id==="friends"?state.fx[vd?"video":"photo"].concat(SOF.live[vd?"video":"photo"]):(id==="world"?SOD.live[vd?"video":"photo"].concat(ownDisc(vd)):[]),extras(id,vd?"video":"photo")).sort(function(a,b){return b.t-a.t});
 }
 function setTitle(t){
   var el2=$("ttl");if(el2.textContent===t)return;
