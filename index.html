@@ -5712,8 +5712,12 @@ var RM={url:"https://hcywvxoziwfnybzkwqfo.supabase.co",key:"sb_publishable_2B4li
 function rmCall(path,o){o=o||{};var h={"apikey":RM.key,"Content-Type":"application/json"};if(o.hdr)for(var hk in o.hdr)h[hk]=o.hdr[hk];if(o.tok)h.Authorization="Bearer "+o.tok;
   return fetch(RM.url+path,{method:o.method||"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined,keepalive:!!o.keep}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}return{ok:r.ok,status:r.status,j:j}})},function(){return{ok:false,status:0,j:null}})}
 function rmSess(s){return{at:s.access_token,rt:s.refresh_token,exp:s.expires_at||Math.floor(Date.now()/1000)+(+s.expires_in||3600)}}
+var RMF={};
 function rmToken(rec){var s=rec&&rec.sess;if(!s)return Promise.resolve(null);if(s.exp-60>Date.now()/1000)return Promise.resolve(s.at);
-  return rmCall("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:s.rt}}).then(function(r){if(r.ok&&r.j&&r.j.access_token){rec.sess=rmSess(r.j);saveAuth();return rec.sess.at}return null})}
+  var key=s.rt;if(RMF[key])return RMF[key];
+  var pr=rmCall("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:s.rt}}).then(function(r){delete RMF[key];if(r.ok&&r.j&&r.j.access_token){rec.sess=rmSess(r.j);saveAuth();return rec.sess.at}rmTokErr=r.status;return null},function(){delete RMF[key];return null});
+  RMF[key]=pr;return pr}
+var rmTokErr=0;
 function rmLogin(id,pw){return rmCall("/functions/v1/login",{method:"POST",body:{id:id,password:pw}})}
 function rmAvail(h){return rmCall("/rest/v1/rpc/username_available",{method:"POST",body:{u:h}}).then(function(r){return r.ok?(r.j===true):null})}
 function rmProfile(tok,uid){return rmCall("/rest/v1/profiles?id=eq."+uid+"&select=username,display_name",{tok:tok}).then(function(r){return r.ok&&r.j&&r.j[0]?r.j[0]:null})}
@@ -5814,8 +5818,8 @@ function soSearch(q){clearTimeout(SO.tm);
   if(SO.q===q)return;
   SO.tm=setTimeout(function(){var qq=q;if(!upRec())return;
     soCall("/rest/v1/rpc/search_profiles",{method:"POST",body:{q:qq}}).then(function(r){
-      if(!r.ok||!r.j||!r.j.map)return;
-      SO.q=qq;SO.res=r.j.map(function(row){var P=soPerson(row);if(P){if(row.my_status==="active"){state.added[P.h]=1;delete (state.pend||{})[P.h]}else if(row.my_status==="pending"){state.pend=state.pend||{};state.pend[P.h]=1}}return P}).filter(Boolean);
+      if(!r.ok||!r.j||!r.j.map){SO.err=r.status===401?"You\u2019re signed out. Log in again."+(rmTokErr?" (error "+rmTokErr+")":""):r.status===0?"No connection.":"Error "+r.status+(r.j&&(r.j.message||r.j.error)?": "+String(r.j.message||r.j.error).slice(0,80):"");if(searching&&!nmode)updateSearch();return}
+      SO.err="";SO.q=qq;SO.res=r.j.map(function(row){var P=soPerson(row);if(P){if(row.my_status==="active"){state.added[P.h]=1;delete (state.pend||{})[P.h]}else if(row.my_status==="pending"){state.pend=state.pend||{};state.pend[P.h]=1}}return P}).filter(Boolean);
       save();if(searching&&!nmode&&qEl.value.trim().toLowerCase().replace(/^@/,"")===qq)updateSearch()})},350)}
 function soAdd(P,done){
   soCall("/rest/v1/rpc/add_roll",{method:"POST",body:{target:P.uid}}).then(function(r){
@@ -6251,6 +6255,7 @@ function updateSearch(){
   rl.textContent="";rem.textContent="";
   if(!items.length){
     if(!typed){rcount.textContent=sk==="events"?"No events yet":sk==="friends"?"No Rolls added yet":"Search for people by name or @username";rem.textContent=sk==="world"?"Type at least 2 letters.":""}
+    else if(sk==="world"&&SO.err){rcount.textContent="Search didn\u2019t work";rem.textContent=SO.err}
     else{rcount.textContent="No "+noun+" match “"+typed+"”";
     rem.textContent="Check the spelling or try fewer letters."}rhx.style.display="none";
   }else{
