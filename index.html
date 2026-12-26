@@ -4643,7 +4643,7 @@ function actRequest(m){
 function verifyChecks(m){
   /* returns list of {k,ok,t,s} in the order the spec asks for; stops at the first failure */
   var sim=EV2.sim,out=[],lc=m.loc||{},rad=m.radius;
-  out.push(sim.perm==="granted"?{ok:1,t:"Location permission",s:"Allowed"}:{ok:0,t:"Location permission",s:"Location is turned off for MoMENT. Allow it in your phone settings, then try again."});
+  out.push(sim.perm==="granted"?{ok:1,t:"Location permission",s:"Allowed"}:{ok:0,t:"Location permission",s:"Location is blocked for this page. On iPhone: tap \u201caA\u201d in Safari \u2192 Website Settings \u2192 Location \u2192 Allow (and Settings \u2192 Privacy & Security \u2192 Location Services must be on). Then try again."});
   if(!out[0].ok)return out;
   if(sim.pos==="poor")out.push({ok:0,t:"Accurate location",s:"Your location is only accurate to about 180 m. Step outside or turn on precise location, then try again."});
   else if(sim.pos==="stale")out.push({ok:0,t:"Recent location",s:"Your last location reading is 4 minutes old. Refresh it and try again."});
@@ -5600,7 +5600,7 @@ evCiParse();
 function geoRead(cb){
   if(!navigator.geolocation){cb({err:"Location isn\u2019t available on this device."});return}
   navigator.geolocation.getCurrentPosition(function(p){cb({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,age:Math.max(0,(Date.now()-p.timestamp)/1000)})},
-    function(e){cb({err:e.code===1?"Location is turned off for MoMENT. Allow it in your phone settings, then try again.":"Couldn\u2019t read your location. Try again outside or with precise location on."})},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+    function(e){cb({err:e.code===1?"Location is blocked for this page. On iPhone: tap \u201caA\u201d in Safari \u2192 Website Settings \u2192 Location \u2192 Allow (and Settings \u2192 Privacy & Security \u2192 Location Services must be on). Then try again.":"Couldn\u2019t read your location. Try again outside or with precise location on."})},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
 function evErrMsg(x){return String((x.j&&(x.j.message||x.j.error))||(x.status===0?"No connection.":"Something went wrong")).replace(/^E\d\|/,"").slice(0,140)}
 /* a QR link opened in the app: check in with the code in it */
 function evHandleCi(){var r=upRec();if(!r)return;var s;try{s=JSON.parse(localStorage.getItem("moment-ci")||"null")}catch(e){s=null}
