@@ -5503,10 +5503,16 @@ function soDeleteAccount(){var r=upRec();if(!r)return Promise.resolve({ok:true})
     var paths=x.j.map(function(o){return o.path}),jobs=[];
     for(var i=0;i<paths.length;i+=100)jobs.push(soCall("/storage/v1/object/moments",{method:"DELETE",body:{prefixes:paths.slice(i,i+100)}}));
     jobs.push(soCall("/storage/v1/object/avatars",{method:"DELETE",body:{prefixes:[r.uid+"/avatar.jpg"]}}));
-    return soCall("/rest/v1/events?host=eq."+r.uid+"&select=cover_path&limit=200",{}).then(function(ev){
-      var cp=(ev.ok&&ev.j&&ev.j.map?ev.j:[]).map(function(o){return o.cover_path}).filter(Boolean);
+    return soCall("/rest/v1/events?host=eq."+r.uid+"&select=id,cover_path&limit=200",{}).then(function(ev){
+      var evs=ev.ok&&ev.j&&ev.j.map?ev.j:[],cp=evs.map(function(o){return o.cover_path}).filter(Boolean);
       if(cp.length)jobs.push(soCall("/storage/v1/object/event-covers",{method:"DELETE",body:{prefixes:cp}}));
-    return Promise.all(jobs)}).then(function(rs){
+      if(!evs.length)return Promise.all(jobs);
+      /* other people's photos in events I host go with the event: remove their files too */
+      var ids=evs.map(function(o){return o.id}).join(",");
+      return soCall("/rest/v1/moments?event_id=in.("+ids+")&select=path&limit=1000",{}).then(function(mm){
+        var ps=(mm.ok&&mm.j&&mm.j.map?mm.j:[]).map(function(o){return o.path}).filter(function(p){return paths.indexOf(p)<0});
+        for(var i=0;i<ps.length;i+=100)jobs.push(soCall("/storage/v1/object/moments",{method:"DELETE",body:{prefixes:ps.slice(i,i+100)}}));
+        return Promise.all(jobs)})}).then(function(rs){
       var off=rs.some(function(y){return y.status===0}),bad=rs.some(function(y){return !y.ok&&y.status!==404});
       if(off||bad)return{ok:false,off:off};
       return soCall("/rest/v1/rpc/delete_my_account",{method:"POST",body:{}}).then(function(z){return{ok:!!z.ok,off:z.status===0}})})})}
