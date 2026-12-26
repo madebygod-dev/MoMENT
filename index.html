@@ -1060,14 +1060,15 @@ function liveRender(){
   else{pull=p;apply(false)}
   suspendClear=false;
 }
-function hasTab(h,tab){return h.tab===tab||h.alt===tab}
+function hasTab(h,tab){return (h.tab===tab||h.alt===tab)&&(!h.ev||(tab==="events"&&!!eventView&&!eventView.roll&&h.ev===eventView.n))}
+function ek(){return eventView&&!eventView.roll&&!eventView.single?"ev:"+eventView.n:mode+"|"+state.cur}
 function heldN(){var n=0;for(var t in held)if(hasTab(held[t],state.cur)&&held[t].k===mode)n++;return n}
 function revealDone(){
   for(var t in held)if(hasTab(held[t],state.cur)&&held[t].k===mode){var h=held[t];if(h.tab===state.cur){if(h.alt){h.tab=h.alt;delete h.alt}else delete held[t]}else delete h.alt}
-  heldLimit=0;delete edges[mode+"|"+state.cur];clearNew();
+  heldLimit=0;delete edges[ek()];clearNew();
 }
 function incInsert(){
-  if(state.cur==="events"||eventView)return false;
+  if(state.cur==="events"&&!eventView)return false;if(eventView&&(eventView.roll||eventView.single))return false;
   var e0=strip.querySelector(".end");if(!e0)return false;
   var have={};[].forEach.call(strip.querySelectorAll(".fr"),function(d){if(d.dataset.key)have[d.dataset.key]=1});
   var add=curFrames().filter(function(f){return held[f.t]&&!have[rkey(f)]});
@@ -1093,8 +1094,8 @@ function warm(f){
     if(WARM.length>10)WARM.shift();
   }catch(e){}
 }
-function edgeNow(){var e=edges[mode+"|"+state.cur];return e!=null?e:maxPull()-heldLimit}
-function markEdge(){if(!heldN())edges[mode+"|"+state.cur]=maxPull()}
+function edgeNow(){var e=edges[ek()];return e!=null?e:maxPull()-heldLimit}
+function markEdge(){if(!heldN())edges[ek()]=maxPull()}
 function markEdgeAway(kind){
   var n=0;for(var t in held)if(hasTab(held[t],"friends")&&held[t].k===kind)n++;
   var k=kind+"|friends";if(!n&&savedMax[k]!=null)edges[k]=savedMax[k];
@@ -1107,14 +1108,14 @@ function onArrive(kind){
 }
 function updateNew(){
   if(!ntab)return;
-  var n=heldN(),show=n>(seenN[state.cur+"|"+mode]||0)&&state.cur!=="events"&&state.cur!=="world"&&!eventView&&!searching,was=ntab.classList.contains("show");
+  var inEv=!!(eventView&&!eventView.roll&&!eventView.single),n=heldN(),show=n>(seenN[ek()]||0)&&(inEv||(state.cur!=="events"&&state.cur!=="world"&&!eventView))&&!searching,was=ntab.classList.contains("show");
   if(show){
     ntab.lastChild.textContent=n===1?"1 new moment":n+" new moments";
     if(!was)newBase=pull;
     ntab.classList.add("show");stage.classList.add("hasnew");
   }else{ntab.classList.remove("show");stage.classList.remove("hasnew")}
 }
-function clearNew(){seenN[state.cur+"|"+mode]=heldN();state.unseen[mode]=0;save();updateNew()}
+function clearNew(){seenN[ek()]=heldN();state.unseen[mode]=0;save();updateNew()}
 function initLive(){
   ntab=el("div");ntab.id="newtab";ntab.setAttribute("role","status");ntab.setAttribute("aria-live","polite");
   ntab.appendChild(el("i"));ntab.appendChild(el("span"));stage.appendChild(ntab);
@@ -1306,7 +1307,7 @@ function addShot(url){
   if(state.cur==="events"&&!eventView){toast("Open an event with View to add a moment to it.");return}
   if(eventView){var cev=curEv();if(!cev){toast("Open an event with View to add a moment to it.");return false}
     if(!evUploadOk(cev,"photo"))return false;
-    var ea=state.evShots[cev.n]||(state.evShots[cev.n]=[]),nf={src:url,t:Date.now(),me:1,num:nextNum()};evTag(cev,nf);ea.unshift(nf);if(ea.length>MAXF)ea.length=MAXF}
+    var ea=state.evShots[cev.n]||(state.evShots[cev.n]=[]),nf={src:url,t:Date.now(),me:1,num:nextNum()};evTag(cev,nf);ea.unshift(nf);if(ea.length>MAXF)ea.length=MAXF;evUp("photo",nf.t,url,cev)}
   else{var s=cur(),tn=Date.now();s.frames.unshift({src:url,t:tn,me:1,num:nextNum()});if(s.frames.length>MAXF)s.frames.length=MAXF;markEdge();var fr0=s.frames[0],al=mirrorRolls("photo",tn,fr0);held[tn]={tab:state.cur,k:"photo",alt:al||undefined};upNote("photo",tn,url)}
   save();if(eventView)render();else insertNow();
 }
@@ -1814,7 +1815,7 @@ function stopRec(keep){
 function addVideo(blob){
   if(state.cur==="events"&&!eventView){toast("Open an event with View to add a moment to it.");return}
   var cev=curEv();if(eventView&&!cev){toast("Open an event with View to add a moment to it.");return false}
-  if(cev){if(!evUploadOk(cev,"video"))return false;var tn2=Date.now(),num2=nextNum(),f2=ownVideo(blob,tn2,num2,"ev:"+cev.n);vput({t:tn2,num:num2,tab:"ev:"+cev.n,blob:blob});evTag(cev,f2);RCACHE={};save();render();return}
+  if(cev){if(!evUploadOk(cev,"video"))return false;var tn2=Date.now(),num2=nextNum(),f2=ownVideo(blob,tn2,num2,"ev:"+cev.n);vput({t:tn2,num:num2,tab:"ev:"+cev.n,blob:blob});evTag(cev,f2);evUp("video",tn2,blob,cev);RCACHE={};save();render();return}
   var tn=Date.now(),num=nextNum(),tab=cur().id,f=ownVideo(blob,tn,num,tab);
   vput({t:tn,num:num,tab:tab,blob:blob});
   markEdge();var al=mirrorRolls("video",tn,f);held[tn]={tab:state.cur,k:"video",alt:al||undefined};upNote("video",tn,blob);RCACHE={};
@@ -1960,9 +1961,9 @@ function evPhotoItems(ev){
   var g=EVG[ev.n];
   if(!g&&ev.ph){g=ev.ph.map(function(s,i){return{src:s,t:evT(ev,"p",i,evBase(ev)+(ev.ph.length-1-i)*7*60000)}});EVG[ev.n]=g}
   if(!g){g=genPhotos(ev);EVG[ev.n]=g}
-  return evShotsOf(ev).concat(g);
+  return evShotsOf(ev).concat(evRealFrames(ev,"photo"),g);
 }
-function evVideoItems(ev){var b=evBase(ev),own=ev.m?OWNV.filter(function(f){return f.evid===ev.n&&visMoment(f,ev.m)}):[];return own.concat(ev.v.map(function(k,i){return{k:k,t:evT(ev,"v",i,b+(ev.v.length-1-i)*11*60000)}}))}
+function evVideoItems(ev){var b=evBase(ev),own=ev.m?OWNV.filter(function(f){return f.evid===ev.n&&visMoment(f,ev.m)}):[];return own.concat(evRealFrames(ev,"video"),ev.v.map(function(k,i){return{k:k,t:evT(ev,"v",i,b+(ev.v.length-1-i)*11*60000)}}))}
 /* my own moments always show in Discover too (the ones taken or restored while in Rolls are not in the Discover strip itself) */
 function ownDisc(vd){
   var have={};
@@ -1988,7 +1989,7 @@ function enterEvent(ev,keep){
   if(searching)closeSearch();if(!keep&&!eventView)stash();lastEv=null;
   eventView=ev;state.cur="events";save();tabs();
   stage.classList.add("inevent");setTitle(ev.n);
-  pull=0;render();apply(false);evAfter(ev,keep);
+  pull=0;render();apply(false);evAfter(ev,keep);soEvLoad(ev,1);
 }
 function exitEvent(skipRender){
   if(!eventView)return;if(!skipRender){stash();lastEv=null}
@@ -4612,7 +4613,7 @@ function restricted(ev){return !!(ev&&ev.m&&!canView(ev.m,ME))}
 function isMod(m){return !!roleOf(m,ME)}
 function momentsOf(ev){
   var out=[],a=state.evShots[ev.n]||[];a.forEach(function(f){out.push(f)});
-  OWNV.forEach(function(f){if(f.evid===ev.n)out.push(f)});return out;
+  OWNV.forEach(function(f){if(f.evid===ev.n)out.push(f)});if(EVR[ev.n])EVR[ev.n].fr.forEach(function(f){out.push(f)});return out;
 }
 function visMoment(f,m){return !m||!m.pend[f.t]||isMod(m)}
 function evShotsOf(ev){var m=ev.m;return (state.evShots[ev.n]||[]).filter(function(f){return visMoment(f,m)})}
@@ -5279,7 +5280,7 @@ function pgModerate(ev){
       var r=mk("div","evper"),im;if(f.k!=null){im=mk("div","mthumb");im.style.display="grid";im.style.placeItems="center";im.innerHTML=ico("shot",22)}else{im=mk("img","mthumb");im.src=f.src;im.alt=""}r.appendChild(im);
       var t=mk("div","tx");t.appendChild(mk("b","",(f.me?"You":whoP(f.by).n)));t.appendChild(mk("small","",fmt(f.t)+" \u00b7 "+(f.k!=null?"Video":"Photo")));r.appendChild(t);
       var a=mk("div","acts");
-      if(m.pend[f.t]){var ap=mk("button","evbtn sm","Approve");ap.type="button";ap.onclick=function(){delete m.pend[f.t];save();RCACHE={};evRefresh()};a.appendChild(ap)}
+      if(m.pend[f.t]){var ap=mk("button","evbtn sm","Approve");ap.type="button";ap.onclick=function(){delete m.pend[f.t];save();RCACHE={};if(f.rid)evRpc(m,"event_moment_approve",{p_moment:f.rid},function(){soEvLoad(ev,1)});evRefresh()};a.appendChild(ap)}
       var rm=mk("button","evbtn sm red","Remove");rm.type="button";rm.onclick=function(){
         evConfirm("Remove this moment?","It\u2019s removed for everyone and can\u2019t be brought back.","Remove",function(){removeMoment(ev,f);evRefresh()},1)};a.appendChild(rm);r.appendChild(a);w.appendChild(r)});
   }});
@@ -5287,7 +5288,10 @@ function pgModerate(ev){
 function removeMoment(ev,f){
   var a=state.evShots[ev.n]||[],i=a.indexOf(f);if(i>-1)a.splice(i,1);
   for(var j=OWNV.length-1;j>=0;j--)if(OWNV[j]===f){try{URL.revokeObjectURL(VURL[f.k])}catch(e){}OWNV.splice(j,1);vdel(f.t)}
-  delete ev.m.pend[f.t];EVG[ev.n]=EVG[ev.n];RCACHE={};save();
+  delete ev.m.pend[f.t];EVG[ev.n]=EVG[ev.n];RCACHE={};
+  if(f.rid&&!f.me){var c=EVR[ev.n];if(c)c.fr=c.fr.filter(function(x){return x!==f});evRpc(ev.m,"event_moment_remove",{p_moment:f.rid},function(){soEvLoad(ev,1)})}
+  else if(f.me&&upRec()&&!DEMO)upDrop(f.t);
+  save();
 }
 function pgArchive(ev,fresh){
   var m=ev.m,pick=m.vis==="private"?"private":"public";
@@ -5638,6 +5642,48 @@ function runVerifyReal(pg,qr){
       if(strict)pg.steps[4]={st:"ok",t:NM[4],s:"Code accepted"};
       m.att[ME]={t:srv(),how:strict?"qr":"gps",revoked:0};save();evNote(m.n,"Attendance verified at %. You can add moments now.",m.host);
       pg.mode="ok";pg.render();evPullSoon();evCamSync()})})}
+
+/* ====================== events on the server (stage 4: moments) ====================== */
+var EVR={};
+function evRealFrames(ev,kind){var c=EVR[ev.n];if(!c)return[];return c.fr.filter(function(f){return (f.k!=null?"video":"photo")===kind&&visMoment(f,ev.m)})}
+function evLoadOwnT(ev,t){var a=state.evShots[ev.n]||[],i;for(i=0;i<a.length;i++)if(a[i].t===t)return true;for(i=0;i<OWNV.length;i++)if(OWNV[i].evid===ev.n&&OWNV[i].t===t)return true;return false}
+function soEvLoad(ev,force){var m=ev&&ev.m,r=upRec();if(!m||!m.sid||!r||DEMO)return;
+  var c=EVR[ev.n]||(EVR[ev.n]={fr:[],ids:{},t:0,busy:0,init:0});
+  if(c.busy||(!force&&Date.now()-c.t<2500))return;c.busy=1;
+  soCall("/rest/v1/rpc/event_moments",{method:"POST",body:{p_event:m.sid,p_limit:200}}).then(function(x){
+    if(!x.ok||!x.j||!x.j.map){c.busy=0;c.t=Date.now();return}
+    var rows=x.j,seen={},fresh=[],ch=false;rows.forEach(function(row){seen[row.id]=1});
+    var keep=c.fr.filter(function(f){return seen[f.rid]});if(keep.length!==c.fr.length){c.fr=keep;ch=true}
+    Object.keys(c.ids).forEach(function(id){if(!seen[id])delete c.ids[id]});
+    rows.forEach(function(row){var t=soTime(row.taken_at)||0;
+      if(row.status==="pending"){if(!m.pend[t]){m.pend[t]=1;ch=true}}else if(m.pend[t]){delete m.pend[t];ch=true}
+      if(c.ids[row.id])return;
+      if(row.owner===r.uid&&(evLoadOwnT(ev,t)||(state.up&&state.up.d&&state.up.d[t]&&state.up.d[t].id===row.id))){c.ids[row.id]=1;return}
+      fresh.push(row)});
+    function done(frs){
+      c.busy=0;c.t=Date.now();
+      frs.forEach(function(f){c.fr.push(f);ch=true});
+      if(!ch)return;RCACHE={};
+      var inView=eventView&&eventView===ev&&!eventView.roll&&!eventView.single;
+      if(inView){
+        var others=c.init?frs.filter(function(f){return !f.me}):[];
+        if(others.length){others.forEach(function(f){evArrive(ev,f)})}
+        else{var p0=pull;render();pull=p0;apply(false);updateNew()}
+      }
+      c.init=1;evSeeChange()}
+    if(!fresh.length){done([]);return}
+    var mine=fresh.filter(function(row){return row.owner===r.uid}),others=fresh.filter(function(row){return row.owner!==r.uid});
+    soBuild(others,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(frs){
+      others.forEach(function(row){c.ids[row.id]=1});
+      return soBuild(mine,function(){return ME}).then(function(mf){mine.forEach(function(row){c.ids[row.id]=1});mf.forEach(function(f){f.me=1;delete f.by});return frs.concat(mf)})}).then(done,function(){c.busy=0})},function(){c.busy=0})}
+/* a moment from someone else lands in the event strip you are watching: held above the slot, with the "new moments" pill (the same rules as Rolls) */
+function evArrive(ev,f){
+  warm(f);if(!heldN())markEdge();
+  held[f.t]={tab:"events",k:"photo",ev:ev.n};
+  insertNow()}
+function evUp(kind,t,data,ev){var m=ev&&ev.m;if(!upRec()||DEMO||!m||!m.sid)return;upNote(kind,t,data);var u=upSt();if(u.q[t]){u.q[t].ev=m.sid;save()}}
+setInterval(function(){if(document.hidden||!eventView||eventView.roll||eventView.single||!eventView.m||!eventView.m.sid)return;
+  var live=evState(eventView.m)==="live",c=EVR[eventView.n];if(!live&&c&&c.init&&Date.now()-c.t<30000)return;soEvLoad(eventView,false)},4000);
 /* my own events go up to the server (creating them, and every change I make as host) */
 function evPushSoon(){if(EVPT||!upRec())return;EVPT=setTimeout(function(){EVPT=0;evPushAll()},700)}
 function evCreateRemote(m){var r=upRec();if(!r||m._cb||m._nofix)return;m._cb=1;
@@ -5999,7 +6045,7 @@ function upNote(k,t,data){if(!upRec())return;var u=upSt();u.q[t]={id:upId(),k:k,
 function upLater(ms){clearTimeout(upTm);upTm=setTimeout(upSync,ms||60000)}
 function upBlob(t,j){
   var d=UPB[t];
-  if(!d&&j.k==="photo"){state.strips.forEach(function(s){s.frames.forEach(function(f){if(f.me&&f.t===+t&&f.src)d=f.src})})}
+  if(!d&&j.k==="photo"){state.strips.forEach(function(s){s.frames.forEach(function(f){if(f.me&&f.t===+t&&f.src)d=f.src})});Object.keys(state.evShots||{}).forEach(function(k){state.evShots[k].forEach(function(f){if(f.me&&f.t===+t&&f.src)d=f.src})})}
   if(typeof d==="string")return fetch(d).then(function(r){return r.blob()}).catch(function(){return null});
   if(d)return Promise.resolve(d);
   if(j.k==="video")return vdb().then(function(db){return new Promise(function(res){var q=db.transaction("v").objectStore("v").get(+t);q.onsuccess=function(){res(q.result&&q.result.blob||null)};q.onerror=function(){res(null)}})}).catch(function(){return null});
@@ -6029,9 +6075,10 @@ function upSync(){
       if(!b){delete u.q[t];delete UPB[t];done(false);return}
       var path=r.uid+"/"+j.id+"."+upExt(b,j.k),hh={apikey:H.apikey,Authorization:H.Authorization,"Content-Type":upMime(b,j.k)};
       function addRow(){
-        rmCall("/rest/v1/moments",{method:"POST",tok:tok,body:{id:j.id,owner:r.uid,kind:j.k,path:path,taken_at:new Date(+t).toISOString(),filter:j.f||null}}).then(function(y){
+        rmCall("/rest/v1/moments",{method:"POST",tok:tok,body:{id:j.id,owner:r.uid,kind:j.k,path:path,taken_at:new Date(+t).toISOString(),filter:j.f||null,event_id:j.ev||null}}).then(function(y){
           if(y.ok||y.status===409){u.d[t]={id:j.id,p:path};delete u.q[t];delete UPB[t];delete u.err;done(false);return}
           if(y.status===0||y.status>=500||y.status===401||y.status===429){done(true);return}
+          if(j.ev&&y.status>=400&&y.status<500&&y.status!==401&&y.status!==429){var em=(y.j&&(y.j.message||y.j.msg||y.j.error))||y.status;delete u.q[t];delete UPB[t];state.evNo=state.evNo||{};state.evNo[t]=1;try{fetch(RM.url+"/storage/v1/object/moments/"+path,{method:"DELETE",headers:H})}catch(e0){}toast("Couldn\u2019t add this moment to the event: "+String(em).slice(0,80));done(false);return}
           upFail(j,y.status,y.j&&(y.j.message||y.j.msg||y.j.error));done(!j.dead)})}
       fetch(RM.url+"/storage/v1/object/moments/"+path,{method:"POST",headers:hh,body:b}).then(function(x){
         if(x.ok||x.status===409){addRow();return}
@@ -6045,6 +6092,9 @@ function upBackfill(){
   function add(k,t){if(!t||seen[t]||u.q[t]||u.d[t]||(state.gone&&state.gone[t]))return;seen[t]=1;u.q[t]={id:upId(),k:k,n:0,f:""}}
   state.strips.forEach(function(s){s.frames.forEach(function(f){if(f.me&&f.src&&!f.evid)add("photo",f.t)})});
   OWNV.forEach(function(f){if(f.me&&!f.evid&&!/^ev:/.test(f.tab||""))add("video",f.t)});
+  function addEv(k,t,sid){if(!t||seen[t]||u.q[t]||u.d[t]||(state.gone&&state.gone[t])||(state.evNo&&state.evNo[t]))return;seen[t]=1;u.q[t]={id:upId(),k:k,n:0,f:"",ev:sid}}
+  if(!DEMO){Object.keys(state.evShots||{}).forEach(function(n){var m=EV2.m[n];if(!m||!m.sid)return;state.evShots[n].forEach(function(f){if(f.me&&f.src)addEv("photo",f.t,m.sid)})});
+    OWNV.forEach(function(f){var m=f.evid&&EV2.m[f.evid];if(m&&m.sid&&f.me)addEv("video",f.t,m.sid)})}
   Object.keys(u.q).forEach(function(k){u.q[k].n=0;delete u.q[k].dead});save()}
 function upLabel(){if(!upRec())return"Off";var u=upSt(),n=Object.keys(u.q).length;return n?(u.err?"Problem":"Waiting ("+n+")"):"Up to date"}
 function upSub(){var u=upSt();if(!upRec())return"Log in with a real account to back up your moments.";if(u.err&&Object.keys(u.q).length)return"Error "+u.err.s+": "+u.err.m;return""}
@@ -6181,7 +6231,7 @@ function soNotif(){var r=upRec();if(!r)return;
       var t=soTime(n.created_at)||Date.now();
       if(n.type==="react")addNotif({type:"react",h:P.h,rx:n.rx,ft:soIdT(n.moment_id)||(n.moment_t?soTime(n.moment_t):null),t:t,sid:n.id});
       else if(n.type==="request")addNotif({type:"req",h:P.h,t:t,sid:n.id});
-      else if(/^ev_/.test(n.type)){var EVM={ev_invite:"invited you to %.",ev_invite_yes:"accepted your invitation to %.",ev_invite_no:"declined your invitation to %.",ev_request:"requested access to %.",ev_approved:"approved your request to add moments to %.",ev_declined:"declined your request for %.",ev_revoked:"revoked your access to %.",ev_admin:"made you an admin of %.",ev_removed:"removed your access to %."};
+      else if(/^ev_/.test(n.type)){var EVM={ev_invite:"invited you to %.",ev_invite_yes:"accepted your invitation to %.",ev_invite_no:"declined your invitation to %.",ev_request:"requested access to %.",ev_approved:"approved your request to add moments to %.",ev_declined:"declined your request for %.",ev_revoked:"revoked your access to %.",ev_admin:"made you an admin of %.",ev_removed:"removed your access to %.",ev_mom_ok:"approved your moment in %.",ev_mom_no:"removed your moment from %."};
         if(n.event_name&&EVM[n.type]){addNotif({type:"ev",h:P.h,ev:n.event_name,msg:EVM[n.type],t:t,sid:n.id});evNew=1}}
       else if(n.type==="accepted"){state.pend=state.pend||{};delete state.pend[P.h];state.added[P.h]=1;delete SOR[P.uid];addNotif({type:"acc",h:P.h,t:t,sid:n.id})}
       else{gotAdd=1;addNotif({type:"add",h:P.h,t:t,sid:n.id})}});
@@ -6209,7 +6259,7 @@ var RT={ws:null,st:"off",hb:0,n:0,fails:0,tm:0,tk:0,ref:0,topic:"realtime:moment
 function rtSend(o){try{if(RT.ws&&RT.ws.readyState===1){o.ref=String(++RT.ref);RT.ws.send(JSON.stringify(o));return true}}catch(e){}return false}
 function rtLater(){clearTimeout(RT.tm);var d=Math.min(30000,1000*Math.pow(2,Math.min(RT.fails,5)));RT.fails++;RT.tm=setTimeout(rtOpen,d)}
 function rtClose(){clearInterval(RT.hb);clearInterval(RT.tk);var w=RT.ws;RT.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}RT.st="off"}
-function rtKick(table){clearTimeout(RT.kick[table]);RT.kick[table]=setTimeout(function(){if(table==="notifications")soNotif();else if(table==="moments")soLive()},150)}
+function rtKick(table){clearTimeout(RT.kick[table]);RT.kick[table]=setTimeout(function(){if(table==="notifications")soNotif();else if(table==="moments"){soLive();if(eventView&&!eventView.roll&&eventView.m&&eventView.m.sid)soEvLoad(eventView,1)}},150)}
 function rtOpen(){
   if(RT.ws)return;var r=upRec();if(!r)return;RT.st="connecting";
   rmToken(r).then(function(tok){
@@ -6462,6 +6512,10 @@ window.__evtest={srv:srv,state:function(n){return evState(EV2.m[n])},meta:functi
   view:function(n){var ev=evByName(n);return ev?canView(ev.m,ME):false},
   addPhoto:function(n,src){var ev=evByName(n);if(!ev||!evUploadOk(ev,"photo"))return false;var ea=state.evShots[n]||(state.evShots[n]=[]),f={src:src,t:Date.now(),me:1,num:nextNum()};evTag(ev,f);ea.unshift(f);save();return true},
   open:function(n){var ev=evByName(n);if(ev)openProfile(ev,true)},
+  dbg:function(){var ev=curEv();return [evOn,!!ev,ev&&canContrib(ev.m,ME),ev&&invState(ev.m,ME),ev&&ev.m.acc,ev&&evClosed(ev.m)]},
+  closeAll:function(){evCloseAll()},
+  enter:function(n){var ev=evByName(n);if(ev)enterEvent(ev)},
+  frames:function(n){var c=EVR[n];return c?c.fr.length:-1},
   tick:evTick};
 
 EVENTS.sort(function(a,b){return evBase(b)-evBase(a)});
