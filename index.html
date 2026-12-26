@@ -5429,7 +5429,7 @@ function openSettings(){
     stGroup(w,"Visibility",[
       stRow("lock","Private Roll",{right:S.priv?"On":"Off",fn:pgPrivate}),
       stRow("block","Blocked accounts",{right:String(Object.keys(state.blocked||{}).length),fn:openBlocked})]);
-    stGroup(w,"Backup",[stRow("doc","Moments backup",{noChev:1,right:upLabel(),sub:upSub()||null})]);     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
+    stGroup(w,"Backup",[stRow("doc","Moments backup",{noChev:1,right:upLabel(),sub:upSub()||null}),stRow("doc","Live updates",{noChev:1,right:rtLabel(),sub:upRec()?(RT.st==="on"?null:(RT.msg?"Live connection problem: "+RT.msg+". ":"")+"Updates still arrive every few seconds."):"Log in to get live updates."})]);     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
     stGroup(w,"Login",[stRow("out","Log out",{red:1,noChev:1,fn:function(){
       evConfirm("Log out?","You\u2019ll need to log in again to use MoMENT.","Log out",function(){var lr=myRec();if(lr&&lr.sess){rmCall("/auth/v1/logout",{method:"POST",tok:lr.sess.at,keep:true});delete lr.sess}AUTH.session=null;saveAuth();location.reload()},true)}})]);
     w.appendChild(mk("div","stv","MoMENT v0.9 (prototype)"));
@@ -5921,8 +5921,39 @@ function soLive(){var r=upRec();if(!r||document.hidden||SOF.busy)return;
     soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(frs){
       frs.forEach(function(f){var kind=f.k!=null?"video":"photo";SOF.ids[f.rid]=1;SOF.live[kind].unshift(f);state.unseen[kind]=(state.unseen[kind]||0)+1;RCACHE={};onArriveReal(f,kind)})})})}
 function soTick(){if(document.hidden||!upRec())return;soNotif();soLive()}
-setInterval(soTick,15000);document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(soTick,500)});
-setTimeout(soTick,10000);
+setInterval(function(){if(typeof RT!=="undefined"&&RT.st==="on"&&(RT.n=(RT.n+1)%4))return;soTick()},15000);document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(soTick,500)});
+setTimeout(soTick,2500);
+/* ---- Realtime (stage 2E): the server tells the app the moment something new happens ---- */
+var RT={ws:null,st:"off",hb:0,n:0,fails:0,tm:0,tk:0,ref:0,topic:"realtime:moment-live",kick:{}};
+function rtSend(o){try{if(RT.ws&&RT.ws.readyState===1){o.ref=String(++RT.ref);RT.ws.send(JSON.stringify(o));return true}}catch(e){}return false}
+function rtLater(){clearTimeout(RT.tm);var d=Math.min(30000,1000*Math.pow(2,Math.min(RT.fails,5)));RT.fails++;RT.tm=setTimeout(rtOpen,d)}
+function rtClose(){clearInterval(RT.hb);clearInterval(RT.tk);var w=RT.ws;RT.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}RT.st="off"}
+function rtKick(table){clearTimeout(RT.kick[table]);RT.kick[table]=setTimeout(function(){if(table==="notifications")soNotif();else if(table==="moments")soLive()},150)}
+function rtOpen(){
+  if(RT.ws)return;var r=upRec();if(!r)return;RT.st="connecting";
+  rmToken(r).then(function(tok){
+    if(!tok||RT.ws){if(!tok){RT.st="off";rtLater()}return}
+    var ws;try{ws=new WebSocket(RM.url.replace(/^http/,"ws")+"/realtime/v1/websocket?apikey="+encodeURIComponent(RM.key)+"&vsn=1.0.0")}catch(e){RT.st="off";rtLater();return}
+    RT.ws=ws;
+    ws.onopen=function(){
+      rtSend({topic:RT.topic,event:"phx_join",payload:{config:{broadcast:{ack:false,self:false},presence:{key:""},postgres_changes:[
+        {event:"INSERT",schema:"public",table:"notifications",filter:"recipient=eq."+r.uid},
+        {event:"INSERT",schema:"public",table:"moments"}],private:false},access_token:tok}});
+      clearInterval(RT.hb);RT.hb=setInterval(function(){rtSend({topic:"phoenix",event:"heartbeat",payload:{}})},25000);
+      clearInterval(RT.tk);RT.tk=setInterval(function(){var rr=upRec();if(!rr)return;rmToken(rr).then(function(t2){if(t2)rtSend({topic:RT.topic,event:"access_token",payload:{access_token:t2}})})},25*60000)};
+    ws.onmessage=function(m){var d;try{d=JSON.parse(m.data)}catch(e){return}
+      if(d.event==="phx_reply"&&d.topic===RT.topic){
+        if(d.payload&&d.payload.status==="ok"){RT.st="on";RT.fails=0;soTick()}   /* catch up on anything missed while it was off */
+        else{RT.st="error";rtClose();rtLater()}}
+      else if(d.event==="postgres_changes"){var dt=d.payload&&d.payload.data;if(dt&&dt.table)rtKick(dt.table)}
+      else if(d.event==="system"&&d.payload&&d.payload.status==="error"){RT.msg=String(d.payload.message||"").slice(0,120);RT.st="error";rtClose();rtLater()}
+      else if(d.event==="phx_error"||d.event==="phx_close"){rtClose();rtLater()}};
+    ws.onclose=ws.onerror=function(){if(RT.ws===ws){rtClose();rtLater()}}})}
+function rtLabel(){if(!upRec())return"Off";return RT.st==="on"?"On":RT.st==="connecting"?"Connecting":"Off"}
+document.addEventListener("visibilitychange",function(){if(!document.hidden){if(!RT.ws||RT.ws.readyState!==1){rtClose();rtOpen()}}});
+window.addEventListener("online",function(){rtClose();rtOpen()});
+setTimeout(rtOpen,1500);
+
 
 function soSign(paths){
   if(!paths.length)return Promise.resolve({});
