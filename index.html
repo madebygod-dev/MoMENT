@@ -4776,12 +4776,13 @@ function openCreate(){
     var lres=mk("div","evres");lres.style.display="none";wrap.appendChild(lres);var lnote=mk("p","evnote");wrap.appendChild(lnote);
     function lsearch(){
       var q=lq.value.trim().toLowerCase();F.loc=null;F.locTxt=lq.value.trim();lres.innerHTML="";
-      if(q.length>=2){var hits=LOCS.filter(function(l){return l.addr.toLowerCase().indexOf(q)>-1}).slice(0,5);
+      if(q.length>=2){evGeo(q,function(hits){if(lq.value.trim().toLowerCase()!==q)return;lres.innerHTML="";
         hits.forEach(function(l){var bt=ih("button","",ico("pin",18)+"<span></span>");bt.lastChild.textContent=l.addr;bt.type="button";bt.onclick=function(){F.loc=l;F.locTxt=l.addr;lq.value=l.addr;lres.style.display="none";sync()};lres.appendChild(bt)});
-        if(!hits.length){var nb=mk("button","","No matches in the demo address list. Try \u201cSan Juan\u201d.");nb.type="button";nb.disabled=true;lres.appendChild(nb)}
-        lres.style.display=lres.children.length?"":"none"}else lres.style.display="none";sync();
+        if(!hits.length){var nb=mk("button","",DEMO?"No matches in the demo address list. Try \u201cSan Juan\u201d.":"No places found. Try a street and city.");nb.type="button";nb.disabled=true;lres.appendChild(nb)}
+        lres.style.display=lres.children.length?"":"none"})}else lres.style.display="none";sync();
     }
     lq.oninput=lsearch;
+    if(!DEMO){var hb=mk("button","evbtn sec","Use my current location");hb.type="button";hb.style.marginTop="8px";hb.onclick=function(){evHere(function(l){F.loc=l;F.locTxt=l.addr;lq.value=l.addr;lres.style.display="none";sync()})};wrap.appendChild(hb)}
     /* visibility */
     wrap.appendChild(mk("label","evl","Event visibility"));
     var vr=mk("div");wrap.appendChild(vr);
@@ -5021,13 +5022,20 @@ function openVerify(ev){
   var names=["Location permission","Recent and accurate location","Inside the check-in area","Event is live"];if(m.ver==="strict")names.push("Host QR code");
   P.build=function(b,pg){
     var w=mk("div");b.appendChild(w);
-    w.appendChild(mk("p","evnote","Prototype: your location is simulated. A real app checks this on a server."));
+    if(DEMO)w.appendChild(mk("p","evnote","Prototype: your location is simulated. A real app checks this on a server."));
     names.forEach(function(nm,i){var s=pg.steps[i]||{st:"wait"};var r=mk("div","vstep "+s.st);r.appendChild(mk("span","vi",s.st==="ok"?"\u2713":s.st==="bad"?"\u2715":""));var t=mk("div");t.appendChild(document.createTextNode(s.t||nm));if(s.s)t.appendChild(mk("small","",s.s));r.appendChild(t);w.appendChild(r)});
     if(pg.mode==="fail"){
       var r1=mk("button","evbtn","Try again");r1.type="button";r1.onclick=function(){runVerify(pg)};w.appendChild(r1);
       var r2=mk("button","evbtn sec","Ask the host for help");r2.type="button";r2.onclick=function(){toast("Message sent to the host");};w.appendChild(r2);
     }
-    if(pg.mode==="qr"){
+    if(pg.mode==="qr"&&!DEMO){
+      w.appendChild(mk("label","evl","Enter the host\u2019s code"));
+      w.appendChild(mk("p","evnote","Strict check-in needs the temporary code the host shows at the venue. Scan its QR with your phone camera, or type the code below. It changes every 30 seconds. The host can also check you in in person."));
+      if(pg.qrMsg)w.appendChild(mk("p","evhint bad",pg.qrMsg));
+      var ci=mk("input","evin");ci.type="text";ci.placeholder="Code";ci.autocomplete="off";ci.autocapitalize="characters";ci.maxLength=20;w.appendChild(ci);
+      var cb2=mk("button","evbtn","Check in");cb2.type="button";cb2.onclick=function(){var v=ci.value.trim();if(!v){toast("Enter the code first.");return}runVerifyReal(pg,v)};w.appendChild(cb2);
+    }
+    if(pg.mode==="qr"&&DEMO){
       w.appendChild(mk("label","evl","Scan the host\u2019s code"));
       w.appendChild(mk("p","evnote","Strict check-in needs the temporary QR code the host shows at the venue (it refreshes every 30 seconds and works once per person), or the host can check you in in person. Real camera scanning isn\u2019t built yet, so use these to test:"));
       if(pg.qrMsg)w.appendChild(mk("p","evhint bad",pg.qrMsg));
@@ -5045,6 +5053,7 @@ function openVerify(ev){
   evPush(P);runVerify(P);
 }
 function runVerify(pg){
+  if(!DEMO&&pg.ev.m.sid){runVerifyReal(pg);return}
   var m=pg.ev.m,res=verifyChecks(m),i=0;pg.mode="run";pg.steps=[];pg.qrMsg="";pg.render();
   pg.timers.forEach(clearTimeout);
   function step(){
@@ -5111,7 +5120,8 @@ function pgEdit(ev){
     var nm=mk("input","evin");nm.value=ev.n;nm.disabled=true;w.appendChild(field("Event name",nm));w.appendChild(mk("p","evnote","The name can\u2019t change after the event is created."));
     var ds=mk("textarea","evin");ds.rows=3;ds.maxLength=300;ds.value=D.desc;ds.oninput=function(){D.desc=ds.value};w.appendChild(field("Description",ds));
     var lq=mk("input","evin");lq.placeholder="Search address or location";lq.value=D.locTxt;var lr=mk("div","evres");lr.style.display="none";w.appendChild(field("Location",lq));w.appendChild(lr);
-    lq.oninput=function(){var q=lq.value.trim().toLowerCase();D.locTxt=lq.value.trim();D.loc=m.acc==="location"?D.loc:null;lr.innerHTML="";if(q.length>=2)LOCS.filter(function(l){return l.addr.toLowerCase().indexOf(q)>-1}).slice(0,5).forEach(function(l){var bt=ih("button","",ico("pin",18)+"<span></span>");bt.lastChild.textContent=l.addr;bt.type="button";bt.onclick=function(){D.loc=l;D.locTxt=l.addr;lq.value=l.addr;lr.style.display="none"};lr.appendChild(bt)});lr.style.display=lr.children.length?"":"none"};
+    lq.oninput=function(){var q=lq.value.trim().toLowerCase();D.locTxt=lq.value.trim();D.loc=m.acc==="location"?D.loc:null;lr.innerHTML="";if(q.length>=2)evGeo(q,function(hits){if(lq.value.trim().toLowerCase()!==q)return;lr.innerHTML="";hits.forEach(function(l){var bt=ih("button","",ico("pin",18)+"<span></span>");bt.lastChild.textContent=l.addr;bt.type="button";bt.onclick=function(){D.loc=l;D.locTxt=l.addr;lq.value=l.addr;lr.style.display="none"};lr.appendChild(bt)});lr.style.display=lr.children.length?"":"none"});else lr.style.display="none"};
+    if(!DEMO){var hb=mk("button","evbtn sec","Use my current location");hb.type="button";hb.onclick=function(){evHere(function(l){D.loc=l;D.locTxt=l.addr;lq.value=l.addr;lr.style.display="none"})};w.appendChild(hb)}
     if(m.acc==="location")w.appendChild(mk("p","evnote","Location Verified events need a venue picked from the list."));
     var sv=mk("button","evbtn","Save");sv.type="button";sv.onclick=function(){
       if(m.acc==="location"&&!D.loc){toast("Pick a venue from the list.");return}
@@ -5174,8 +5184,10 @@ function pgAttendance(ev){
     w.appendChild(mk("p","evnote",attCount(m)+" verified attendee"+(attCount(m)===1?"":"s")+(m.base&&m.base.att?" ("+m.base.att+" earlier demo check-ins aren\u2019t listed)":"")+". Only hosts and admins see this list."));
     var ks=Object.keys(m.att);if(!ks.length)w.appendChild(mk("div","evempty","No check-ins yet."));
     ks.sort(function(a,c){return m.att[c].t-m.att[a].t}).forEach(function(u){var a=m.att[u],ac=[];
-      if(!a.revoked&&evState(m)==="live")ac.push(["Revoke",function(){a.revoked=1;save();evRefresh()},"red"]);
+      if(!a.revoked&&evState(m)==="live")ac.push(["Revoke",function(){a.revoked=1;save();evRpc(m,"event_attendance_revoke",{p_event:m.sid,p_uid:evUid(u)});evRefresh()},"red"]);
       w.appendChild(person(u,fdt(a.t)+" \u00b7 "+(a.how==="qr"?"QR":a.how==="host"?"Host check-in":"Location"),ac,a.revoked?["Revoked","r"]:["Verified","g"]))});
+    if(!DEMO&&m.sid&&m.acc==="location"&&evState(m)==="live"){w.appendChild(mk("label","evl","Check someone in"));w.appendChild(mk("p","evnote","For people who are here but can\u2019t check in on their own."));
+      evPickList(w,function(h){return h===ME||h===m.host||(m.att[h]&&!m.att[h].revoked)||m.blocked[h]},"Check in",function(h){m.att[h]={t:srv(),how:"host",revoked:0};save();evRpc(m,"event_checkin_host",{p_event:m.sid,p_uid:evUid(h)});evRefresh()})}
   }});
 }
 function pgContributors(ev){
@@ -5186,7 +5198,7 @@ function pgContributors(ev){
     ks.forEach(function(u){
       var has=(m.acc==="invite"&&m.inv[u]&&m.inv[u].st==="accepted")||(m.acc==="approval"&&m.req[u]==="approved")||(m.acc==="location"&&attOk(m,u)),ac=[];
       if(has&&evState(m)==="live"&&u!==m.host)ac.push(["Revoke",function(){
-        if(m.acc==="invite"){m.inv[u].st="revoked";evRpc(m,"event_invite_revoke",{p_event:m.sid,p_uid:evUid(u)})}else if(m.acc==="approval"){m.req[u]="revoked";evRpc(m,"event_decide",{p_event:m.sid,p_uid:evUid(u),p_decision:"revoked"})}else m.att[u].revoked=1;save();evRefresh()},"red"]);
+        if(m.acc==="invite"){m.inv[u].st="revoked";evRpc(m,"event_invite_revoke",{p_event:m.sid,p_uid:evUid(u)})}else if(m.acc==="approval"){m.req[u]="revoked";evRpc(m,"event_decide",{p_event:m.sid,p_uid:evUid(u),p_decision:"revoked"})}else{m.att[u].revoked=1;evRpc(m,"event_attendance_revoke",{p_event:m.sid,p_uid:evUid(u)})}save();evRefresh()},"red"]);
       w.appendChild(person(u,(cnt[u]||0)+" moment"+((cnt[u]||0)===1?"":"s"),ac,u===m.host?["Host","b"]:roleOf(m,u)?["Admin","b"]:has?["Access","g"]:["",""]))});
   }});
 }
@@ -5246,10 +5258,17 @@ function pgQR(ev){
     if(evState(m)!=="live"){w.appendChild(mk("div","evempty","QR codes are only available while the event is live."));return}
     w.appendChild(mk("p","evnote","Show this code at the venue. It refreshes every 30 seconds and each person can use a code once. Prototype: the code is made on this phone. A real app makes and checks it on a server."));
     var box=mk("div","qrbox");w.appendChild(box);var bar=mk("div","qrbar"),bi=mk("i");bar.appendChild(bi);w.appendChild(bar);var tx=mk("p","evhint");w.appendChild(tx);
+    if(!DEMO&&m.sid){
+      pg.upd=function(){if(pg.busy)return;pg.busy=1;soCall("/rest/v1/rpc/event_qr",{method:"POST",body:{p_event:m.sid}}).then(function(x){pg.busy=0;
+        if(!x.ok){tx.textContent=evErrMsg(x);return}pg.tok=x.j.tok;pg.exp=Date.now()+x.j.left_ms;
+        var q=qrcode(0,"M");q.addData(location.origin+location.pathname+"?ci="+m.sid+"&t="+encodeURIComponent(x.j.tok));q.make();box.innerHTML=q.createSvgTag(6,0)})};
+      pg.upd();return}
     pg.upd=function(){var tk=qrTok(m),q=qrcode(0,"M");q.addData("moment://checkin/"+encodeURIComponent(m.n)+"/"+tk);q.make();box.innerHTML=q.createSvgTag(6,0);pg.tok=tk;
       var left=30000-(srv()%30000);bi.style.width=(left/300)+"%";tx.textContent="Code "+tk+" \u00b7 refreshes in "+Math.ceil(left/1000)+"s"};
     pg.upd();
-  },tick:function(pg){if(evState(m)!=="live"){pg.render();return}var tk=qrTok(m);if(tk!==pg.tok)pg.upd();else{var left=30000-(srv()%30000);pg.body.querySelector(".qrbar i").style.width=(left/300)+"%";pg.body.querySelector(".evhint").textContent="Code "+tk+" \u00b7 refreshes in "+Math.ceil(left/1000)+"s"}}});
+  },tick:function(pg){if(evState(m)!=="live"){pg.render();return}
+    if(!DEMO&&m.sid){var left=pg.exp?pg.exp-Date.now():0;if(left<=300){pg.upd();return}var i=pg.body.querySelector(".qrbar i"),t=pg.body.querySelector(".evhint");if(i)i.style.width=(left/300)+"%";if(t)t.textContent="Code "+pg.tok+" \u00b7 refreshes in "+Math.ceil(left/1000)+"s";return}
+    var tk=qrTok(m);if(tk!==pg.tok)pg.upd();else{var left=30000-(srv()%30000);pg.body.querySelector(".qrbar i").style.width=(left/300)+"%";pg.body.querySelector(".evhint").textContent="Code "+tk+" \u00b7 refreshes in "+Math.ceil(left/1000)+"s"}}});
 }
 function pgModerate(ev){
   var m=ev.m;evPush({title:"Moderate moments",build:function(b,pg){
@@ -5531,7 +5550,7 @@ function evPull(force){var r=upRec();if(!r||EVS.busy)return;if(!force&&Date.now(
     EVS.busy=0;if(!x.ok||!x.j||!x.j.map)return;EVS.t=Date.now();
     var seen={},ch=false;x.j.forEach(function(row){seen[row.id]=1;if(evMerge(row))ch=true});
     EV2.list.slice().forEach(function(n){var m=EV2.m[n];if(m&&m.sid&&!seen[m.sid]&&!m._cb){evDrop(n);ch=true}});
-    if(ch){save();evSeeChange()}evPeoplePull()},function(){EVS.busy=0})}
+    if(ch){save();evSeeChange()}evPeoplePull();evHandleCi()},function(){EVS.busy=0})}
 
 /* ====================== events on the server (stage 2: invitations, requests, co-hosts, removals) ====================== */
 function evUid(u){var r=upRec();if(!r)return null;return u===ME?r.uid:(REAL[u]&&REAL[u].uid)||null}
@@ -5549,7 +5568,7 @@ function evPeoplePull(){var r=upRec();if(!r)return;
         if(row.req)req[h]=row.req;if(row.blocked)blk[h]=1;if(row.admin)adm.push(h)});
       var a=JSON.stringify([inv,req,blk,adm]),b=JSON.stringify([m.inv,m.req,m.blocked,m.admins]);
       if(a!==b){m.inv=inv;m.req=req;m.blocked=blk;m.admins=adm;ch=true}});
-    if(ch){save();evSeeChange()}})}
+    if(ch){save();evSeeChange()}evAttPull()})}
 function evPullSoon(){EVS.t=0;if(EVS.busy){setTimeout(evPullSoon,700)}else evPull(1)}
 /* ask the server to do it; the server's answer decides, so I refresh from it either way */
 function evRpc(m,fn,body,ok){if(!upRec()||!m||!m.sid)return;
@@ -5563,6 +5582,62 @@ function evPeople(){if(DEMO)return PEOPLE;var out=[],seen={};Object.keys(state.a
 function evFind(q,cb){q=q.trim().replace(/^@/,"");if(DEMO||q.length<2||!upRec())return;
   soCall("/rest/v1/rpc/search_profiles",{method:"POST",body:{q:q}}).then(function(r){
     if(!r.ok||!r.j||!r.j.map)return;r.j.forEach(function(row){var P=soPerson(row);if(P&&EVF.indexOf(P.h)<0)EVF.push(P.h)});cb()})}
+
+/* ====================== events on the server (stage 3: check-in) ====================== */
+function evCiParse(){try{var u=new URLSearchParams(location.search),id=u.get("ci"),t=u.get("t");
+  if(id&&/^[0-9a-f-]{36}$/i.test(id)){localStorage.setItem("moment-ci",JSON.stringify({id:id,t:String(t||"").slice(0,24),at:Date.now()}));history.replaceState(null,"",location.pathname)}}catch(e){}}
+evCiParse();
+function geoRead(cb){
+  if(!navigator.geolocation){cb({err:"Location isn\u2019t available on this device."});return}
+  navigator.geolocation.getCurrentPosition(function(p){cb({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,age:Math.max(0,(Date.now()-p.timestamp)/1000)})},
+    function(e){cb({err:e.code===1?"Location is turned off for MoMENT. Allow it in your phone settings, then try again.":"Couldn\u2019t read your location. Try again outside or with precise location on."})},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+function evErrMsg(x){return String((x.j&&(x.j.message||x.j.error))||(x.status===0?"No connection.":"Something went wrong")).replace(/^E\d\|/,"").slice(0,140)}
+/* a QR link opened in the app: check in with the code in it */
+function evHandleCi(){var r=upRec();if(!r)return;var s;try{s=JSON.parse(localStorage.getItem("moment-ci")||"null")}catch(e){s=null}
+  if(!s)return;try{localStorage.removeItem("moment-ci")}catch(e){}
+  if(Date.now()-s.at>1800000)return;toast("Checking you in\u2026");
+  geoRead(function(g){if(g.err){toast(g.err);return}
+    soCall("/rest/v1/rpc/event_checkin",{method:"POST",body:{p_event:s.id,p_lat:g.lat,p_lng:g.lng,p_acc:g.acc,p_age_s:g.age,p_qr:s.t||null,p_dry:false}}).then(function(x){
+      if(x.ok){toast("You\u2019re checked in");evPullSoon()}else toast(evErrMsg(x))})})}
+/* finding a place: the real address search (OpenStreetMap), or the sample list in the demo */
+function evGeo(q,cb){if(DEMO){cb(LOCS.filter(function(l){return l.addr.toLowerCase().indexOf(q)>-1}).slice(0,5));return}
+  clearTimeout(evGeo.tm);evGeo.tm=setTimeout(function(){
+    fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=en&q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(a){
+      cb((a||[]).map(function(o){return{addr:String(o.display_name||"").slice(0,150),lat:+o.lat,lng:+o.lon}}).filter(function(l){return l.addr&&isFinite(l.lat)&&isFinite(l.lng)}))}).catch(function(){cb([])})},500)}
+function evHere(cb){geoRead(function(g){if(g.err){toast(g.err);return}
+  var done=function(a){cb({addr:a,lat:g.lat,lng:g.lng})};
+  fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=en&lat="+g.lat+"&lon="+g.lng).then(function(r){return r.json()}).then(function(o){done(String((o&&o.display_name)||"My current location").slice(0,150))}).catch(function(){done("My current location")})})}
+function evAttPull(){var r=upRec();if(!r)return;
+  soCall("/rest/v1/event_attendance?select=*,p:profiles!event_attendance_uid_fkey(username,display_name,avatar_url)&limit=2000",{}).then(function(x){
+    if(!x.ok||!x.j||!x.j.map)return;var by={},ch=false;x.j.forEach(function(row){(by[row.event_id]=by[row.event_id]||[]).push(row)});
+    Object.keys(EVSK).forEach(function(sid){var m=EV2.m[EVSK[sid]];if(!m)return;var att={};
+      (by[sid]||[]).forEach(function(row){var me=row.uid===r.uid,h=me?ME:(row.p&&row.p.username);if(!h)return;
+        if(!me)soPerson({id:row.uid,username:row.p.username,display_name:row.p.display_name,avatar_url:row.p.avatar_url});
+        att[h]={t:soTime(row.at),how:row.how,revoked:row.revoked?1:0}});
+      if(JSON.stringify(att)!==JSON.stringify(m.att)){m.att=att;ch=true}});
+    if(ch){save();evSeeChange();evCamSync()}})}
+function evPickList(w,skip,label,fn){var sq=mk("input","evin");sq.type="text";sq.placeholder="Find someone by name or @username";sq.autocomplete="off";w.appendChild(sq);var lst=mk("div");w.appendChild(lst);
+  function drawL(){lst.innerHTML="";var q=sq.value.trim().toLowerCase().replace(/^@/,"");
+    var pl=evPeople().filter(function(p){return !skip(p.h)&&(!q||p.n.toLowerCase().indexOf(q)>-1||p.h.indexOf(q)>-1)}).slice(0,12);
+    if(!pl.length)lst.appendChild(mk("div","evempty","Add people to your Roll, or search for them above."));
+    pl.forEach(function(p){lst.appendChild(person(p.h,"",[[label,function(){fn(p.h)}]]))})}
+  sq.oninput=function(){drawL();clearTimeout(sq.tm);sq.tm=setTimeout(function(){evFind(sq.value,drawL)},350)};drawL()}
+function runVerifyReal(pg,qr){
+  var m=pg.ev.m,NM=["Location permission","Recent and accurate location","Inside the check-in area","Event is live","Host QR code"];
+  pg.mode="run";pg.steps=[];pg.qrMsg="";pg.timers.forEach(clearTimeout);pg.steps[0]={st:"run"};pg.render();
+  function bad(i,msg){for(var k=0;k<i;k++)pg.steps[k]={st:"ok",t:NM[k],s:pg.steps[k]&&pg.steps[k].s};pg.steps[i]={st:"bad",t:NM[i],s:msg};if(i===4){pg.qrMsg=msg;pg.mode="qr"}else pg.mode="fail";pg.render()}
+  geoRead(function(g){
+    if(g.err){bad(0,g.err);return}
+    pg.steps[0]={st:"ok",t:NM[0],s:"Allowed"};pg.steps[1]={st:"run"};pg.render();
+    var strict=m.ver==="strict";
+    soCall("/rest/v1/rpc/event_checkin",{method:"POST",body:{p_event:m.sid,p_lat:g.lat,p_lng:g.lng,p_acc:g.acc,p_age_s:g.age,p_qr:qr||null,p_dry:strict&&!qr}}).then(function(x){
+      if(!x.ok){var raw=String((x.j&&(x.j.message||x.j.error))||""),mm=/^E(\d)\|/.exec(raw),i=mm?(+mm[1])-1:3;bad(i,evErrMsg(x));return}
+      var d=x.j&&x.j.distance!=null?x.j.distance:0;
+      pg.steps[1]={st:"ok",t:NM[1],s:"Within "+Math.round(g.acc)+" m, just now"};pg.steps[2]={st:"ok",t:NM[2],s:"About "+d+" m from the venue (limit "+m.radius+" m)"};pg.steps[3]={st:"ok",t:NM[3],s:"Check-in is open"};
+      if(x.j&&x.j.need_qr){pg.steps[4]={st:"wait",s:"Waiting for the code"};pg.mode="qr";pg.render();return}
+      if(strict)pg.steps[4]={st:"ok",t:NM[4],s:"Code accepted"};
+      m.att[ME]={t:srv(),how:strict?"qr":"gps",revoked:0};save();evNote(m.n,"Attendance verified at %. You can add moments now.",m.host);
+      pg.mode="ok";pg.render();evPullSoon();evCamSync()})})}
 /* my own events go up to the server (creating them, and every change I make as host) */
 function evPushSoon(){if(EVPT||!upRec())return;EVPT=setTimeout(function(){EVPT=0;evPushAll()},700)}
 function evCreateRemote(m){var r=upRec();if(!r||m._cb||m._nofix)return;m._cb=1;
