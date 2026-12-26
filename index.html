@@ -86,6 +86,10 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .edge{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:9px 1px 5px;font-size:8.5px;letter-spacing:.09em;color:var(--blue);text-transform:uppercase}
 .edge span:last-child{text-align:right}
 .edge .u{text-transform:none;letter-spacing:.03em;font-size:10px;font-weight:700}
+.edge.evt{grid-template-columns:minmax(0,1fr) auto minmax(0,.55fr)}
+.edge.evt .u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edge .evin{all:unset;margin-left:.45em;cursor:pointer;font:inherit;font-weight:500;opacity:.9;text-decoration:underline;text-decoration-color:rgba(120,160,230,.5);text-underline-offset:2px;-webkit-tap-highlight-color:transparent}
+.edge .evin b{font-weight:700}
 .fr img,.fr video{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;background:#888}
 .fr video{background:#000}
 .end{margin:16px 0 6px;text-align:center;font:500 12px system-ui,sans-serif;color:#77756f}
@@ -919,7 +923,7 @@ function ruser(f,key){return f.me?"@you":f.by?"@"+f.by:"@"+rperson(key).h}
 function rnum(f,key){return f.me?(f.num||state.myCount||1):f.by?f.num:1+((rhash(key)>>>13)%rperson(key).c)}
 function nextNum(){var n=Math.max(myTotal()+1,(state.lastNum||0)+1);state.lastNum=n;state.myCount=n;return n}
 function buildBadge(f,key){
-  var rid=fRid(f),sv=rid&&RXS[rid],c=(f.me||f.real)?[0,0,0,0,0]:rcounts(key),mine=state.reacts[key];if(sv)c=sv.slice();if(f.by){var ag=Math.min(1,(Date.now()-f.t)/2400000);c=c.map(function(v){return Math.floor(v*ag)})}var lg=(!sv&&(f.me||f.by===MEP.h))?state.rxlog[f.t]:null;if(lg)c=c.map(function(v,i){return v+(lg[i]||0)});if(mine!=null&&!sv)c[mine]+=1;
+  var rid=fRid(f),sv=rid&&RXS[rid],c=(f.me||f.real)?[0,0,0,0,0]:rcounts(key),mine=state.reacts[key];if(sv)c=sv.slice();if(f.by&&!sv&&!f.real){var ag=Math.min(1,(Date.now()-f.t)/2400000);c=c.map(function(v){return Math.floor(v*ag)})}var lg=(!sv&&(f.me||f.by===MEP.h))?state.rxlog[f.t]:null;if(lg)c=c.map(function(v,i){return v+(lg[i]||0)});if(mine!=null&&!sv)c[mine]+=1;
   var idx=[0,1,2,3,4].filter(function(i){return c[i]>0}).sort(function(x,y){return ((y===mine)-(x===mine))||(c[y]-c[x])||(x-y)}).slice(0,5);
   if(!idx.length)return null;
   var b=el("div");b.className="rxb";
@@ -1154,7 +1158,11 @@ function mkFrame(f,isNew){
     var d=el("div");d.className="fr"+(isNew?" nw":"");if(freshT&&f.t===freshT)d.classList.add("fresh");
     var e=el("div");e.className="edge";
     if(f.ev){e.appendChild(el("span",f.ev.n));e.appendChild(el("span",restricted(f.ev)?"Private event":evTotal(f.ev)+" moments"));e.appendChild(el("span",evStamp(f.ev)))}
-    else{var us=el("span",ruser(f,rkey(f)));us.className="u";e.appendChild(us);e.appendChild(el("span",String(rnum(f,rkey(f)))));e.appendChild(el("span",fmt(f.t)))}
+    else{var us=el("span",ruser(f,rkey(f)));us.className="u";
+      var evNm=f.evn||f.evid,evO=evNm&&evByName(evNm);
+      if(evO){e.classList.add("evt");var eb=el("button");eb.type="button";eb.className="evin";eb.setAttribute("aria-label","Open event "+evNm);eb.appendChild(document.createTextNode("in "));eb.appendChild(el("b",evNm));
+        eb.addEventListener("pointerdown",function(x){x.stopPropagation()});eb.onclick=function(x){x.stopPropagation();openProfile(evO,true)};us.appendChild(eb)}
+      e.appendChild(us);e.appendChild(el("span",String(rnum(f,rkey(f)))));e.appendChild(el("span",fmt(f.t)))}
     var im;if(f.k!=null){im=el("video");im.muted=true;im.loop=true;im.playsInline=true;im.setAttribute("playsinline","");im.setAttribute("muted","");im.preload="none";im.dataset.k=f.k;im.dataset.t="0.001";if(vobs)vobs.observe(im);if(vload)vload.observe(im)}else{im=el("img");im.src=f.src||pool()[f.pi];im.alt="Moment from "+fmt(f.t)}
     d.appendChild(e);
     styleMedia(im,f);
@@ -5683,7 +5691,7 @@ function soEvLoad(ev,force){var m=ev&&ev.m,r=upRec();if(!m||!m.sid||!r||DEMO)ret
       fresh.push(row)});
     function done(frs){
       c.busy=0;c.t=Date.now();
-      frs.forEach(function(f){c.fr.push(f);ch=true});
+      frs.forEach(function(f){f.evn=ev.n;c.fr.push(f);ch=true});
       if(!ch)return;RCACHE={};
       var inView=eventView&&eventView===ev&&!eventView.roll&&!eventView.single;
       if(inView){
