@@ -5454,7 +5454,7 @@ function openSettings(){
     stGroup(w,"Account",[stRow("user","Account",{fn:pgAccount})]);
     stGroup(w,"Visibility",[
       stRow("lock","Private Roll",{right:S.priv?"On":"Off",fn:pgPrivate}),
-      stRow("user","Roll requests",{fn:pgRequests}),
+      stRow("user","Roll requests",{fn:pgRollRequests}),
       stRow("block","Blocked accounts",{right:String(Object.keys(state.blocked||{}).length),fn:openBlocked})]);
     stGroup(w,"Backup",[stRow("doc","Moments backup",{noChev:1,right:upLabel(),sub:upSub()||null}),stRow("doc","Live updates",{noChev:1,right:rtLabel(),sub:upRec()?(RT.st==="on"?null:(RT.msg?"Live connection problem: "+RT.msg+". ":"")+"Updates still arrive every few seconds."):"Log in to get live updates."})]);     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
     stGroup(w,"Login",[stRow("out","Log out",{red:1,noChev:1,fn:function(){
@@ -5478,7 +5478,7 @@ function soPushPrivate(){var r=upRec();if(!r)return;var S=SET();if(!S.pdirty)ret
 function soAnswer(P,accept,cb){
   soCall("/rest/v1/rpc/"+(accept?"approve_roll":"decline_roll"),{method:"POST",body:{who:P.uid}}).then(function(x){
     if(x.ok){var r=upRec();if(r&&accept)soCounts(r.uid,null);cb(true)}else cb(false)})}
-function pgRequests(){
+function pgRollRequests(){
   evPush({title:"Roll requests",build:function(b,pg){
     var w=mk("div");b.appendChild(w);w.appendChild(mk("div","evempty","Loading..."));
     soCall("/rest/v1/rpc/my_requests",{method:"POST",body:{}}).then(function(x){
