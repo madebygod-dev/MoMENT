@@ -868,7 +868,7 @@ if(DEMO&&!state.strips.some(function(s){return s.frames.length})){
   state.strips.forEach(function(s,si){order[si].forEach(function(k,i){s.frames.push({src:SAMPLES[k],t:now-(i+1)*47*60000-si*3600000})})});
 }
 function cur(){return state.strips.filter(function(s){return s.id===state.cur})[0]}
-var wiped=false;function save(){if(wiped)return;state.lastVisit=Date.now();try{syncAcct()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var wiped=false;function save(){if(wiped)return;state.lastVisit=Date.now();try{syncAcct()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(typeof evPushSoon==="function")evPushSoon()}
 function fmt(t){return new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
 function el(tag,txt){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e}
 
@@ -892,7 +892,7 @@ function tabs(){
       else if(s.id==="events"&&state.cur!=="events")reEv=lastEv;
       state.cur=s.id;save();tabs();pull=0;
       if(reEv)enterEvent(reEv,true);else render();
-      restorePull();apply(false);updateNew();if(searching)updateSearch();if(typeof soRxLoad==="function")setTimeout(function(){soRxLoad(1)},500)};
+      restorePull();apply(false);updateNew();if(searching)updateSearch();if(typeof soRxLoad==="function")setTimeout(function(){soRxLoad(1)},500);if(s.id==="events"&&typeof evPull==="function")evPull(1)};
     
     t.appendChild(b);
   });
@@ -5469,10 +5469,82 @@ function soDeleteAccount(){var r=upRec();if(!r)return Promise.resolve({ok:true})
     var paths=x.j.map(function(o){return o.path}),jobs=[];
     for(var i=0;i<paths.length;i+=100)jobs.push(soCall("/storage/v1/object/moments",{method:"DELETE",body:{prefixes:paths.slice(i,i+100)}}));
     jobs.push(soCall("/storage/v1/object/avatars",{method:"DELETE",body:{prefixes:[r.uid+"/avatar.jpg"]}}));
-    return Promise.all(jobs).then(function(rs){
+    return soCall("/rest/v1/events?host=eq."+r.uid+"&select=cover_path&limit=200",{}).then(function(ev){
+      var cp=(ev.ok&&ev.j&&ev.j.map?ev.j:[]).map(function(o){return o.cover_path}).filter(Boolean);
+      if(cp.length)jobs.push(soCall("/storage/v1/object/event-covers",{method:"DELETE",body:{prefixes:cp}}));
+    return Promise.all(jobs)}).then(function(rs){
       var off=rs.some(function(y){return y.status===0}),bad=rs.some(function(y){return !y.ok&&y.status!==404});
       if(off||bad)return{ok:false,off:off};
       return soCall("/rest/v1/rpc/delete_my_account",{method:"POST",body:{}}).then(function(z){return{ok:!!z.ok,off:z.status===0}})})})}
+
+/* ====================== events on the server (stage 1: the event itself) ====================== */
+var EVS={t:0,busy:0},EVSK={},EVPT=0,EVBAD=0;
+Object.keys(EV2.m).forEach(function(n){var m=EV2.m[n];if(m){m._pb=m._cb=m._cv=0;if(m.sid)EVSK[m.sid]=n}});
+function evIso(t){return t?new Date(t).toISOString():null}
+function evPayload(m){return{description:m.desc||"",loc_name:m.loc&&m.loc.addr?String(m.loc.addr).slice(0,200):null,lat:m.loc&&m.loc.lat!=null?m.loc.lat:null,lng:m.loc&&m.loc.lng!=null?m.loc.lng:null,
+  start_at:evIso(m.start),end_at:evIso(m.end),close_at:evIso(m.closeAt),closed:!!m.closed,ended_at:m.ended?evIso(m.endedAt||Date.now()):null,
+  vis:m.vis,access:m.acc,radius:m.radius||100,verification:m.ver||"standard",media:m.media||"both",mod_moments:!!m.modMoments,contrib_invite:!!m.contribInvite,archive:m.arch||"private",kind:m.k||0}}
+function evSig(m){var p=evPayload(m);p.ended_at=p.ended_at?1:0;return JSON.stringify(p)+"|"+(m.cv&&!/^data:/.test(m.cv)?m.cv:"")}
+function evEvOf(m){for(var i=0;i<EVENTS.length;i++)if(EVENTS[i].m===m)return EVENTS[i];return null}
+function evFromRow(row){
+  var r=upRec(),hp=row.hostp||{},isMe=!!(r&&row.host===r.uid),h=isMe?ME:hp.username;
+  if(!isMe&&hp.username)soPerson({id:row.host,username:hp.username,display_name:hp.display_name,avatar_url:hp.avatar_url});
+  return{sid:row.id,desc:row.description||"",start:Date.parse(row.start_at),end:row.end_at?Date.parse(row.end_at):null,closeAt:row.close_at?Date.parse(row.close_at):null,closed:!!row.closed,
+    ended:!!row.ended_at,endedAt:row.ended_at?Date.parse(row.ended_at):null,vis:row.vis,acc:row.access,radius:row.radius,ver:row.verification,media:row.media,modMoments:!!row.mod_moments,
+    contribInvite:!!row.contrib_invite,arch:row.archive,k:row.kind,host:h||ME,loc:row.loc_name?{addr:row.loc_name,lat:row.lat,lng:row.lng}:null,
+    cv:row.cover_path?RM.url+"/storage/v1/object/public/event-covers/"+row.cover_path:null}}
+/* put one server row into this phone's event list; true when something changed */
+function evMerge(row){
+  var o=evFromRow(row),n=EVSK[row.id],m=n&&EV2.m[n],isNew=!m;
+  if(isNew){
+    var base=row.name,nm=base;
+    if(EV2.m[nm]&&EV2.m[nm].sid!==row.id)nm=base+" \u00b7 @"+(o.host===ME?MEP.h:o.host);
+    if(EV2.m[nm]&&EV2.m[nm].sid!==row.id)nm=nm+" "+row.id.slice(0,4);
+    o.n=nm;m=newMeta(o);EV2.m[nm]=m;if(EV2.list.indexOf(nm)<0)EV2.list.push(nm);EVSK[row.id]=nm;
+    var ev=mkEvent(m);EVENTS.push(ev);
+  }else{
+    var before=evSig(m);
+    for(var k in o)if(k!=="cv"||o.cv||!m.cv||!/^data:/.test(m.cv))m[k]=o[k];
+    if(evSig(m)===before)return false;
+  }
+  var ev2=evEvOf(m);if(ev2){ev2.d=dShort(m.start);ev2.k=m.k||0;if(m.cv)ev2.cv=m.cv}
+  m.ls=evState(m);m._p=evSig(m);return true}
+function evDrop(n){var m=EV2.m[n];if(m&&m.sid)delete EVSK[m.sid];delete EV2.m[n];EV2.list=EV2.list.filter(function(x){return x!==n});
+  for(var i=EVENTS.length-1;i>=0;i--)if(EVENTS[i].n===n)EVENTS.splice(i,1)}
+function evSeeChange(){
+  RCACHE={};EVENTS.sort(function(a,b){return evBase(b)-evBase(a)});
+  if(typeof evRefresh==="function"&&evStack.length)try{evRefresh()}catch(e){}
+  if(state.cur==="events"&&!eventView&&!searching&&!camOpen&&!drag&&pull<3){try{render();apply(false)}catch(e){}}}
+function evPull(force){var r=upRec();if(!r||EVS.busy)return;if(!force&&Date.now()-EVS.t<20000)return;EVS.busy=1;
+  soCall("/rest/v1/events?select=*,hostp:profiles!events_host_fkey(username,display_name,avatar_url)&order=start_at.desc&limit=200",{}).then(function(x){
+    EVS.busy=0;if(!x.ok||!x.j||!x.j.map)return;EVS.t=Date.now();
+    var seen={},ch=false;x.j.forEach(function(row){seen[row.id]=1;if(evMerge(row))ch=true});
+    EV2.list.slice().forEach(function(n){var m=EV2.m[n];if(m&&m.sid&&!seen[m.sid]&&!m._cb){evDrop(n);ch=true}});
+    if(ch){save();evSeeChange()}},function(){EVS.busy=0})}
+/* my own events go up to the server (creating them, and every change I make as host) */
+function evPushSoon(){if(EVPT||!upRec())return;EVPT=setTimeout(function(){EVPT=0;evPushAll()},700)}
+function evCreateRemote(m){var r=upRec();if(!r||m._cb||m._nofix)return;m._cb=1;
+  var body=evPayload(m);body.name=String(m.n).slice(0,60);body.host=r.uid;body.ended_at=null;body.closed=false;
+  soCall("/rest/v1/events",{method:"POST",hdr:{"Prefer":"return=representation"},body:body}).then(function(x){
+    m._cb=0;
+    if(x.ok&&x.j&&x.j[0]){m.sid=x.j[0].id;EVSK[m.sid]=m.n;m._p=evSig(m);if(m.ended||m.closed)evPushAll();else evCoverPush(m);save();return}
+    if(x.status===0)return;   /* offline: try again on the next change */
+    m._nofix=1;evDrop(m.n);RCACHE={};save();toast("Couldn\u2019t create the event: "+String((x.j&&(x.j.message||x.j.error))||x.status).slice(0,80));evSeeChange()})}
+function evCoverPush(m){var r=upRec();if(!r||!m.sid||m._cv||!m.cv||!/^data:/.test(m.cv))return;m._cv=1;
+  var path=m.sid+"/c"+Date.now()+".jpg",data=m.cv;
+  fetch(data).then(function(b){return b.blob()}).then(function(b){return soUpload("event-covers/"+path,b,"image/jpeg")}).then(function(u){
+    if(!u.ok){m._cv=0;return}
+    return soCall("/rest/v1/events?id=eq."+m.sid,{method:"PATCH",body:{cover_path:path}}).then(function(x){
+      m._cv=0;if(!x.ok)return;var url=RM.url+"/storage/v1/object/public/event-covers/"+path;if(m.cv===data){m.cv=url;var ev=evEvOf(m);if(ev)ev.cv=url}m._p=evSig(m);save();RCACHE={}})}).catch(function(){m._cv=0})}
+function evPushAll(){var r=upRec();if(!r)return;
+  EV2.list.slice().forEach(function(n){var m=EV2.m[n];if(!m||m.host!==ME)return;
+    if(!m.sid){evCreateRemote(m);return}
+    evCoverPush(m);
+    var s=evSig(m);if(s===m._p||m._pb)return;m._pb=1;
+    soCall("/rest/v1/events?id=eq."+m.sid,{method:"PATCH",body:evPayload(m)}).then(function(x){m._pb=0;
+      if(x.ok){m._p=s;return}
+      if(x.status===0)return;
+      toast("Couldn\u2019t save that change.");evPull(1)})})}
 function soPushPrivate(){var r=upRec();if(!r)return;var S=SET();if(!S.pdirty)return;
   soCall("/rest/v1/profiles?id=eq."+r.uid,{method:"PATCH",body:{is_private:!!S.priv}}).then(function(x){if(x.ok){S.pdirty=0;save()}})}
 function soAnswer(P,accept,cb){
@@ -6010,7 +6082,7 @@ function soLive(){var r=upRec();if(!r||document.hidden||SOF.busy)return;
     if(!rows.length)return;
     soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(frs){
       frs.forEach(function(f){var kind=f.k!=null?"video":"photo";SOF.ids[f.rid]=1;SOF.live[kind].unshift(f);state.unseen[kind]=(state.unseen[kind]||0)+1;RCACHE={};onArriveReal(f,kind)})})})}
-function soTick(){if(document.hidden||!upRec())return;soNotif();soLive();soRxLoad();soPushPrivate()}
+function soTick(){if(document.hidden||!upRec())return;soNotif();soLive();soRxLoad();soPushPrivate();evPull();evPushAll()}
 setInterval(function(){if(typeof RT!=="undefined"&&RT.st==="on"&&(RT.n=(RT.n+1)%4))return;soTick()},15000);document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(soTick,500)});
 setTimeout(soTick,2500);
 /* ---- Realtime (stage 2E): the server tells the app the moment something new happens ---- */
@@ -6090,6 +6162,7 @@ function soDiscLoad(ms){
   }).then(function(){SOD.busy=null},function(){SOD.busy=null});
   SOD.busy=p;
   return Promise.race([p,new Promise(function(res){setTimeout(res,ms||8000)})])}
+setTimeout(function(){evPull(1);evPushAll()},3500);
 setTimeout(function(){Promise.all([soFeedLoad(),soDiscLoad()]).then(function(){setTimeout(function(){soRxLoad(1)},800);
   if(!SOF.fresh&&!SOD.fresh)return;soTake();
   if(pull<3&&!eventView&&!searching&&!camOpen&&!drag){RCACHE={};pull=0;render();pull=0;apply(false);delete edges[curKey()];savedPull[curKey()]=0;updateNew()}})},7500);
@@ -6244,7 +6317,7 @@ function evCamSync(){
 }
 function evTick(){
   var ch=false;
-  if(!EV2.seed2){EV2.seed2=1;var T0=Date.now(),nm=newMeta({n:"Block Party Live",k:4,desc:"The whole block is out. Ask the host for access and document the night.",start:T0-45*60000,end:null,loc:LOCS[1],vis:"public",acc:"approval",host:"zoel",base:{mo:0,att:0,con:23}});if(!EV2.m[nm.n]){nm.ls="live";EV2.m[nm.n]=nm;EV2.list.push(nm.n);var ne=mkEvent(nm);EVENTS.push(ne);EVENTS.sort(function(a,b){return evBase(b)-evBase(a)});ch=true}}
+  if(!EV2.seed2&&DEMO){EV2.seed2=1;var T0=Date.now(),nm=newMeta({n:"Block Party Live",k:4,desc:"The whole block is out. Ask the host for access and document the night.",start:T0-45*60000,end:null,loc:LOCS[1],vis:"public",acc:"approval",host:"zoel",base:{mo:0,att:0,con:23}});if(!EV2.m[nm.n]){nm.ls="live";EV2.m[nm.n]=nm;EV2.list.push(nm.n);var ne=mkEvent(nm);EVENTS.push(ne);EVENTS.sort(function(a,b){return evBase(b)-evBase(a)});ch=true}}
   if(!EV2.nf.seedinv&&state.notifs){EV2.nf.seedinv=1;var gd=EV2.m["Garden Dinner"],lf=EV2.m["Loft Night"];if(gd&&gd.inv.me)evNote(gd.n,"invited you to %.",gd.host);if(lf&&lf.inv.me)evNote(lf.n,"invited you to %.",lf.host);ch=true}
   EV2.list.forEach(function(n){
     var m=EV2.m[n];if(!m)return;var s=evState(m),inv=involved(m);
