@@ -2191,10 +2191,11 @@ function saveEdit(){
   if(!upRec()){fin();return}
   if(window.__pfSaving)return;window.__pfSaving=1;
   var prev=state.prof;state.prof={n:n,h:h,bio:b,links:L,av:av};if(newAv)state.pfav=1;
-  soPushProfile().then(function(x){window.__pfSaving=0;state.prof=prev;
+  var gave=0,tmo=setTimeout(function(){if(gave)return;gave=1;window.__pfSaving=0;state.prof=prev;e.textContent="This is taking too long. Check your connection and try again.";e.classList.add("show");$("eform").scrollTop=0},25000);
+  soPushProfile().catch(function(){return{ok:false,status:-1}}).then(function(x){if(gave)return;gave=1;clearTimeout(tmo);window.__pfSaving=0;state.prof=prev;
     if(x&&x.ok){state.pfdirty=0;fin();return}
     if(x&&x.status===0){state.pfdirty=1;fin("Saved here. It will sync when you are online.");return}
-    var msg=(x&&(x.status===409||(x.j&&x.j.code==="23505")))?"That username is taken.":"Couldn\u2019t save. Try again.";
+    var msg=(x&&(x.status===409||(x.j&&x.j.code==="23505")))?"That username is taken.":(x&&x.status>0?"Couldn\u2019t save (error "+x.status+(x.j&&(x.j.message||x.j.error)?": "+String(x.j.message||x.j.error).slice(0,70):"")+"). Try again.":"Couldn\u2019t save. Try again.");
     e.textContent=msg;e.classList.add("show");$("eform").scrollTop=0})
 }
 
