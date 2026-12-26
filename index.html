@@ -79,6 +79,8 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .word .wmn{margin-left:.35em;font-size:.92em;letter-spacing:.02em}
 .pvh .wm,#chead .wm{height:9px;vertical-align:baseline}
 .ntx .wm{height:.74em;vertical-align:-.06em}
+#boot{position:fixed;inset:0;z-index:99999;background:#241e52;transition:opacity .4s ease}
+#boot.off{opacity:0;pointer-events:none}
 .word{position:absolute;top:calc(var(--sat) + 13px);left:0;right:0;text-align:center;font-size:18px;letter-spacing:.02em;color:var(--hink)}
 #sheet{position:absolute;inset:0;background:#fff;opacity:0;z-index:1;pointer-events:none}
 .light #tabs{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.12);box-shadow:0 8px 24px rgba(0,0,0,.1)}
@@ -813,6 +815,7 @@ li:first-child>.nrow{border-top:0}
 </style>
 </head>
 <body>
+<div id="boot"></div><script>(function(){var b=document.getElementById('boot'),p=false;try{var a=JSON.parse(localStorage.getItem('moment-auth')||'null'),ok=a&&a.session&&a.users&&a.users.some(function(x){return x.a===a.session});p=!ok||!!sessionStorage.getItem('moment-intro')||/access_token/.test(location.hash)}catch(e){p=true}if(/[?&]noauth\b/.test(location.search))p=false;b.style.background=p?'#241e52':'#fff';setTimeout(function(){var x=document.getElementById('boot');if(x)x.remove()},12000)})();</script>
 <div id="app">
   
   <main id="stage">
@@ -5973,6 +5976,7 @@ var wAdd=false,wl=null,wCard=null,wBusy=false,wD={},wFails=0,wLock=0,wEls={},wVi
 var EYE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var EYEX='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
 function wReduce(){try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
+function bootOff(){var b=document.getElementById("boot");if(!b)return;requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.add("off");setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},500)})})}
 function wlGate(){
   if(/[?&]noauth\b/.test(location.search))return;
   var hq=rmHash();
@@ -6853,7 +6857,7 @@ addEventListener("resize",function(){if(searching)layoutR()});
 addEventListener("resize",function(){apply(false)});
 if(!reduce)setTimeout(function(){setPull(70,true);setTimeout(function(){if(!drag&&pull<=70)setPull(0,true)},700)},700);
 /* first draw happens last, after every table (events, videos) exists */
-initLive();tabs();render();apply(false);updateNew();acctInit();wlGate();
+initLive();tabs();render();apply(false);updateNew();acctInit();wlGate();bootOff();
 })();
 </script>
 </body>
