@@ -5612,8 +5612,23 @@ function evHandleCi(){var r=upRec();if(!r)return;var s;try{s=JSON.parse(localSto
 /* finding a place: the real address search (OpenStreetMap), or the sample list in the demo */
 function evGeo(q,cb){if(DEMO){cb(LOCS.filter(function(l){return l.addr.toLowerCase().indexOf(q)>-1}).slice(0,5));return}
   clearTimeout(evGeo.tm);evGeo.tm=setTimeout(function(){
-    fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=en&q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(a){
-      cb((a||[]).map(function(o){return{addr:String(o.display_name||"").slice(0,150),lat:+o.lat,lng:+o.lon}}).filter(function(l){return l.addr&&isFinite(l.lat)&&isFinite(l.lng)}))}).catch(function(){cb([])})},500)}
+    var q0=String(q).trim(),
+      q1=q0.replace(/[,\s]+(apt|apartment|unit|suite|ste|fl|floor|bldg|building|rm|room)\.?\s*#?\s*\w+/ig,"").replace(/\s*#\s*\w+/g,"").replace(/\s{2,}/g," ").trim(),
+      q2=q1.replace(/\b\d{5}(-\d{4})?\b/g,"").replace(/[,\s]+$/,"").trim();
+    var tries=[];[q0,q1,q2].forEach(function(s){if(s&&tries.indexOf(s)<0)tries.push(s)});
+    function nom(s){return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=en&q="+encodeURIComponent(s)).then(function(r){return r.json()}).then(function(a){
+      return (a||[]).map(function(o){return{addr:String(o.display_name||"").slice(0,150),lat:+o.lat,lng:+o.lon}})})}
+    function pho(s){return fetch("https://photon.komoot.io/api/?limit=5&lang=en&q="+encodeURIComponent(s)).then(function(r){return r.json()}).then(function(j){
+      return ((j&&j.features)||[]).map(function(f){var p=f.properties||{},c=(f.geometry&&f.geometry.coordinates)||[];
+        var parts=[(p.housenumber?p.housenumber+" ":"")+(p.street||p.name||""),p.district,p.city||p.town||p.village,p.state,p.postcode,p.country].filter(Boolean);
+        if(p.name&&p.street&&p.name!==p.street)parts.unshift(p.name);
+        return{addr:parts.join(", ").slice(0,150),lat:+c[1],lng:+c[0]}})})}
+    function clean(a){return (a||[]).filter(function(l){return l.addr&&isFinite(l.lat)&&isFinite(l.lng)})}
+    var i=0;
+    function nextNom(){if(i>=tries.length)return nextPho();var s=tries[i++];return nom(s).then(function(a){a=clean(a);return a.length?a:nextNom()},function(){return nextNom()})}
+    var k=0;
+    function nextPho(){if(k>=tries.length)return Promise.resolve([]);var s=tries[k++];return pho(s).then(function(a){a=clean(a);return a.length?a:nextPho()},function(){return nextPho()})}
+    nextNom().then(cb,function(){cb([])})},500)}
 function evHere(cb){geoRead(function(g){if(g.err){toast(g.err);return}
   var done=function(a){cb({addr:a,lat:g.lat,lng:g.lng})};
   fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=en&lat="+g.lat+"&lon="+g.lng).then(function(r){return r.json()}).then(function(o){done(String((o&&o.display_name)||"My current location").slice(0,150))}).catch(function(){done("My current location")})})}
