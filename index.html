@@ -4631,13 +4631,13 @@ function actAccept(m){
   if(s==="expired"){toast("This invitation has expired.");return false}
   if(s!=="pending"){toast("This invitation is no longer valid.");return false}
   if(evState(m)==="archived"){toast("This event has ended.");return false}
-  m.inv[ME].st="accepted";m.inv[ME].at=srv();save();toast("Invitation accepted");return true;
+  m.inv[ME].st="accepted";m.inv[ME].at=srv();save();evRpc(m,"event_invite_reply",{p_event:m.sid,p_accept:true});toast("Invitation accepted");return true;
 }
 function actRequest(m){
   if(evState(m)!=="live"){toast(evState(m)==="upcoming"?"Requests open when the event starts.":"This event has ended.");return false}
   if(m.req[ME]==="pending"||m.req[ME]==="approved")return false;
   if(m.req[ME]==="declined"||m.req[ME]==="revoked"||m.blocked[ME]){toast("The host decided on your request.");return false}
-  m.req[ME]="pending";save();toast("Request sent to the host");return true;
+  m.req[ME]="pending";save();evRpc(m,"event_request",{p_event:m.sid});toast("Request sent to the host");return true;
 }
 function verifyChecks(m){
   /* returns list of {k,ok,t,s} in the order the spec asks for; stops at the first failure */
@@ -5156,8 +5156,8 @@ function pgViewing(ev){
     if(!ks.length)w.appendChild(mk("div","evempty","No one has been invited or checked in yet."));
     ks.forEach(function(u){
       var ok=canView(m,u),ac=[];
-      if(m.blocked[u])ac.push(["Restore",function(){delete m.blocked[u];save();evRefresh()}]);
-      else if(ok&&m.vis==="private"||ok)ac.push(["Revoke",function(){m.blocked[u]=1;if(m.att[u])m.att[u].revoked=1;if(m.req[u])m.req[u]="revoked";if(m.inv[u])m.inv[u].st="revoked";save();evRefresh()},"red"]);
+      if(m.blocked[u])ac.push(["Restore",function(){delete m.blocked[u];save();evRpc(m,"event_block",{p_event:m.sid,p_uid:evUid(u),p_on:false});evRefresh()}]);
+      else if(ok&&m.vis==="private"||ok)ac.push(["Revoke",function(){m.blocked[u]=1;if(m.att[u])m.att[u].revoked=1;if(m.req[u])m.req[u]="revoked";if(m.inv[u])m.inv[u].st="revoked";save();evRpc(m,"event_block",{p_event:m.sid,p_uid:evUid(u),p_on:true});evRefresh()},"red"]);
       w.appendChild(person(u,"",ac,m.blocked[u]?["Blocked","r"]:ok?["Can view","g"]:["No access",""]));
     });
     if(st==="archived")w.appendChild(mk("p","evnote","Archived events stay read-only. Privacy and viewing access can still change."));
@@ -5186,7 +5186,7 @@ function pgContributors(ev){
     ks.forEach(function(u){
       var has=(m.acc==="invite"&&m.inv[u]&&m.inv[u].st==="accepted")||(m.acc==="approval"&&m.req[u]==="approved")||(m.acc==="location"&&attOk(m,u)),ac=[];
       if(has&&evState(m)==="live"&&u!==m.host)ac.push(["Revoke",function(){
-        if(m.acc==="invite")m.inv[u].st="revoked";else if(m.acc==="approval")m.req[u]="revoked";else m.att[u].revoked=1;save();evRefresh()},"red"]);
+        if(m.acc==="invite"){m.inv[u].st="revoked";evRpc(m,"event_invite_revoke",{p_event:m.sid,p_uid:evUid(u)})}else if(m.acc==="approval"){m.req[u]="revoked";evRpc(m,"event_decide",{p_event:m.sid,p_uid:evUid(u),p_decision:"revoked"})}else m.att[u].revoked=1;save();evRefresh()},"red"]);
       w.appendChild(person(u,(cnt[u]||0)+" moment"+((cnt[u]||0)===1?"":"s"),ac,u===m.host?["Host","b"]:roleOf(m,u)?["Admin","b"]:has?["Access","g"]:["",""]))});
   }});
 }
@@ -5196,7 +5196,7 @@ function pgRequests(ev){
     var ks=Object.keys(m.req).sort(function(a,c){return (m.req[a]==="pending"?0:1)-(m.req[c]==="pending"?0:1)});
     if(!ks.length)w.appendChild(mk("div","evempty","No requests yet. They arrive while the event is live."));
     ks.forEach(function(u){var s=m.req[u],ac=[];
-      if(s==="pending"&&live){ac.push(["Approve",function(){m.req[u]="approved";save();evRefresh()}]);ac.push(["Decline",function(){m.req[u]="declined";save();evRefresh()},"red"])}
+      if(s==="pending"&&live){ac.push(["Approve",function(){m.req[u]="approved";save();evRpc(m,"event_decide",{p_event:m.sid,p_uid:evUid(u),p_decision:"approved"});evRefresh()}]);ac.push(["Decline",function(){m.req[u]="declined";save();evRpc(m,"event_decide",{p_event:m.sid,p_uid:evUid(u),p_decision:"declined"});evRefresh()},"red"])}
       w.appendChild(person(u,"",ac,s==="approved"?["Approved","g"]:s==="declined"?["Declined","r"]:s==="revoked"?["Revoked","r"]:["Pending","b"]))});
   },tick:function(pg){var s=JSON.stringify(m.req);if(s!==pg.sg){pg.sg=s;pg.render()}}});
 }
@@ -5207,16 +5207,21 @@ function pgInvite(ev){
     w.appendChild(mk("p","evnote",m.acc==="invite"?"Invitations only work for the person they\u2019re sent to. They can accept before the event starts. Adding moments is live only.":"Invitations let people view this "+(m.vis==="private"?"private ":"")+"event."));
     w.appendChild(mk("label","evl","Invitation expires in"));var sg=mk("div","evseg");[[24,"24 hours"],[48,"48 hours"],[168,"7 days"]].forEach(function(x){var q=mk("button",exp===x[0]?"on":"",x[1]);q.type="button";q.onclick=function(){exp=x[0];[].forEach.call(sg.children,function(c,i){c.classList.toggle("on",[24,48,168][i]===exp)})};sg.appendChild(q)});w.appendChild(sg);
     w.appendChild(mk("label","evl","People"));
-    var avail=PEOPLE.filter(function(p){var s=invState(m,p.h);return p.h!==m.host&&(s==="none"||s==="declined"||s==="revoked"||s==="expired")});
-    avail.forEach(function(p){var r=person(p.h,"",null);var cb=mk("button","evbtn sm sec",sel[p.h]?"\u2713 Selected":"Select");cb.type="button";cb.onclick=function(){sel[p.h]=!sel[p.h];cb.textContent=sel[p.h]?"\u2713 Selected":"Select";cb.className="evbtn sm"+(sel[p.h]?"":" sec")};r.appendChild(cb);w.appendChild(r)});
+    var sq=mk("input","evin");sq.type="text";sq.placeholder="Find someone by name or @username";sq.autocomplete="off";if(!DEMO)w.appendChild(sq);
+    var lst=mk("div");w.appendChild(lst);
+    function drawL(){lst.innerHTML="";var q=sq.value.trim().toLowerCase().replace(/^@/,"");
+      var avail=evPeople().filter(function(p){var s=invState(m,p.h);return p.h!==m.host&&p.h!==ME&&!m.blocked[p.h]&&(s==="none"||s==="declined"||s==="revoked"||s==="expired")&&(DEMO||!q||p.n.toLowerCase().indexOf(q)>-1||p.h.indexOf(q)>-1)});
+      if(!avail.length&&!DEMO)lst.appendChild(mk("div","evempty","Add people to your Roll, or search for them above."));
+      avail.forEach(function(p){var r=person(p.h,"",null);var cb=mk("button","evbtn sm sec",sel[p.h]?"\u2713 Selected":"Select");cb.type="button";cb.onclick=function(){sel[p.h]=!sel[p.h];cb.textContent=sel[p.h]?"\u2713 Selected":"Select";cb.className="evbtn sm"+(sel[p.h]?"":" sec")};r.appendChild(cb);lst.appendChild(r)})}
+    sq.oninput=function(){drawL();clearTimeout(sq.tm);sq.tm=setTimeout(function(){evFind(sq.value,drawL)},350)};drawL();
     var go=mk("button","evbtn","Send invitations");go.type="button";go.onclick=function(){
       var ks=Object.keys(sel).filter(function(k){return sel[k]});if(!ks.length){toast("Select at least one person.");return}
       var lim=m.end?Math.min(srv()+exp*3600000,m.end):srv()+exp*3600000;
-      ks.forEach(function(u){m.inv[u]={st:"pending",exp:lim,by:ME,ra:Date.now()+4000+Math.random()*9000}});save();toast(ks.length+" invitation"+(ks.length===1?"":"s")+" sent");evPop()};
+      ks.forEach(function(u){m.inv[u]={st:"pending",exp:lim,by:ME};if(DEMO)m.inv[u].ra=Date.now()+4000+Math.random()*9000});save();if(!DEMO)evRpc(m,"event_invite",{p_event:m.sid,p_uids:ks.map(evUid).filter(Boolean),p_hours:exp});toast(ks.length+" invitation"+(ks.length===1?"":"s")+" sent");evPop()};
     w.appendChild(go);
     var cur2=Object.keys(m.inv).filter(function(u){return u!==ME});
     if(cur2.length){w.appendChild(mk("label","evl","Sent invitations"));
-      cur2.forEach(function(u){var s=invState(m,u),ac=[];if(s==="pending"||s==="accepted")ac.push(["Revoke",function(){m.inv[u].st="revoked";save();evRefresh()},"red"]);
+      cur2.forEach(function(u){var s=invState(m,u),ac=[];if(s==="pending"||s==="accepted")ac.push(["Revoke",function(){m.inv[u].st="revoked";save();evRpc(m,"event_invite_revoke",{p_event:m.sid,p_uid:evUid(u)});evRefresh()},"red"]);
         w.appendChild(person(u,"",ac,s==="accepted"?["Accepted","g"]:s==="pending"?["Pending","b"]:s==="expired"?["Expired","r"]:s==="declined"?["Declined","r"]:["Revoked","r"]))})}
   }});
 }
@@ -5224,9 +5229,15 @@ function pgAdmins(ev){
   var m=ev.m;evPush({title:"Co-hosts & admins",build:function(b){
     var w=mk("div");b.appendChild(w);w.appendChild(mk("p","evnote","Admins can approve requests, invite people, moderate moments and manage the event. Only you can add or remove admins."));
     if(!m.admins.length)w.appendChild(mk("div","evempty","No admins yet."));
-    m.admins.forEach(function(u){w.appendChild(person(u,"",[["Remove",function(){m.admins.splice(m.admins.indexOf(u),1);save();evRefresh()},"red"]],["Admin","b"]))});
+    m.admins.forEach(function(u){w.appendChild(person(u,"",[["Remove",function(){m.admins.splice(m.admins.indexOf(u),1);save();evRpc(m,"event_set_admin",{p_event:m.sid,p_uid:evUid(u),p_on:false});evRefresh()},"red"]],["Admin","b"]))});
     w.appendChild(mk("label","evl","Add an admin"));
-    PEOPLE.filter(function(p){return m.admins.indexOf(p.h)<0&&p.h!==m.host}).slice(0,8).forEach(function(p){w.appendChild(person(p.h,"",[["Add",function(){m.admins.push(p.h);save();evRefresh()}]]))});
+    var sq=mk("input","evin");sq.type="text";sq.placeholder="Find someone by name or @username";sq.autocomplete="off";if(!DEMO)w.appendChild(sq);
+    var lst=mk("div");w.appendChild(lst);
+    function drawL(){lst.innerHTML="";var q=sq.value.trim().toLowerCase().replace(/^@/,"");
+      var pl=evPeople().filter(function(p){return m.admins.indexOf(p.h)<0&&p.h!==m.host&&p.h!==ME&&!m.blocked[p.h]&&(DEMO||!q||p.n.toLowerCase().indexOf(q)>-1||p.h.indexOf(q)>-1)}).slice(0,12);
+      if(!pl.length&&!DEMO)lst.appendChild(mk("div","evempty","Add people to your Roll, or search for them above."));
+      pl.forEach(function(p){lst.appendChild(person(p.h,"",[["Add",function(){m.admins.push(p.h);save();evRpc(m,"event_set_admin",{p_event:m.sid,p_uid:evUid(p.h),p_on:true});evRefresh()}]]))})}
+    sq.oninput=function(){drawL();clearTimeout(sq.tm);sq.tm=setTimeout(function(){evFind(sq.value,drawL)},350)};drawL();
   }});
 }
 function pgQR(ev){
@@ -5520,7 +5531,38 @@ function evPull(force){var r=upRec();if(!r||EVS.busy)return;if(!force&&Date.now(
     EVS.busy=0;if(!x.ok||!x.j||!x.j.map)return;EVS.t=Date.now();
     var seen={},ch=false;x.j.forEach(function(row){seen[row.id]=1;if(evMerge(row))ch=true});
     EV2.list.slice().forEach(function(n){var m=EV2.m[n];if(m&&m.sid&&!seen[m.sid]&&!m._cb){evDrop(n);ch=true}});
-    if(ch){save();evSeeChange()}},function(){EVS.busy=0})}
+    if(ch){save();evSeeChange()}evPeoplePull()},function(){EVS.busy=0})}
+
+/* ====================== events on the server (stage 2: invitations, requests, co-hosts, removals) ====================== */
+function evUid(u){var r=upRec();if(!r)return null;return u===ME?r.uid:(REAL[u]&&REAL[u].uid)||null}
+function evHandleOf(uid,m){var r=upRec();if(r&&uid===r.uid)return ME;for(var h in REAL)if(REAL[h]&&REAL[h].uid===uid)return h;return m.host}
+function evPeoplePull(){var r=upRec();if(!r)return;
+  soCall("/rest/v1/event_people?select=*,p:profiles!event_people_uid_fkey(username,display_name,avatar_url)&limit=2000",{}).then(function(x){
+    if(!x.ok||!x.j||!x.j.map)return;
+    var by={},ch=false;x.j.forEach(function(row){(by[row.event_id]=by[row.event_id]||[]).push(row)});
+    Object.keys(EVSK).forEach(function(sid){var m=EV2.m[EVSK[sid]];if(!m)return;
+      var inv={},req={},blk={},adm=[];
+      (by[sid]||[]).forEach(function(row){var me=row.uid===r.uid,h=me?ME:(row.p&&row.p.username);if(!h)return;
+        if(!me)soPerson({id:row.uid,username:row.p.username,display_name:row.p.display_name,avatar_url:row.p.avatar_url})});
+      (by[sid]||[]).forEach(function(row){var me=row.uid===r.uid,h=me?ME:(row.p&&row.p.username);if(!h)return;
+        if(row.invite)inv[h]={st:row.invite,exp:row.invite_exp?soTime(row.invite_exp):null,by:evHandleOf(row.invited_by,m)};
+        if(row.req)req[h]=row.req;if(row.blocked)blk[h]=1;if(row.admin)adm.push(h)});
+      var a=JSON.stringify([inv,req,blk,adm]),b=JSON.stringify([m.inv,m.req,m.blocked,m.admins]);
+      if(a!==b){m.inv=inv;m.req=req;m.blocked=blk;m.admins=adm;ch=true}});
+    if(ch){save();evSeeChange()}})}
+function evPullSoon(){EVS.t=0;if(EVS.busy){setTimeout(evPullSoon,700)}else evPull(1)}
+/* ask the server to do it; the server's answer decides, so I refresh from it either way */
+function evRpc(m,fn,body,ok){if(!upRec()||!m||!m.sid)return;
+  soCall("/rest/v1/rpc/"+fn,{method:"POST",body:body}).then(function(x){
+    if(!x.ok&&x.status!==0){toast(String((x.j&&(x.j.message||x.j.error))||"Something went wrong").slice(0,90))}
+    else if(x.ok&&ok)ok(x);
+    evPullSoon()})}
+/* the people I can pick from: my Rolls, plus whoever I find by searching */
+var EVF=[];
+function evPeople(){if(DEMO)return PEOPLE;var out=[],seen={};Object.keys(state.added||{}).concat(EVF).forEach(function(h){var P=REAL[h];if(P&&!seen[h]&&!state.blocked[h]){seen[h]=1;out.push(P)}});return out}
+function evFind(q,cb){q=q.trim().replace(/^@/,"");if(DEMO||q.length<2||!upRec())return;
+  soCall("/rest/v1/rpc/search_profiles",{method:"POST",body:{q:q}}).then(function(r){
+    if(!r.ok||!r.j||!r.j.map)return;r.j.forEach(function(row){var P=soPerson(row);if(P&&EVF.indexOf(P.h)<0)EVF.push(P.h)});cb()})}
 /* my own events go up to the server (creating them, and every change I make as host) */
 function evPushSoon(){if(EVPT||!upRec())return;EVPT=setTimeout(function(){EVPT=0;evPushAll()},700)}
 function evCreateRemote(m){var r=upRec();if(!r||m._cb||m._nofix)return;m._cb=1;
@@ -6058,15 +6100,17 @@ function soTime(s){if(!s)return NaN;var x=String(s).replace(/(\.\d+)/,function(m
 function soIdT(id){var d=state.up&&state.up.d;if(id&&d)for(var k in d)if(d[k]&&d[k].id===id)return +k;return null}
 function soNotif(){var r=upRec();if(!r)return;
   soCall("/rest/v1/rpc/my_notifications",{method:"POST",body:{p_after:state.sonid||0}}).then(function(x){
-    if(!x.ok||!x.j||!x.j.map||!x.j.length)return;var gotAdd=0;
+    if(!x.ok||!x.j||!x.j.map||!x.j.length)return;var gotAdd=0,evNew=0;
     x.j.forEach(function(n){state.sonid=Math.max(state.sonid||0,n.id);
       var P=soPerson({id:n.actor,username:n.username,display_name:n.display_name,avatar_url:n.avatar_url});if(!P||state.blocked[P.h])return;
       var t=soTime(n.created_at)||Date.now();
       if(n.type==="react")addNotif({type:"react",h:P.h,rx:n.rx,ft:soIdT(n.moment_id)||(n.moment_t?soTime(n.moment_t):null),t:t,sid:n.id});
       else if(n.type==="request")addNotif({type:"req",h:P.h,t:t,sid:n.id});
+      else if(/^ev_/.test(n.type)){var EVM={ev_invite:"invited you to %.",ev_invite_yes:"accepted your invitation to %.",ev_invite_no:"declined your invitation to %.",ev_request:"requested access to %.",ev_approved:"approved your request to add moments to %.",ev_declined:"declined your request for %.",ev_revoked:"revoked your access to %.",ev_admin:"made you an admin of %.",ev_removed:"removed your access to %."};
+        if(n.event_name&&EVM[n.type]){addNotif({type:"ev",h:P.h,ev:n.event_name,msg:EVM[n.type],t:t,sid:n.id});evNew=1}}
       else if(n.type==="accepted"){state.pend=state.pend||{};delete state.pend[P.h];state.added[P.h]=1;delete SOR[P.uid];addNotif({type:"acc",h:P.h,t:t,sid:n.id})}
       else{gotAdd=1;addNotif({type:"add",h:P.h,t:t,sid:n.id})}});
-    save();if(gotAdd)soCounts(r.uid,null);soRxLoad(1)})}
+    save();if(gotAdd)soCounts(r.uid,null);if(evNew)evPullSoon();soRxLoad(1)})}
 function onArriveReal(f,kind){
   if(state.cur==="friends"&&!eventView&&mode===kind)markEdge();else markEdgeAway(kind);
   held[f.t]={tab:"friends",k:kind};warm(f);
@@ -6331,7 +6375,7 @@ function evTick(){
     if(inv&&s==="live"&&m.end&&m.end-srv()<1800000)evNote(n,"% ends in under 30 minutes.",m.host,"e1:"+n);
     Object.keys(m.inv).forEach(function(u){var i=m.inv[u];
       if(m.host===ME&&u!==ME&&i.st==="pending"&&i.ra&&Date.now()>i.ra){var ok=(rhash(n+u)%4)!==0;i.st=ok?"accepted":"declined";delete i.ra;ch=true;evNote(n,(ok?"accepted your invitation to %.":"declined your invitation to %."),u)}});
-    if(m.host===ME&&s==="live"&&m.acc==="approval"&&!EV2.nf["rq:"+n]){EV2.nf["rq:"+n]=1;var p=PEOPLE[rhash(n)%PEOPLE.length];if(!m.req[p.h]){m.req[p.h]="pending";ch=true;evNote(n,"requested access to %.",p.h)}}
+    if(DEMO&&m.host===ME&&s==="live"&&m.acc==="approval"&&!EV2.nf["rq:"+n]){EV2.nf["rq:"+n]=1;var p=PEOPLE[rhash(n)%PEOPLE.length];if(!m.req[p.h]){m.req[p.h]="pending";ch=true;evNote(n,"requested access to %.",p.h)}}
   });
   if(ch)save();evCamSync();
 }
@@ -6342,6 +6386,7 @@ window.__evtest={srv:srv,state:function(n){return evState(EV2.m[n])},meta:functi
   upload:function(n,kind){var ev=evByName(n);return ev?evUploadOk(ev,kind||"photo"):false},
   view:function(n){var ev=evByName(n);return ev?canView(ev.m,ME):false},
   addPhoto:function(n,src){var ev=evByName(n);if(!ev||!evUploadOk(ev,"photo"))return false;var ea=state.evShots[n]||(state.evShots[n]=[]),f={src:src,t:Date.now(),me:1,num:nextNum()};evTag(ev,f);ea.unshift(f);save();return true},
+  open:function(n){var ev=evByName(n);if(ev)openProfile(ev,true)},
   tick:evTick};
 
 EVENTS.sort(function(a,b){return evBase(b)-evBase(a)});
