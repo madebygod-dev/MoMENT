@@ -5462,6 +5462,17 @@ function openSettings(){
     w.appendChild(mk("div","stv","MoMENT v0.9 (prototype)"));
   }})
 }
+/* delete my account for real: first my files, then the account itself (the server removes everything else of mine) */
+function soDeleteAccount(){var r=upRec();if(!r)return Promise.resolve({ok:true});
+  return soCall("/rest/v1/moments?owner=eq."+r.uid+"&select=path&limit=1000",{}).then(function(x){
+    if(!x.ok||!x.j||!x.j.map)return{ok:false,off:x.status===0};
+    var paths=x.j.map(function(o){return o.path}),jobs=[];
+    for(var i=0;i<paths.length;i+=100)jobs.push(soCall("/storage/v1/object/moments",{method:"DELETE",body:{prefixes:paths.slice(i,i+100)}}));
+    jobs.push(soCall("/storage/v1/object/avatars",{method:"DELETE",body:{prefixes:[r.uid+"/avatar.jpg"]}}));
+    return Promise.all(jobs).then(function(rs){
+      var off=rs.some(function(y){return y.status===0}),bad=rs.some(function(y){return !y.ok&&y.status!==404});
+      if(off||bad)return{ok:false,off:off};
+      return soCall("/rest/v1/rpc/delete_my_account",{method:"POST",body:{}}).then(function(z){return{ok:!!z.ok,off:z.status===0}})})})}
 function soPushPrivate(){var r=upRec();if(!r)return;var S=SET();if(!S.pdirty)return;
   soCall("/rest/v1/profiles?id=eq."+r.uid,{method:"PATCH",body:{is_private:!!S.priv}}).then(function(x){if(x.ok){S.pdirty=0;save()}})}
 function soAnswer(P,accept,cb){
@@ -5502,7 +5513,10 @@ function pgAccount(){
       stRow("lock","Password",{sub:AC.pwAt?"Changed "+new Date(AC.pwAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"Set a password",fn:pgPassword})]);
     stGroup(w,"",[stRow("edit","Edit profile",{fn:function(){evCloseAll();setTimeout(openEdit,380)}})]);
     stGroup(w,"",[stRow("trash","Delete account",{red:1,sub:"Permanently remove your profile and moments.",fn:function(){
-      evConfirm("Delete account?","This permanently removes your profile, moments, reactions and settings from this phone. This can\u2019t be undone.","Delete",wipeAccount,true)}})]);
+      evConfirm("Delete account?",upRec()?"This permanently deletes your account, profile, moments, reactions and settings from MoMENT and from this phone. This can\u2019t be undone.":"This permanently removes your profile, moments, reactions and settings from this phone. This can\u2019t be undone.","Delete",function(){
+        if(!upRec()){wipeAccount();return}
+        if(window.__delBusy)return;window.__delBusy=1;toast("Deleting your account...");
+        soDeleteAccount().then(function(x){window.__delBusy=0;if(x&&x.ok)wipeAccount();else toast(x&&x.off?"No connection. Your account was not deleted. Try again.":"Couldn\u2019t delete your account. Try again.")})},true)}})]);
   }})
 }
 function wipeAccount(){wiped=true;try{localStorage.removeItem(KEY)}catch(e){}
