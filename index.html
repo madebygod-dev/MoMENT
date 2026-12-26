@@ -360,6 +360,8 @@ li:first-child>.nrow{border-top:0}
 .ntx small{display:block;margin-top:2px;font:500 12px system-ui,-apple-system,sans-serif;color:#85837d}
 .nth{flex:none;width:46px;height:46px;border-radius:8px;object-fit:cover;background:#bbb}
 .nd{flex:none;width:9px;height:9px;border-radius:50%;background:#0a84ff}
+.nact{display:flex;gap:8px;align-items:center;padding:0 0 10px 52px}.nact small{font:600 13px/1 system-ui,-apple-system,sans-serif;color:#6b6a66}
+.nab{height:34px;padding:0 18px;border:0;border-radius:17px;background:#1c1b19;color:#fff;font:600 14px/1 system-ui,-apple-system,sans-serif;cursor:pointer}.nab.no{background:#ecebe8;color:#3a3935}.nab:disabled{opacity:.5}
 #bsearch:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 .video #bsearch{color:#fff}
 .video #bsearch:focus-visible{outline-color:#fff}
@@ -1279,7 +1281,7 @@ $("tref").addEventListener("click",function(e){
   e.stopPropagation();if(editing||evOn||eventView||searching||camOpen||rfBusy)return;
   var b=this,key=curKey();b.classList.add("push");setTimeout(function(){b.classList.remove("push")},260);
   rfBusy=true;
-  function fin(){var go=function(){soTake();rfBusy=false;rfSwap(key)};if(typeof soFeedLoad==='function'&&upRec())soFeedLoad(2500).then(go,go);else go()}
+  function fin(){var go=function(){soTake();rfBusy=false;rfSwap(key)};if(typeof soFeedLoad==='function'&&upRec())Promise.all([soFeedLoad(2500),soDiscLoad(2500)]).then(go,go);else go()}
   if(pull<3){setTimeout(fin,260);return}
   rollTo(0,true);
   var t0=Date.now();(function w(){if((rolling&&!drag&&Date.now()-t0<3000)||Date.now()-t0<300){setTimeout(w,60);return}fin()})();
@@ -1967,7 +1969,7 @@ function curFrames(){
   if(!eventView&&state.cur==="events")return rfEvents(EVENTS.filter(isHome)).map(function(ev){var c=evCover(ev);c.ev=ev;c.t=evBase(ev);return c});
   if(eventView){var efr=evPhotoItems(eventView).concat(evVideoItems(eventView)).sort(function(a,b){return b.t-a.t});return efr.length?efr:[{note:"No moments yet.",t:0}]}
   var s=cur(),vd=mode==="video",id=s.id;
-  var rs=RS[mode+"|"+id];return (vd?(rs?rs.vid:vitems(s)).concat(OWNV.filter(function(f){return f.tab===id})):(rs?s.frames.filter(function(f){return f.me}).concat(rs.base):s.frames)).concat(id==="friends"?state.fx[vd?"video":"photo"].concat(SOF.live[vd?"video":"photo"]):[],extras(id,vd?"video":"photo")).sort(function(a,b){return b.t-a.t});
+  var rs=RS[mode+"|"+id];return (vd?(rs?rs.vid:vitems(s)).concat(OWNV.filter(function(f){return f.tab===id})):(rs?s.frames.filter(function(f){return f.me}).concat(rs.base):s.frames)).concat(id==="friends"?state.fx[vd?"video":"photo"].concat(SOF.live[vd?"video":"photo"]):(id==="world"?SOD.live[vd?"video":"photo"]:[]),extras(id,vd?"video":"photo")).sort(function(a,b){return b.t-a.t});
 }
 function setTitle(t){
   var el2=$("ttl");if(el2.textContent===t)return;
@@ -5301,7 +5303,7 @@ function openReport(kind,h,f){
     go.onclick=function(){
       if(go.disabled)return;
       state.reports.push({t:Date.now(),kind:kind,who:h,ft:f?f.t:null,reason:list[pick],text:other?txt.trim():""});
-      if(REAL[h])soReport(REAL[h],kind,list[pick],other?txt.trim():"");
+      if(REAL[h])soReport(REAL[h],kind,list[pick],other?txt.trim():"",f&&f.rid);
       if(kind==="moment"&&f)state.hid[h+"|"+f.t]=1;
       save();evCloseAll();toast("Thanks. We\u2019ll review it.");
       if(kind==="moment"){render();apply(false)}};
@@ -5445,6 +5447,7 @@ function openSettings(){
     stGroup(w,"Account",[stRow("user","Account",{fn:pgAccount})]);
     stGroup(w,"Visibility",[
       stRow("lock","Private Roll",{right:S.priv?"On":"Off",fn:pgPrivate}),
+      stRow("user","Roll requests",{fn:pgRequests}),
       stRow("block","Blocked accounts",{right:String(Object.keys(state.blocked||{}).length),fn:openBlocked})]);
     stGroup(w,"Backup",[stRow("doc","Moments backup",{noChev:1,right:upLabel(),sub:upSub()||null}),stRow("doc","Live updates",{noChev:1,right:rtLabel(),sub:upRec()?(RT.st==="on"?null:(RT.msg?"Live connection problem: "+RT.msg+". ":"")+"Updates still arrive every few seconds."):"Log in to get live updates."})]);     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
     stGroup(w,"Login",[stRow("out","Log out",{red:1,noChev:1,fn:function(){
@@ -5452,10 +5455,27 @@ function openSettings(){
     w.appendChild(mk("div","stv","MoMENT v0.9 (prototype)"));
   }})
 }
+function soPushPrivate(){var r=upRec();if(!r)return;var S=SET();if(!S.pdirty)return;
+  soCall("/rest/v1/profiles?id=eq."+r.uid,{method:"PATCH",body:{is_private:!!S.priv}}).then(function(x){if(x.ok){S.pdirty=0;save()}})}
+function soAnswer(P,accept,cb){
+  soCall("/rest/v1/rpc/"+(accept?"approve_roll":"decline_roll"),{method:"POST",body:{who:P.uid}}).then(function(x){
+    if(x.ok){var r=upRec();if(r&&accept)soCounts(r.uid,null);cb(true)}else cb(false)})}
+function pgRequests(){
+  evPush({title:"Roll requests",build:function(b,pg){
+    var w=mk("div");b.appendChild(w);w.appendChild(mk("div","evempty","Loading..."));
+    soCall("/rest/v1/rpc/my_requests",{method:"POST",body:{}}).then(function(x){
+      w.innerHTML="";
+      if(!x.ok||!x.j||!x.j.map){w.appendChild(mk("div","evempty",x.status===0?"No connection. Try again in a moment.":"Couldn\u2019t load requests."));return}
+      if(!x.j.length){w.appendChild(mk("div","evempty","No one is waiting."));return}
+      x.j.forEach(function(o){
+        var P=soPerson({id:o.id,username:o.username,display_name:o.display_name,avatar_url:o.avatar_url});if(!P)return;
+        var row=person(P.h,"",[["Accept",function(){soAnswer(P,true,function(ok){if(ok){row.remove();toast("@"+P.h+" can now see your Roll");if(!w.querySelector(".evper"))w.appendChild(mk("div","evempty","No one is waiting."))}else toast("Couldn\u2019t do that. Try again.")})}],["Decline",function(){soAnswer(P,false,function(ok){if(ok){row.remove();if(!w.querySelector(".evper"))w.appendChild(mk("div","evempty","No one is waiting."))}else toast("Couldn\u2019t do that. Try again.")})},"red"]]);
+        w.appendChild(row)})})}})
+}
 function pgPrivate(){
   evPush({title:"Private Roll",build:function(b){var w=mk("div","stw");b.appendChild(w);var c=mk("div","stc pad");
-    c.appendChild(stSwitch("Private Roll","With a private Roll, only people you approve can add your Roll and see your moments. People who already have your Roll will not be affected.",function(){return SET().priv},function(v){SET().priv=v;save()}));
-    w.appendChild(c);w.appendChild(mk("p","evnote","This setting is saved on this phone. It starts working for other people once accounts are turned on."))}})
+    c.appendChild(stSwitch("Private Roll","With a private Roll, only people you approve can add your Roll and see your moments. Your moments stay out of Discover. People who already have your Roll will not be affected.",function(){return SET().priv},function(v){SET().priv=v;SET().pdirty=1;save();soPushPrivate()}));
+    w.appendChild(c);w.appendChild(mk("p","evnote","When someone asks to add your private Roll, you get a notification where you can accept or decline. You can also find them under Roll requests."))}})
 }
 function pgNotifSet(){
   var rows=[["react","Reactions","When someone reacts to one of your moments"],["add","New viewers","When someone adds your Roll"],["ev","Events","Invitations, requests and live events"]];
@@ -5851,12 +5871,13 @@ function soBlock(P){var r=upRec();if(!r||!P.uid)return;
   soCall("/rest/v1/blocks",{method:"POST",body:{blocker:r.uid,blocked:P.uid}}).then(function(x){if(!x.ok&&x.status!==409){state.soq=state.soq||[];state.soq.push({a:"bl",u:P.uid});save()}})}
 function soUnblock(P){var r=upRec();if(!r||!P.uid)return;
   soCall("/rest/v1/blocks?blocker=eq."+r.uid+"&blocked=eq."+P.uid,{method:"DELETE"}).then(function(x){if(!x.ok){state.soq=state.soq||[];state.soq.push({a:"ub",u:P.uid});save()}})}
-function soReport(P,kind,reason,text){var r=upRec();if(!r||!P||!P.uid)return;
-  soCall("/rest/v1/reports",{method:"POST",body:{reporter:r.uid,kind:kind==="moment"?"moment":"profile",target_user:P.uid,reason:reason,details:text||null}}).then(function(x){if(!x.ok){state.soq=state.soq||[];state.soq.push({a:"rp",u:P.uid,k:kind,r:reason,t:text||""});save()}})}
+function soReport(P,kind,reason,text,mid){var r=upRec();if(!r||!P||!P.uid)return;
+  var body={reporter:r.uid,kind:kind==="moment"?"moment":"profile",target_user:P.uid,reason:reason,details:text||null};if(kind==="moment"&&mid)body.target_moment=mid;
+  soCall("/rest/v1/reports",{method:"POST",body:body}).then(function(x){if(!x.ok){state.soq=state.soq||[];state.soq.push({a:"rp",u:P.uid,k:kind,r:reason,t:text||"",m:mid||null});save()}})}
 /* things that failed (offline) are repeated the next time the app starts or comes online */
 function soFlush(){if(state.pfdirty&&upRec())soPushProfile().then(function(x){if(x&&x.ok){state.pfdirty=0;save()}});var q=state.soq;if(!q||!q.length||!upRec())return;state.soq=[];var r=upRec();
   q.forEach(function(j){var P={uid:j.u};
-    if(j.a==="rm")soRemove(P);else if(j.a==="bl")soBlock(P);else if(j.a==="ub")soUnblock(P);else if(j.a==="rp")soReport(P,j.k,j.r,j.t);else if(j.a==="rx")soReact(j.id,j.i)})}
+    if(j.a==="rm")soRemove(P);else if(j.a==="bl")soBlock(P);else if(j.a==="ub")soUnblock(P);else if(j.a==="rp")soReport(P,j.k,j.r,j.t,j.m);else if(j.a==="rx")soReact(j.id,j.i)})}
 function soPull(){var r=upRec();if(!r)return;
   soCall("/rest/v1/rolls?select=followee,status&follower=eq."+r.uid,{}).then(function(x){
     if(!x.ok||!x.j||!x.j.map)return;var ids=x.j.map(function(z){return z.followee});
@@ -5872,7 +5893,7 @@ function soPull(){var r=upRec();if(!r)return;
 soLoad();
 window.addEventListener("online",soFlush);setTimeout(function(){soFlush();soPull();soPullMe();soRestoreMe()},3500);
 /* real moments (stage 2C-b): other people's approved moments, read from the server */
-var SOR={},SOF={live:{photo:[],video:[]},fresh:null,t:0,busy:null};
+var SOR={},SOF={live:{photo:[],video:[]},fresh:null,t:0,busy:null},SOD={live:{photo:[],video:[]},fresh:null,busy:null};
 /* real numbers on a Roll: Viewers = people who added it, Rolls = Rolls it added, Moments */
 var SOC={};
 function soCounts(uid,P){
@@ -5901,8 +5922,8 @@ function soProfile(P){if(!P.uid)return;var c=SOP[P.uid];if(c&&Date.now()-c.t<120
     SOP[P.uid]={t:Date.now(),bio:o.bio||"",links:o.links||{},av:o.avatar_url||null};if(o.display_name)P.n=o.display_name;
     if(pvdP===P){var I=rollInfo(P);$("rname").textContent=I.n;$("rbio").textContent=I.bio;$("bprofile").style.backgroundImage="url("+I.av+")"}})}
 function soPullMe(){var r=upRec();if(!r)return;
-  soCall("/rest/v1/profiles?id=eq."+r.uid+"&select=bio,links,avatar_url",{}).then(function(x){
-    var o=x.ok&&x.j&&x.j[0];if(!o||!state.prof)return;var ch=0;
+  soCall("/rest/v1/profiles?id=eq."+r.uid+"&select=bio,links,avatar_url,is_private",{}).then(function(x){
+    var o=x.ok&&x.j&&x.j[0];if(!o)return;if(!SET().pdirty&&typeof o.is_private==="boolean"&&SET().priv!==o.is_private){SET().priv=o.is_private;save()}if(!state.prof)return;var ch=0;
     if(!state.prof.bio&&o.bio){state.prof.bio=o.bio;MEP.bio=o.bio;ch=1}
     if(!Object.keys(state.prof.links||{}).length&&o.links&&Object.keys(o.links).length){state.prof.links=o.links;ch=1}
     if(!state.prof.av&&o.avatar_url){state.prof.av=o.avatar_url;MY_AV="url("+o.avatar_url+")";$("bprofile").style.backgroundImage=MY_AV;ch=1}
@@ -5949,6 +5970,8 @@ function soNotif(){var r=upRec();if(!r)return;
       var P=soPerson({id:n.actor,username:n.username,display_name:n.display_name,avatar_url:n.avatar_url});if(!P||state.blocked[P.h])return;
       var t=soTime(n.created_at)||Date.now();
       if(n.type==="react")addNotif({type:"react",h:P.h,rx:n.rx,ft:soIdT(n.moment_id)||(n.moment_t?soTime(n.moment_t):null),t:t,sid:n.id});
+      else if(n.type==="request")addNotif({type:"req",h:P.h,t:t,sid:n.id});
+      else if(n.type==="accepted"){state.pend=state.pend||{};delete state.pend[P.h];state.added[P.h]=1;delete SOR[P.uid];addNotif({type:"acc",h:P.h,t:t,sid:n.id})}
       else{gotAdd=1;addNotif({type:"add",h:P.h,t:t,sid:n.id})}});
     save();if(gotAdd)soCounts(r.uid,null);soRxLoad(1)})}
 function onArriveReal(f,kind){
@@ -5966,7 +5989,7 @@ function soLive(){var r=upRec();if(!r||document.hidden||SOF.busy)return;
     if(!rows.length)return;
     soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(frs){
       frs.forEach(function(f){var kind=f.k!=null?"video":"photo";SOF.ids[f.rid]=1;SOF.live[kind].unshift(f);state.unseen[kind]=(state.unseen[kind]||0)+1;RCACHE={};onArriveReal(f,kind)})})})}
-function soTick(){if(document.hidden||!upRec())return;soNotif();soLive();soRxLoad()}
+function soTick(){if(document.hidden||!upRec())return;soNotif();soLive();soRxLoad();soPushPrivate()}
 setInterval(function(){if(typeof RT!=="undefined"&&RT.st==="on"&&(RT.n=(RT.n+1)%4))return;soTick()},15000);document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(soTick,500)});
 setTimeout(soTick,2500);
 /* ---- Realtime (stage 2E): the server tells the app the moment something new happens ---- */
@@ -6034,9 +6057,20 @@ function soFeedLoad(ms){
   }).then(function(){SOF.busy=null},function(){SOF.busy=null});
   SOF.busy=p;
   return Promise.race([p,new Promise(function(res){setTimeout(res,ms||8000)})])}
-function soTake(){if(SOF.fresh){SOF.live=SOF.fresh;SOF.fresh=null}}
-setTimeout(function(){soFeedLoad().then(function(){setTimeout(function(){soRxLoad(1)},800);
-  if(!SOF.fresh)return;soTake();
+function soTake(){if(SOF.fresh){SOF.live=SOF.fresh;SOF.fresh=null}if(SOD.fresh){SOD.live=SOD.fresh;SOD.fresh=null}}
+/* Discover: newest moments from public Rolls (taken in when the strip is refreshed, never pushed in under your finger) */
+function soDiscLoad(ms){
+  var r=upRec();if(!r)return Promise.resolve();
+  if(SOD.busy)return SOD.busy;
+  var p=soCall("/rest/v1/rpc/discover_feed",{method:"POST",body:{p_kind:null,p_before:new Date(Date.now()+60000).toISOString(),p_limit:40}}).then(function(x){
+    if(!x.ok||!x.j||!x.j.map)return;
+    return soBuild(x.j,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(fr){
+      SOD.fresh={photo:fr.filter(function(f){return f.k==null}),video:fr.filter(function(f){return f.k!=null})}})
+  }).then(function(){SOD.busy=null},function(){SOD.busy=null});
+  SOD.busy=p;
+  return Promise.race([p,new Promise(function(res){setTimeout(res,ms||8000)})])}
+setTimeout(function(){Promise.all([soFeedLoad(),soDiscLoad()]).then(function(){setTimeout(function(){soRxLoad(1)},800);
+  if(!SOF.fresh&&!SOD.fresh)return;soTake();
   if(pull<3&&!eventView&&!searching&&!camOpen&&!drag){RCACHE={};pull=0;render();pull=0;apply(false);delete edges[curKey()];savedPull[curKey()]=0;updateNew()}})},7500);
 
 
@@ -6464,6 +6498,8 @@ function updateNotif(){
     var tx=el("span");tx.className="ntx";tx.appendChild(el("b",n.type==="ev"&&n.h===ME?"MoMENT":"@"+P.h));
     if(n.type==="ev"){tx.appendChild(document.createTextNode(" "+(n.msg.indexOf("%")>-1?n.msg.replace("%","\u201c"+n.ev+"\u201d"):n.msg+" \u201c"+n.ev+"\u201d")))}
     else if(n.type==="react"){tx.appendChild(document.createTextNode(" reacted "));var ic=el("i");ic.className="ri ri"+n.rx+" rx"+n.rx;tx.appendChild(ic);tx.appendChild(document.createTextNode(NRX[n.rx]+" to your moment"))}
+    else if(n.type==="req")tx.appendChild(document.createTextNode(" asked to add your Roll"));
+    else if(n.type==="acc")tx.appendChild(document.createTextNode(" accepted your request"));
     else tx.appendChild(document.createTextNode(" has added your Roll"));
     tx.appendChild(el("small",ago(n.t)));
     row.appendChild(av);row.appendChild(tx);
@@ -6476,7 +6512,13 @@ function updateNotif(){
       if(n.type!=="react"||who){setTimeout(function(){enterRoll(P)},520);return}
       var all=rollFrames(MEP),ix=-1;for(var i=0;i<all.length;i++)if(all[i].t===ft){ix=i;break}
       if(ix>-1)setTimeout(function(){enterMoment(all[ix],ix)},520)};
-    li.appendChild(row);rl.appendChild(li);
+    li.appendChild(row);
+    if(n.type==="req"){var ac=el("div");ac.className="nact";
+      if(n.res)ac.appendChild(el("small",n.res==="ok"?"Accepted":"Declined"));
+      else[["Accept","ok"],["Decline","no"]].forEach(function(a){var bt=el("button",a[0]);bt.type="button";bt.className="nab"+(a[1]==="no"?" no":"");
+        bt.onclick=function(e){e.stopPropagation();bt.disabled=true;soAnswer(P,a[1]==="ok",function(ok){if(ok){n.res=a[1];save();updateNotif()}else{bt.disabled=false;toast("Couldn\u2019t do that. Try again.")}})};ac.appendChild(bt)});
+      li.appendChild(ac)}
+    rl.appendChild(li);
   });
   layoutR();
 }
