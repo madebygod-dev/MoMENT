@@ -1008,6 +1008,10 @@ function wmImg(){
     if(!m){res(null);return}
     var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=m[1]}catch(e){res(null)}});
   return WMP}
+var WMI=null;if(typeof wmImg==="function")wmImg().then(function(i){WMI=i});
+function hdrMid(x,col,cx,cy,k,txt){var wm=WMI;
+  if(wm&&wm.naturalWidth){var wh=9*k,ww=wh*wm.naturalWidth/wm.naturalHeight,t=document.createElement("canvas");t.width=Math.ceil(ww);t.height=Math.ceil(wh);var tx=t.getContext("2d");tx.drawImage(wm,0,0,t.width,t.height);tx.globalCompositeOperation="source-in";tx.fillStyle=col;tx.fillRect(0,0,t.width,t.height);x.drawImage(t,cx-t.width/2,cy-t.height/2)}
+  else{x.textAlign="center";x.fillText(txt||"MoMENT",cx,cy)}}
 function fcPaint(x,W,Hh,P,HH,BW,BH,h,k,wm){
   var cs=getComputedStyle(document.documentElement),paper=(cs.getPropertyValue("--paper")||"#fbfbf9").trim(),blue=(cs.getPropertyValue("--blue")||"#2a5a9c").trim();
   x.fillStyle=paper;x.fillRect(0,0,W,Hh);x.fillStyle=blue;x.textBaseline="middle";var y=HH*.58;
@@ -1774,7 +1778,7 @@ function pvPrep(o){
     if(st===0){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(a,camR.l*k,camR.t*k,camR.w*k,camR.h*k)}
     else{x.drawImage(b,0,0,c.width,c.height);if(st===1){x.strokeStyle="#fff";x.lineWidth=2*k;x.strokeRect((camR.l+1)*k,(camR.t+1)*k,(camR.w-2)*k,(camR.h-2)*k)}}
     if(st<2){x.fillStyle=st===0?"#355794":"#8ea8ea";x.font=(11*k)+"px 'Archivo Black','Arial Black',Arial,sans-serif";x.textBaseline="middle";
-      x.textAlign="left";x.fillText(hs[0].t,hs[0].l*k,hs[0].y*k);x.textAlign="center";x.fillText(hs[1].t,(hs[1].l+hs[1].r)/2*k,hs[1].y*k);x.textAlign="right";x.fillText(hs[2].t,hs[2].r*k,hs[2].y*k)}
+      x.textAlign="left";x.fillText(hs[0].t,hs[0].l*k,hs[0].y*k);hdrMid(x,st===0?"#355794":"#8ea8ea",(hs[1].l+hs[1].r)/2*k,hs[1].y*k,k,hs[1].t);x.textAlign="right";x.fillText(hs[2].t,hs[2].r*k,hs[2].y*k)}
     c.toBlob(function(bl){if(pv===o)o.out[st]=bl},"image/jpeg",.92)})}
   a.onload=b.onload=go;a.src=o.crop;b.src=o.full;
 }
@@ -1854,7 +1858,7 @@ function pvRender(o,st){
   document.body.appendChild(cv);document.body.appendChild(rv);
   var done=false,mr=null,chunks=[],asrc=null,vf=0,raf=0,killT=0;
   function header(){x.fillStyle=st===0?"#355794":"#8ea8ea";x.font=(11*k)+"px 'Archivo Black','Arial Black',Arial,sans-serif";x.textBaseline="middle";
-    x.textAlign="left";x.fillText(hs[0].t,hs[0].l*k,hs[0].y*k);x.textAlign="center";x.fillText(hs[1].t,(hs[1].l+hs[1].r)/2*k,hs[1].y*k);x.textAlign="right";x.fillText(hs[2].t,hs[2].r*k,hs[2].y*k)}
+    x.textAlign="left";x.fillText(hs[0].t,hs[0].l*k,hs[0].y*k);hdrMid(x,st===0?"#355794":"#8ea8ea",(hs[1].l+hs[1].r)/2*k,hs[1].y*k,k,hs[1].t);x.textAlign="right";x.fillText(hs[2].t,hs[2].r*k,hs[2].y*k)}
   function frame(){
     if(done||!rv.videoWidth)return;
     if(st===0){x.drawImage(rv,camR.l*k,camR.t*k,camR.w*k,camR.h*k)}
@@ -1914,7 +1918,7 @@ function startRec(){
   var XW=540,XK=XW/camR.W,XH=2*Math.round(camR.H*XK/2),rc0=cam.getBoundingClientRect(),
   XH_=[$("chu"),chead.children[1],$("cht")].map(function(el){var b=el.getBoundingClientRect();return{t:el.textContent,l:b.left-rc0.left,r:b.right-rc0.left,y:b.top-rc0.top+b.height/2}});
   function xhdr(cx,st){cx.fillStyle=st===0?"#355794":"#8ea8ea";cx.font=(11*XK)+"px 'Archivo Black','Arial Black',Arial,sans-serif";cx.textBaseline="middle";
-    cx.textAlign="left";cx.fillText(XH_[0].t,XH_[0].l*XK,XH_[0].y*XK);cx.textAlign="center";cx.fillText(XH_[1].t,(XH_[1].l+XH_[1].r)/2*XK,XH_[1].y*XK);cx.textAlign="right";cx.fillText(XH_[2].t,XH_[2].r*XK,XH_[2].y*XK)}
+    cx.textAlign="left";cx.fillText(XH_[0].t,XH_[0].l*XK,XH_[0].y*XK);hdrMid(cx,st===0?"#355794":"#8ea8ea",(XH_[1].l+XH_[1].r)/2*XK,XH_[1].y*XK,XK,XH_[1].t);cx.textAlign="right";cx.fillText(XH_[2].t,XH_[2].r*XK,XH_[2].y*XK)}
   r.ex=[0,1].map(function(st){var c=document.createElement("canvas");c.width=XW;c.height=XH;c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c);var cx=c.getContext("2d");if(st===0){cx.fillStyle="#fff";cx.fillRect(0,0,XW,XH);xhdr(cx,0)}return{st:st,c:c,x:cx,ch:[],done:true,mr:null}});
   r.nf=0;
   var rts={l:0};
