@@ -1438,8 +1438,8 @@ var FX=[
  {n:"GOLDEN",L:[["soft-light","#ffa22e",.55],["multiply","#fff1dc",.55],["screen","#241609",.3]],v:.18},
  {n:"COASTAL",L:[["soft-light","#2f7fe0",.4],["screen","#0e1a26",.4],["saturation","#808080",.1]]},
  {n:"FADED",L:[["screen","#3b3a40",.55],["saturation","#808080",.22],["soft-light","#ffd9b0",.2]]},
- {n:"SILVER",L:[["saturation","#808080",1],["screen","#34343a",.38]]},
- {n:"NOIR",L:[["saturation","#808080",1],["multiply","#bdbdbd",.5]],v:.5},
+ {n:"SILVER",L:[["saturation","#808080",1],["screen","#34343a",.38]],ng:1},
+ {n:"NOIR",L:[["saturation","#808080",1],["multiply","#bdbdbd",.5]],v:.5,ng:1},
  {n:"8MM",L:[["soft-light","#ff9a50",.22],["screen","#0b2236",.4],["saturation","#808080",.12]],v:.34,g:.2,h:1},
  {n:"MIST",L:[["screen","#2e3733",.4],["saturation","#808080",.5],["soft-light","#a9c9bb",.35],["screen","#e8f0f0",.1]],sf:.25,e:.62,v:.2,g:.07},
  {n:"HEIRLOOM",L:[["saturation","#808080",1],["overlay",null,.2],["multiply","#ebd0a8",.95],["screen","#2c2016",.16]],v:.2,g:.1,r:1,p:{L:[["saturation","#808080",1],["overlay",null,.6],["multiply","#ecd8b8",.6],["soft-light",null,1],["overlay",null,.55]]}},
@@ -1552,7 +1552,7 @@ function evApply(x,w,h){
 function csRect(){return [camR.l/camR.W*CS.width,camR.t/camR.H*CS.height,camR.w/camR.W*CS.width,camR.h/camR.H*CS.height]}
 /* halation + glow for video: a tiny copy of the frame keeps only the bright parts, tints them warm, and is spread back over the picture */
 function glowMake(){
-  if(FX[fxIdx].h)return null;
+  if(FX[fxIdx].h||FX[fxIdx].ng)return null;
   try{var gw=Math.max(8,Math.round(CS.width/10)),gh=Math.max(8,Math.round(CS.height/10));
   if(!GLm||GLm.width!==gw||GLm.height!==gh){GLm=document.createElement("canvas");GLm.width=gw;GLm.height=gh}
   var gx=GLm.getContext("2d");gx.setTransform(1,0,0,1,0,0);gx.globalAlpha=1;gx.globalCompositeOperation="source-over";
