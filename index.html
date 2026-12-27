@@ -912,7 +912,7 @@ function tabs(){
       else if(s.id==="events"&&state.cur!=="events")reEv=lastEv;
       state.cur=s.id;save();tabs();pull=0;
       if(reEv)enterEvent(reEv,true);else render();
-      restorePull();apply(false);updateNew();if(searching)updateSearch();if(typeof soRxLoad==="function")setTimeout(function(){soRxLoad(1)},500);if(s.id==="events"&&typeof evPull==="function")evPull(1)};
+      restorePull();apply(false);updateNew();if(searching)updateSearch();if(typeof soRxLoad==="function")setTimeout(function(){soRxLoad(1)},500);if(s.id==="events"&&typeof evPull==="function")evPull(1);if(s.id==="world"&&typeof discOpen==="function")discOpen()};
     
     t.appendChild(b);
   });
@@ -1385,7 +1385,7 @@ function rfSwap(key){
   if(eventView||searching||camOpen||drag||key!==curKey())return;
   rfMake(kind+"|"+id,id,kind);RCACHE={};
   pull=0;render();pull=0;apply(false);
-  delete edges[curKey()];savedPull[curKey()]=0;updateNew();refreshFeed()}
+  delete edges[curKey()];savedPull[curKey()]=0;updateNew();refreshFeed();if(state.cur==="world"&&typeof discGlide==="function")discGlide()}
 $("tref").addEventListener("click",function(e){
   e.stopPropagation();if(editing||evOn||eventView||searching||camOpen||rfBusy)return;
   var b=this,key=curKey();b.classList.add("push");setTimeout(function(){b.classList.remove("push")},260);
@@ -6523,6 +6523,21 @@ function soFeedLoad(ms){
   SOF.busy=p;
   return Promise.race([p,new Promise(function(res){setTimeout(res,ms||8000)})])}
 function soTake(){if(SOF.fresh){SOF.live=SOF.fresh;SOF.fresh=null}if(SOD.fresh){SOD.live=SOD.fresh;SOD.fresh=null}}
+/* Discover opens on the newest moments (the strip glides out to the newest end) and quietly checks for new ones about once a minute. New ones are added at the newest end without moving what you are looking at: you pull down to reach them. No pill here. */
+function discGlide(){setTimeout(function(){if(state.cur!=="world"||eventView||searching||camOpen||drag)return;var m=maxPull();if(m>40)rollTo(m,true)},120)}
+function discIds(){var o={};["photo","video"].forEach(function(k){SOD.live[k].forEach(function(f){if(f.rid)o[f.rid]=1})});return o}
+function discMerge(n){
+  if(!SOD.fresh)return;
+  if((drag||rolling||glideRaf)&&n<6){setTimeout(function(){discMerge(n+1)},800);return}
+  var have=discIds(),fresh=SOD.fresh,add=0;SOD.fresh=null;
+  ["photo","video"].forEach(function(k){fresh[k].forEach(function(f){if(f.rid&&!have[f.rid])add++})});
+  if(!add)return;
+  SOD.live=fresh;
+  if(state.cur!=="world"||eventView||searching||camOpen||drag)return;
+  var p=pull;RCACHE={};render();pull=Math.min(p,maxPull());apply(false);updateNew()}
+function discRefresh(){if(!upRec()||SOD.busy)return;soDiscLoad(9000).then(function(){discMerge(0)},function(){})}
+function discOpen(){discGlide();discRefresh()}
+setInterval(function(){if(document.hidden||state.cur!=="world"||eventView||searching||camOpen||drag||rolling)return;discRefresh()},60000);
 /* Discover: newest moments from public Rolls (taken in when the strip is refreshed, never pushed in under your finger) */
 function soDiscLoad(ms){
   var r=upRec();if(!r)return Promise.resolve();
