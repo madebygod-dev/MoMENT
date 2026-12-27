@@ -863,7 +863,7 @@ try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.strips)state=s}c
 var AC0=AREG.list.filter(function(x){return x.id===AREG.active})[0];
 if(AC0&&AC0.id!=="main"){if(!(state.prof&&state.prof.n))state.prof={n:AC0.n,h:AC0.h,bio:"",links:{}};if(!state.nacct){state.nacct=1;state.myCount=0;state.lastNum=0}}
 state.strips.forEach(function(t){if(t.id==="world")t.name="Discover";else if(t.id==="friends")t.name="Rolls"});
-state.evShots=state.evShots||{};state.t0=state.t0||Date.now();state.fx=state.fx||{photo:[],video:[]};state.unseen=state.unseen||{photo:0,video:0};
+state.evShots=state.evShots||{};state.t0=state.t0||Date.now();state.fx=DEMO?(state.fx||{photo:[],video:[]}):{photo:[],video:[]};state.unseen=state.unseen||{photo:0,video:0};
 var $=function(i){return document.getElementById(i)};
 var stage=$("stage"),sheet=$("sheet"),strip=$("strip"),vid=$("vid"),hint=$("hint"),note=$("note");
 var eventView=null,pull=0,hasCam=false,mode="photo",reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1231,7 +1231,7 @@ function initLive(){
     clearNew();rollTo(heldLimit?edgeNow():maxPull());
   });
   var last=state.lastVisit||0,away=Date.now()-last;
-  if(last&&away>180000){var n=Math.min(4,1+Math.floor(away/600000));for(var i=0;i<n;i++)arrive(Date.now()-Math.floor(Math.random()*Math.min(away,6*3600000)))}
+  if(DEMO&&last&&away>180000){var n=Math.min(4,1+Math.floor(away/600000));for(var i=0;i<n;i++)arrive(Date.now()-Math.floor(Math.random()*Math.min(away,6*3600000)))}
   if(DEMO)(function sched(first){setTimeout(function(){if(!document.hidden)onArrive(arrive());sched(false)},first?9000:20000+Math.random()*20000)})(true);
 }
 function mkFrame(f,isNew){
