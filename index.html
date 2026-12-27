@@ -6429,10 +6429,13 @@ function soSign(paths){
   if(!paths.length)return Promise.resolve({});
   return soCall("/storage/v1/object/sign/moments",{method:"POST",body:{expiresIn:7200,paths:paths}}).then(function(r){
     var m={};if(r.ok&&r.j&&r.j.forEach)r.j.forEach(function(x){if(x&&x.signedURL&&!x.error)m[x.path]=RM.url+"/storage/v1"+x.signedURL});return m})}
+function evBySid(id){if(!id)return null;for(var n in EV2.m){if(EV2.m[n]&&EV2.m[n].sid===id)return evByName(n)}return null}
 function soFrame(row,by,i){
-  var t=soTime(row.taken_at)||Date.now();
-  if(row.kind==="video"){var k=VIDS.push({w:960,h:768,d:""})-1;VURL[k]=row.url;return{k:k,t:t,by:by,num:i,real:1,rid:row.id}}
-  return{src:row.url,z:1,ox:50,oy:50,fx:"",by:by,num:i,t:t,real:1,rid:row.id}}
+  var t=soTime(row.taken_at)||Date.now(),f;
+  if(row.kind==="video"){var k=VIDS.push({w:960,h:768,d:""})-1;VURL[k]=row.url;f={k:k,t:t,by:by,num:i,real:1,rid:row.id}}
+  else f={src:row.url,z:1,ox:50,oy:50,fx:"",by:by,num:i,t:t,real:1,rid:row.id};
+  if(row.event_id){var eo=evBySid(row.event_id);if(eo)f.evn=eo.n;f.evsid=row.event_id}
+  return f}
 function soBuild(rows,nameOf){
   return soSign(rows.map(function(r){return r.path})).then(function(m){
     var out=[];rows.forEach(function(r,i){var u=m[r.path];if(!u)return;r.url=u;out.push(soFrame(r,nameOf(r),rows.length-i))});return out})}
@@ -6440,7 +6443,7 @@ function soBuild(rows,nameOf){
 function soLoadRoll(P,force){
   var c=SOR[P.uid];if(c&&(c.busy||(!force&&Date.now()-c.t<60000)))return;
   c=SOR[P.uid]=c||{fr:[],t:0};c.busy=1;
-  soCall("/rest/v1/moments?select=id,kind,path,taken_at&owner=eq."+P.uid+"&order=taken_at.desc&limit=40",{}).then(function(r){
+  soCall("/rest/v1/moments?select=id,kind,path,taken_at,event_id&owner=eq."+P.uid+"&order=taken_at.desc&limit=40",{}).then(function(r){
     if(!r.ok||!r.j||!r.j.map){c.busy=0;c.t=Date.now();return}
     soBuild(r.j,function(){return P.h}).then(function(fr){c.fr=fr;c.t=Date.now();c.busy=0;c.n=fr.length;RCACHE={};
       if(eventView&&eventView.roll&&eventView.P&&eventView.P.h===P.h){fillRoll(P);render();apply(false)}})})}
