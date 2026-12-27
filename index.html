@@ -127,12 +127,12 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 #bphoto svg,#bphoto img{transition:opacity .3s ease}
 #bvideo svg,#bvideo img{transition:opacity .3s ease}
 .camon #bvideo svg,.camon #bvideo img{opacity:0}
-.camon #row>#bphoto{border:2px solid transparent;background:rgba(52,52,56,.52);box-shadow:0 3px 12px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:#fff}
+.camon #row>#bphoto{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);color:#fff}
 .camon #row>#bphoto::after{content:attr(data-z);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 15px/1 "Jost",system-ui,sans-serif;letter-spacing:.2px;transition:transform .25s ease}
 .camon #row>#bphoto:active::after{transform:scale(.88)}
 .camon.camprev #row>#bphoto::after{display:none}
 .camon.camrec #row>#bphoto{opacity:.4;pointer-events:none}
-.camon #bvideo{border:2px solid transparent;background:rgba(52,52,56,.52) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 9.5a8.5 8.5 0 0 1 14.6-3.2L20.5 9M20.5 4v5h-5M20.5 14.5a8.5 8.5 0 0 1-14.6 3.2L3.5 15M3.5 20v-5h5'/%3E%3C/svg%3E") center/27px no-repeat;box-shadow:0 3px 12px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:#fff}
+.camon #bvideo{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 9.5a8.5 8.5 0 0 1 14.6-3.2L20.5 9M20.5 4v5h-5M20.5 14.5a8.5 8.5 0 0 1-14.6 3.2L3.5 15M3.5 20v-5h5'/%3E%3C/svg%3E") center/27px no-repeat;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);color:#fff}
 /* filter picker: takes the place of the Discover / Rolls / Events tabs while the camera is open */
 #ftabs{position:absolute;left:0;top:0;border-radius:999px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s ease;touch-action:pan-x}
 .camon:not(.camprev) #ftabs{opacity:1;pointer-events:auto}
@@ -141,19 +141,21 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .camon:not(.camprev) #dock>#ftabs{pointer-events:auto}
 .camon.camrec #dock>#ftabs{pointer-events:none}
 #fhl{position:absolute;left:50%;top:4px;bottom:4px;width:84px;margin-left:-42px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(0,0,0,.2)}
-#fsc{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 80%,transparent 93%);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 80%,transparent 93%)}
+#fsc{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 #fsc::-webkit-scrollbar{display:none}
-#cfl{position:absolute;left:6px;top:50%;width:34px;height:34px;margin-top:-17px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:transparent;color:#fff;z-index:4;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));transition:background-color .2s ease,transform .15s ease}
-#cfs{position:absolute;right:6px;top:50%;width:34px;height:34px;margin-top:-17px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:transparent;color:#fff;z-index:4;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));transition:transform .15s ease}
-#cfs:active{transform:scale(.92)}
+#row>#cfl,#row>#cfs{position:absolute;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:50%;padding:0;display:grid;place-items:center;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;opacity:0;pointer-events:none;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(0,0,0,.22);transition:opacity .35s ease,background-color .2s ease,transform .15s ease}
+#row>#cfl{right:100%;margin-right:14px}
+#row>#cfs{left:100%;margin-left:14px}
+.camon:not(.camprev) #row>#cfl,.camon:not(.camprev) #row>#cfs{opacity:1;pointer-events:auto}
+.camon.camrec #row>#cfl,.camon.camrec #row>#cfs{opacity:.4;pointer-events:none}
+#cfl:active,#cfs:active{transform:scale(.92)}
+#cfl .fn{display:none}
+#row>#cfl.on{background:#ff9500;border-color:#ff9500;box-shadow:0 2px 10px rgba(255,149,0,.45)}
+#cfl.on .fo{display:none}#cfl.on .fn{display:block}
 #cfs svg{transition:transform .46s cubic-bezier(.4,0,.2,1)}
 #cfs.v svg{transform:rotate(90deg)}
 #cam.cmorph #crect,#cam.cmorph #cfg{transition:left .46s cubic-bezier(.4,0,.2,1),top .46s cubic-bezier(.4,0,.2,1),width .46s cubic-bezier(.4,0,.2,1),height .46s cubic-bezier(.4,0,.2,1)}
 #cam.cmorph #chead{transition:top .46s cubic-bezier(.4,0,.2,1)}
-#cfl:active{transform:scale(.92)}
-#cfl .fn{display:none}
-#cfl.on{background:#ff9500;filter:drop-shadow(0 2px 8px rgba(255,149,0,.55))}
-#cfl.on .fo{display:none}#cfl.on .fn{display:block}
 .fi{flex:none;width:84px;height:100%;scroll-snap-align:center;border:0;background:transparent;color:#fff;font:600 12px system-ui,-apple-system,sans-serif;letter-spacing:.7px;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.45);transition:color .18s ease;padding:0}
 .fi.on{color:var(--ink);text-shadow:none}
 /* live filter look over the camera picture (same recipe as the one baked into photos and videos) */
@@ -845,9 +847,9 @@ li:first-child>.nrow{border-top:0}
     <div id="note" class="glass"></div>
     <div id="toast" role="status"></div><span id="probe"></span>
     <div id="dock">
-      <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button></div>
+      <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button><button id="cfs" type="button" aria-label="Switch to vertical frame" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
       <div id="tabs" class="glass"></div>
-      <div id="ftabs" class="glass" aria-label="Filters"><div id="fhl"></div><div id="fsc" role="listbox"></div><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button><button id="cfs" type="button" aria-label="Switch to vertical frame" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+      <div id="ftabs" class="glass" aria-label="Filters"><div id="fhl"></div><div id="fsc" role="listbox"></div></div>
     </div>
   </main>
 </div>
