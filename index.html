@@ -1446,7 +1446,7 @@ var FX=[
  {n:"NOIR",L:[["saturation","#808080",1],["multiply","#bdbdbd",.5]],v:.5,ng:1},
  {n:"8MM",L:[["soft-light","#ff9a50",.22],["screen","#0b2236",.4],["saturation","#808080",.12]],v:.34,g:.2,h:1},
  {n:"MIST",L:[["screen","#2e3733",.4],["saturation","#808080",.5],["soft-light","#a9c9bb",.35],["screen","#e8f0f0",.1]],sf:.25,e:.62,v:.2,g:.07},
- {n:"HEIRLOOM",L:[["saturation","#808080",1],["overlay",null,.2],["multiply","#ebd0a8",.95],["screen","#2c2016",.16]],v:.2,g:.1,r:1,p:{L:[["saturation","#808080",1],["overlay",null,.6],["multiply","#ecd8b8",.6],["soft-light",null,1],["overlay",null,.55]]}},
+ {n:"HEIRLOOM",L:[["saturation","#808080",1],["overlay",null,.2],["multiply","#ebd0a8",.95],["screen","#2c2016",.16]],v:.2,g:.1,r:1,ng:1,p:{L:[["saturation","#808080",1],["overlay",null,.6],["multiply","#ecd8b8",.6],["soft-light",null,1],["overlay",null,.55]]}},
  {n:"UMBER",L:[["overlay",null,.4],["multiply","#cfc8b0",.58],["soft-light","#a07a3c",.4],["saturation","#808080",.42]],v:.46},
  {n:"DAWN",L:[["screen","#3a2e20",.4],["saturation","#808080",.42],["soft-light","#e0b060",.4],["screen","#fff0d6",.1]],sf:.25,e:.62,v:.2,g:.07},
  {n:"PEARL",L:[["screen","#303030",.36],["saturation","#808080",.55],["overlay",null,.32],["screen","#f0f0f0",.06]],sf:.22,e:.58,v:.2,g:.06},
@@ -1580,7 +1580,7 @@ var lvS={l:0},lvB=$("lvb"),lvF=$("lvf"),lvBx=lvB.getContext("2d"),lvFx=lvF.getCo
 function lvSize(){if(!camR.w)return;lvB.width=Math.max(8,Math.round(camR.W/2));lvB.height=Math.max(8,Math.round(camR.H/2));var q=Math.min(window.devicePixelRatio||2,(rec||cam.classList.contains("vid"))?1.5:2);lvF.width=Math.round(camR.w*q);lvF.height=Math.round(camR.h*q);lvBx.imageSmoothingQuality=lvFx.imageSmoothingQuality="high"}
 function lvDraw(){
   var v=cfg,vw=v.videoWidth;if(!vw||!camR.w||!lvF.width)return;
-  var front=cam.classList.contains("front"),vmode=cam.classList.contains("vid"),f=vmode?FX[fxIdx]:fxPh(FX[fxIdx]);
+  var front=cam.classList.contains("front"),vmode=cam.classList.contains("vid"),f=fxPh(FX[fxIdx]);
   csDraw(v,front);var r=csRect(),gg=vmode?glowMake():null;
   if(vmode)fxApply(CSx,CS.width,CS.height,f);
   lvFx.drawImage(CS,r[0],r[1],r[2],r[3],0,0,lvF.width,lvF.height);if(!vmode)fxApply(lvFx,lvF.width,lvF.height,f);
@@ -1928,7 +1928,7 @@ function startRec(){
   function drawF(){
     if(rec!==r)return;
     var t0=performance.now();
-    var v=cfg,vw=v.videoWidth;if(vw&&camR.W){csDraw(v,front);var gg=glowMake(),rc=csRect();fxApply(CSx,CS.width,CS.height,FX[fxIdx]);
+    var v=cfg,vw=v.videoWidth;if(vw&&camR.W){csDraw(v,front);var gg=glowMake(),rc=csRect();fxApply(CSx,CS.width,CS.height,fxPh(FX[fxIdx]));
       x.drawImage(CS,rc[0],rc[1],rc[2],rc[3],0,0,800,CVH);glowPut(x,800,CVH,gg,camR.l/camR.W,camR.t/camR.H,camR.w/camR.W,camR.h/camR.H);
       xF.drawImage(CS,0,0,CS.width,CS.height,0,0,cvF.width,cvF.height);glowPut(xF,cvF.width,cvF.height,gg,0,0,1,1);
       if(lvF.width&&cam.classList.contains("fxon")){lvFx.drawImage(cv,0,0,lvF.width,lvF.height);lvBx.drawImage(cvF,0,0,lvB.width,lvB.height)}
