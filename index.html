@@ -1237,7 +1237,7 @@ function initLive(){
 function mkFrame(f,isNew){
     if(f.grid){var gd=el("div");gd.className="fr gd";var gr=el("div");gr.className="gr";
       f.grid.forEach(function(g,ci){var c=el("div");c.className="gt"+(g?"":" gx");
-        if(g){c.dataset.i=f.gi+ci;var gm;if(g.k!=null){gm=el("video");gm.muted=true;gm.playsInline=true;gm.setAttribute("playsinline","");gm.setAttribute("muted","");gm.preload="none";gm.dataset.k=g.k;gm.dataset.t="0.5";if(vload)vload.observe(gm);c.appendChild(gm);var pb=el("span");pb.className="gpl";c.appendChild(pb)}
+        if(g){c.dataset.i=f.gis?f.gis[ci]:f.gi+ci;var gm;if(g.k!=null){gm=el("video");gm.muted=true;gm.playsInline=true;gm.setAttribute("playsinline","");gm.setAttribute("muted","");gm.preload="none";gm.dataset.k=g.k;gm.dataset.t="0.5";if(vload)vload.observe(gm);c.appendChild(gm);var pb=el("span");pb.className="gpl";c.appendChild(pb)}
         else{gm=el("img");gm.src=g.src||pool()[g.pi];gm.alt="Moment";gm.loading="lazy";c.appendChild(gm)}
         styleMedia(gm,g)}
         gr.appendChild(c)});
@@ -1278,7 +1278,7 @@ function render(){
   var fl=curFrames().filter(function(f){return !frameHidden(f)}),n=fl.length;if(vobs)vobs.disconnect();if(vload)vload.disconnect();strip.innerHTML="";
   strip.classList.toggle("solo",!!(eventView&&eventView.single));
   strip.classList.toggle("floaty",!!(eventView&&eventView.roll&&eventView.rt==="docket"&&!eventView.sub));
-  var e0=el("p","You’re all caught up.");e0.className="end";strip.appendChild(e0);
+  var e0=el("p",(eventView&&eventView.roll&&!eventView.sub&&eventView.rt==="moments")?"\u00a0":"You’re all caught up.");e0.className="end";strip.appendChild(e0);
   var prevNew=false,hn=heldN()>0,spEl=null;
   fl.forEach(function(f,i){
     var isNew=hn&&!!held[f.t];if(prevNew&&!isNew){spEl=el("p","\u00a0");spEl.className="end sp";strip.appendChild(spEl)}prevNew=isNew;
@@ -2152,8 +2152,9 @@ function rollTabFrames(rv){
     if(!evs.length)out.push({note:"No events yet.",t:0});
     return out;
   }
-  var all=rollFrames(P),rows=[];
-  for(var gi=0;gi<all.length;gi+=2)rows.push({grid:[all[gi],all[gi+1]||null],gi:gi,t:all[gi].t});
+  /* gallery order: oldest at the top, newest at the bottom (a lone last tile sits at the bottom left, like a photo gallery); gis keeps each tile's place in the newest-first list the moment page opens from */
+  var all=rollFrames(P),rows=[],N=all.length,rev=all.slice().reverse();
+  for(var gi=0;gi<N;gi+=2)rows.push({grid:[rev[gi],rev[gi+1]||null],gi:N-1-gi,gis:[N-1-gi,N-2-gi],t:rev[gi].t});
   return rows;
 }
 function rollEvents(P){
