@@ -558,6 +558,7 @@ li:first-child>.nrow{border-top:0}
 .evcv.has .chg{display:block}
 .evrow{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box;margin:0 0 9px;padding:14px 15px;border:1.5px solid var(--el);border-radius:16px;background:transparent;color:var(--ef);text-align:left;cursor:pointer;font:inherit}
 .evrow.on{border-color:var(--ef);background:var(--ef2)}
+.evrow.evdel,.evrow.evdel .evic{color:#ff3b30}.evrow.evdel{border-color:rgba(255,59,48,.45);margin-top:14px}
 .evrow .evic{flex:none;width:24px;display:grid;place-items:center;color:var(--ef)}
 .evrow .rt{flex:1;min-width:0}
 .evrow b{display:block;font:600 17px/1.2 "Jost",system-ui,sans-serif}
@@ -5290,10 +5291,22 @@ function openManage(ev){
           actEnd(m);evNote(m.n,"has ended. The memory remains.",ME);evRefresh();if(m.vis==="private")setTimeout(function(){pgArchive(ev,1)},300)},1)});
     }
     R("archive","Archive visibility",m.vis==="private"?"Private. Tap to choose what happens at the end":"Public archive",function(){pgArchive(ev)});
+    if(host){var dl=rowBtn("trash","Delete event","Removes the event. Pictures stay with the people who took them.",function(){
+      evConfirm("Delete this event?","The event disappears for everyone and the event name is removed from the moments taken in it. Nobody\u2019s pictures or videos are deleted. This can\u2019t be undone.","Delete event",function(){actDeleteEvent(ev)},1)});dl.classList.add("evdel");w.appendChild(dl)}
   };
   P.tick=function(pg){var s=JSON.stringify([evState(m),evClosed(m),pendingReqs(m).length,Object.keys(m.pend).length,m.vis]);if(s!==pg.sig){pg.sig=s;pg.render()}};
   evPush(P);
 }
+function actDeleteEvent(ev){
+  var m=ev.m,n=ev.n,sid=m&&m.sid;
+  function local(){
+    var u=upSt();if(sid&&u&&u.q)for(var t in u.q)if(u.q[t]&&u.q[t].ev===sid)delete u.q[t];
+    evCloseAll();if(eventView&&eventView.n===n)exitEvent();
+    evDrop(n);RCACHE={};save();evSeeChange();toast("Event deleted");
+    if(state.cur==="events"&&!eventView&&!searching&&!camOpen&&!drag){try{render();apply(false)}catch(e){}}}
+  if(!sid||!upRec()){local();return}
+  soCall("/rest/v1/rpc/delete_event",{method:"POST",body:{p_event:sid}}).then(function(x){
+    if(x.ok)local();else toast(x.status===0?"No connection. Try again.":String((x.j&&(x.j.message||x.j.error))||"Couldn\u2019t delete the event").slice(0,90))})}
 function pgEdit(ev){
   var m=ev.m,D={desc:m.desc,loc:m.loc,cv:m.cv,locTxt:m.loc?m.loc.addr:""};
   evPush({title:"Edit details",build:function(b,pg){
