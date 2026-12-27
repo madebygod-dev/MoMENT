@@ -848,7 +848,7 @@ li:first-child>.nrow{border-top:0}
 (function(){
 var BPDEF=document.getElementById("bprofile").style.backgroundImage;
 /* DEMO is only for my tests (?noauth or ?demo). The real app has no demo people, photos, events or notifications. */
-var DEMO=/[?&](noauth|demo)\b/.test(location.search);
+var DEMO=false;
 if(!DEMO){try{if(!localStorage.getItem("moment-clean1")){Object.keys(localStorage).forEach(function(k){if(/^moment/.test(k))localStorage.removeItem(k)});localStorage.setItem("moment-clean1","1")}}catch(e){}}
 var AREG=(function(){try{var r=JSON.parse(localStorage.getItem("moment-accts"));if(r&&r.list&&r.list.length&&r.list.some(function(x){return x.id===r.active}))return r}catch(e){}return{active:"main",list:[{id:"main"}]}})();
 (function(){try{if(!DEMO||localStorage.getItem("moment-demoacct"))return;localStorage.setItem("moment-demoacct","1");
