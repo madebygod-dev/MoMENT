@@ -97,6 +97,7 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .edge .evin{all:unset;margin-left:.45em;cursor:pointer;font:inherit;font-weight:500;opacity:.9;text-decoration:underline;text-decoration-color:rgba(120,160,230,.5);text-underline-offset:2px;-webkit-tap-highlight-color:transparent}
 .edge .evin b{font-weight:700}
 .fr img,.fr video{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;background:#888}
+.fr.vt img,.fr.vt video{aspect-ratio:4/5}
 .fr video{background:#000}
 .end{margin:16px 0 6px;text-align:center;font:500 12px system-ui,sans-serif;color:#77756f}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
@@ -140,9 +141,15 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .camon:not(.camprev) #dock>#ftabs{pointer-events:auto}
 .camon.camrec #dock>#ftabs{pointer-events:none}
 #fhl{position:absolute;left:50%;top:4px;bottom:4px;width:84px;margin-left:-42px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(0,0,0,.2)}
-#fsc{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+#fsc{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 80%,transparent 93%);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 80%,transparent 93%)}
 #fsc::-webkit-scrollbar{display:none}
 #cfl{position:absolute;left:6px;top:50%;width:34px;height:34px;margin-top:-17px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:transparent;color:#fff;z-index:4;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));transition:background-color .2s ease,transform .15s ease}
+#cfs{position:absolute;right:6px;top:50%;width:34px;height:34px;margin-top:-17px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:transparent;color:#fff;z-index:4;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));transition:transform .15s ease}
+#cfs:active{transform:scale(.92)}
+#cfs svg{transition:transform .46s cubic-bezier(.4,0,.2,1)}
+#cfs.v svg{transform:rotate(90deg)}
+#cam.cmorph #crect,#cam.cmorph #cfg{transition:left .46s cubic-bezier(.4,0,.2,1),top .46s cubic-bezier(.4,0,.2,1),width .46s cubic-bezier(.4,0,.2,1),height .46s cubic-bezier(.4,0,.2,1)}
+#cam.cmorph #chead{transition:top .46s cubic-bezier(.4,0,.2,1)}
 #cfl:active{transform:scale(.92)}
 #cfl .fn{display:none}
 #cfl.on{background:#ff9500;filter:drop-shadow(0 2px 8px rgba(255,149,0,.55))}
@@ -840,7 +847,7 @@ li:first-child>.nrow{border-top:0}
     <div id="dock">
       <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button></div>
       <div id="tabs" class="glass"></div>
-      <div id="ftabs" class="glass" aria-label="Filters"><div id="fhl"></div><div id="fsc" role="listbox"></div><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button></div>
+      <div id="ftabs" class="glass" aria-label="Filters"><div id="fhl"></div><div id="fsc" role="listbox"></div><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button><button id="cfs" type="button" aria-label="Switch to vertical frame" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
     </div>
   </main>
 </div>
@@ -1248,7 +1255,7 @@ function mkFrame(f,isNew){
       var tt=el("div");tt.className="mot";tt.appendChild(el("b",f.mo.name));tt.appendChild(el("i",f.mo.year+" · "+f.mo.n+(f.mo.n===1?" moment":" moments")));bb.appendChild(tt);md.appendChild(bb);md._mo=f.mo;return md}
     if(f.addev){var ad=el("div");ad.className="fr addev";var aw=el("div");aw.className="iw";var ab=el("button","+ ADD EVENT");ab.type="button";ab.onclick=function(ev3){ev3.stopPropagation();openCreate()};aw.appendChild(ab);ad.appendChild(aw);return ad}
     if(f.note){var nd=el("div");nd.className="fr nt";nd.textContent=f.note;return nd}
-    var d=el("div");d.className="fr"+(isNew?" nw":"");if(freshT&&f.t===freshT)d.classList.add("fresh");
+    var d=el("div");d.className="fr"+(isNew?" nw":"")+(isVert(f)?" vt":"");if(freshT&&f.t===freshT)d.classList.add("fresh");
     var e=el("div");e.className="edge";
     if(f.ev){e.appendChild(el("span",f.ev.n));e.appendChild(el("span",restricted(f.ev)?"Private event":evTotal(f.ev)+" moments"));e.appendChild(el("span",evStamp(f.ev)))}
     else{var us=el("span",ruser(f,rkey(f)));us.className="u";
@@ -1404,14 +1411,16 @@ function mirrorRolls(kind,tn,fr){
   return "friends";
 }
 /* store a captured photo as a held new moment (same path as before: never shown automatically) */
-function addShot(url){
+function vertMark(t,v){if(!v)return;state.vert=state.vert||{};state.vert[t]=1}
+function isVert(f){return !!(f&&(f.v||(state.vert&&state.vert[f.t])))}
+function addShot(url,vert){
   if(state.cur==="events"&&!eventView){toast("Open an event with View to add a moment to it.");return}
   if(eventView){var cev=curEv();if(!cev){toast("Open an event with View to add a moment to it.");return false}
     if(!evUploadOk(cev,"photo"))return false;
-    var ea=state.evShots[cev.n]||(state.evShots[cev.n]=[]),nf={src:url,t:Date.now(),me:1,num:nextNum()};evTag(cev,nf);ea.unshift(nf);if(ea.length>MAXF)ea.length=MAXF;evUp("photo",nf.t,url,cev);
+    var ea=state.evShots[cev.n]||(state.evShots[cev.n]=[]),nf={src:url,t:Date.now(),me:1,num:nextNum()};vertMark(nf.t,vert);evTag(cev,nf);ea.unshift(nf);if(ea.length>MAXF)ea.length=MAXF;evUp("photo",nf.t,url,cev);
     /* my own event photo also waits in my Rolls strip like any shutter photo (held, never shown automatically), tagged with the event */
     if(!(cev.m&&cev.m.pend&&cev.m.pend[nf.t])){var rfs=state.strips.filter(function(x){return x.id==="friends"})[0];if(rfs){rfs.frames.unshift({src:url,t:nf.t,me:1,num:nf.num,evn:cev.n});if(rfs.frames.length>MAXF)rfs.frames.length=MAXF;markEdgeAway("photo");held[nf.t]={tab:"friends",k:"photo"}}}}
-  else{var s=cur(),tn=Date.now();s.frames.unshift({src:url,t:tn,me:1,num:nextNum()});if(s.frames.length>MAXF)s.frames.length=MAXF;markEdge();var fr0=s.frames[0],al=mirrorRolls("photo",tn,fr0);held[tn]={tab:state.cur,k:"photo",alt:al||undefined};upNote("photo",tn,url)}
+  else{var s=cur(),tn=Date.now();vertMark(tn,vert);s.frames.unshift({src:url,t:tn,me:1,num:nextNum()});if(s.frames.length>MAXF)s.frames.length=MAXF;markEdge();var fr0=s.frames[0],al=mirrorRolls("photo",tn,fr0);held[tn]={tab:state.cur,k:"photo",alt:al||undefined};upNote("photo",tn,url)}
   save();if(eventView)render();else insertNow();
 }
 $("shutter").onclick=snap;
@@ -1602,11 +1611,14 @@ function fxOpen(){
 }
 function camSyncMode(){var c=cam.classList.contains("clear");stage.classList.toggle("camclear",c);if(camOpen){$("bvideo").setAttribute("aria-label","Flip camera");$("bvideo").setAttribute("aria-pressed","false")}}
 function camLabels(){var vm=cam.classList.contains("vid");$("shutter").setAttribute("aria-label",rec?"Stop recording":(vm?"Record video":"Take photo"))}
+var camVert=!!state.camVert;
 function camLayout(){
   var W=cam.clientWidth,H=cam.clientHeight;if(!W||!H)return;
-  var rw=W-16,rh=Math.round(rw*.8),rt=Math.round(H*.458-rh/2);camR={l:8,t:rt,w:rw,h:rh,W:W,H:H};
-  crect.style.cssText="left:8px;top:"+rt+"px;width:"+rw+"px;height:"+rh+"px";
-  cfg.style.cssText="left:-8px;top:-"+rt+"px;width:"+W+"px;height:"+H+"px";
+  var rw=W-16,rh=Math.round(rw*.8),rl=8;
+  if(camVert){rh=Math.min(Math.round(rw*1.25),Math.round(H*.6));rw=Math.round(rh*.8);rl=Math.round((W-rw)/2)}
+  var rt=Math.round(H*.458-rh/2);camR={l:rl,t:rt,w:rw,h:rh,W:W,H:H};
+  crect.style.cssText="left:"+rl+"px;top:"+rt+"px;width:"+rw+"px;height:"+rh+"px";
+  cfg.style.cssText="left:-"+rl+"px;top:-"+rt+"px;width:"+W+"px;height:"+H+"px";
   chead.style.top=(rt-22)+"px";if(typeof lvSize==="function")lvSize();
 }
 function camClock(){
@@ -1670,6 +1682,10 @@ function torchSet(on){var t=flTrack();if(!t)return false;var cp={};try{cp=t.getC
 function flNote(){if(flWarned||!camFlash||cam.classList.contains("front")||!camStream)return;var t=flTrack();var cp={};try{cp=t&&t.getCapabilities?t.getCapabilities():{}}catch(e){}if(t&&!cp.torch){flWarned=true;toast("This browser can\u2019t switch the phone\u2019s light on yet. It will work in the full app.")}}
 $("cfl").addEventListener("click",function(e){e.stopPropagation();camFlash=!camFlash;state.camFlash=camFlash;save();flSync();if(!camFlash)torchSet(false);else flNote()});
 flSync();
+function cfsSync(){var b=$("cfs");b.classList.toggle("v",camVert);b.setAttribute("aria-pressed",camVert?"true":"false");b.setAttribute("aria-label",camVert?"Switch to horizontal frame":"Switch to vertical frame")}
+$("cfs").addEventListener("click",function(e){e.stopPropagation();if(rec||pv||!camOpen)return;camVert=!camVert;state.camVert=camVert;save();cfsSync();
+  cam.classList.add("cmorph");camLayout();clearTimeout(camLayout.mt);camLayout.mt=setTimeout(function(){cam.classList.remove("cmorph")},520)});
+cfsSync();
 function camShoot(){
   if(!camOpen||camBusy||pv)return;
   if(!camFlash||cam.classList.contains("vid")){camShoot0();return}
@@ -1683,9 +1699,9 @@ function camShoot0(){
   if(camStream&&v.videoWidth&&camR.w){
     var vw=v.videoWidth,vh=v.videoHeight,W=camR.W,H=camR.H,s=Math.max(W/vw,H/vh)*camZd,ox=(W-vw*s)/2,oy=(H-vh*s)/2;
     var sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
-    var front=cam.classList.contains("front"),c=document.createElement("canvas");c.width=800;c.height=640;var x=c.getContext("2d");
+    var front=cam.classList.contains("front"),c=document.createElement("canvas");var CH=Math.round(800*camR.h/camR.w);c.width=800;c.height=CH;var x=c.getContext("2d");
     if(front){x.translate(800,0);x.scale(-1,1);sx=vw-sx-sw}
-    x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,800,640);evApply(x,800,640);fxApply(x,800,640,fxPh(FX[fxIdx]));
+    x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,800,CH);evApply(x,800,CH);fxApply(x,800,CH,fxPh(FX[fxIdx]));
     url=c.toDataURL("image/jpeg",.84);
     var fc=document.createElement("canvas");fc.width=1080;fc.height=Math.round(1080*H/W);var fx=fc.getContext("2d");
     if(front){fx.translate(fc.width,0);fx.scale(-1,1)}
@@ -1694,7 +1710,7 @@ function camShoot0(){
     full=fc.toDataURL("image/jpeg",.9);
   }else{url=demo(Math.random()*360|0);full=url}
   var f=$("cflash");f.style.transition="none";f.style.opacity=.85;requestAnimationFrame(function(){f.style.transition="opacity .4s";f.style.opacity=0});
-  pvShow({kind:"photo",crop:url,full:full});
+  pvShow({kind:"photo",crop:url,full:full,vert:camVert});
 }
 /* ---- preview after a shot: 0 white page with framed picture, 1 full picture + frame, 2 clean picture. Top button = add to moments, right button = save to phone ---- */
 var pv=null;
@@ -1786,7 +1802,7 @@ function pvClose(){
 function pvUpload(){
   var o=pv;if(!o)return;
   if(state.cur==="events"&&!eventView){toast("Open an event with View to add a moment to it.");return}
-  var okU=o.kind==="video"?addVideo(o.blob):addShot(o.crop);
+  var okU=o.kind==="video"?addVideo(o.blob,o.vert):addShot(o.crop,o.vert);
   if(okU===false){pvClose();return}
   pvFly();pvClose();
 }
@@ -1892,7 +1908,7 @@ function startRec(){
   if(!camStream||!cfg.videoWidth||!window.MediaRecorder){toast("Recording isn't available here yet.");return}
   if(camFlash){if(!torchSet(true))flNote()}
   camBusy=true;var mime=recMime(),r={chunks:[],t0:0,raf:0,timer:0,keep:true,mime:mime,tmr:0,mic:null};rec=r;
-  var cv=document.createElement("canvas");cv.width=800;cv.height=640;var x=cv.getContext("2d"),front=cam.classList.contains("front");
+  var CVH=Math.round(800*camR.h/camR.w),cv=document.createElement("canvas");cv.width=800;cv.height=CVH;var x=cv.getContext("2d"),front=cam.classList.contains("front");
   var cvF=document.createElement("canvas");cvF.width=480;cvF.height=2*Math.round(480*camR.H/camR.W/2);var xF=cvF.getContext("2d");r.cvF=cvF;r.cv=cv;[cv,cvF].forEach(function(c){c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c)});
   /* the framed looks (white page / picture + outline) are recorded at the same time as the video, so saving needs no waiting */
   var XW=540,XK=XW/camR.W,XH=2*Math.round(camR.H*XK/2),rc0=cam.getBoundingClientRect(),
@@ -1909,7 +1925,7 @@ function startRec(){
     if(rec!==r)return;
     var t0=performance.now();
     var v=cfg,vw=v.videoWidth;if(vw&&camR.W){csDraw(v,front);var gg=glowMake(),rc=csRect();fxApply(CSx,CS.width,CS.height,FX[fxIdx]);
-      x.drawImage(CS,rc[0],rc[1],rc[2],rc[3],0,0,800,640);glowPut(x,800,640,gg,camR.l/camR.W,camR.t/camR.H,camR.w/camR.W,camR.h/camR.H);
+      x.drawImage(CS,rc[0],rc[1],rc[2],rc[3],0,0,800,CVH);glowPut(x,800,CVH,gg,camR.l/camR.W,camR.t/camR.H,camR.w/camR.W,camR.h/camR.H);
       xF.drawImage(CS,0,0,CS.width,CS.height,0,0,cvF.width,cvF.height);glowPut(xF,cvF.width,cvF.height,gg,0,0,1,1);
       if(lvF.width&&cam.classList.contains("fxon")){lvFx.drawImage(cv,0,0,lvF.width,lvF.height);lvBx.drawImage(cvF,0,0,lvB.width,lvB.height)}
       r.nf++;
@@ -1939,7 +1955,7 @@ function startRec(){
         if(alt){blob=alt;fb=null;vo=[null,null,null]}
         else{toast("The video didn't save (no data came back). main "+Math.round(blob.size/1024)+"KB, frames "+r.nf+", "+Math.round(r.el2/1000)+"s");return}
       }
-      pvShow({kind:"video",blob:blob,fullBlob:fb,poster:r.poster,posterC:r.posterC,vout:vo})}
+      pvShow({kind:"video",blob:blob,fullBlob:fb,poster:r.poster,posterC:r.posterC,vout:vo,vert:camVert})}
     r.fin=fin;
     mr.onstop=function(){cancelAnimationFrame(r.raf);vfcOff(r.vf,cfg);[r.cv,r.cvF].concat(r.ex.map(function(e){return e.c})).forEach(function(c){if(c&&c.parentNode)c.parentNode.removeChild(c)});clearInterval(r.tmr);clearInterval(r.gT);clearTimeout(r.timer);if(r.mic)r.mic.getTracks().forEach(function(t){t.stop()});
       r.el2=Date.now()-r.t0;rec=null;lvSize();cam.classList.remove("rec");stage.classList.remove("camrec");camBusy=false;r.mainDone=true;fin()};
@@ -1968,11 +1984,11 @@ function stopRec(keep){
   try{if(r.mr.state!=="inactive")r.mr.stop()}catch(e){rec=null;cam.classList.remove("rec");stage.classList.remove("camrec");camBusy=false}
   camLabels();
 }
-function addVideo(blob){
+function addVideo(blob,vert){
   if(state.cur==="events"&&!eventView){toast("Open an event with View to add a moment to it.");return}
   var cev=curEv();if(eventView&&!cev){toast("Open an event with View to add a moment to it.");return false}
-  if(cev){if(!evUploadOk(cev,"video"))return false;var tn2=Date.now(),num2=nextNum(),f2=ownVideo(blob,tn2,num2,"ev:"+cev.n);vput({t:tn2,num:num2,tab:"ev:"+cev.n,blob:blob});evTag(cev,f2);evUp("video",tn2,blob,cev);RCACHE={};save();render();return}
-  var tn=Date.now(),num=nextNum(),tab=cur().id,f=ownVideo(blob,tn,num,tab);
+  if(cev){if(!evUploadOk(cev,"video"))return false;var tn2=Date.now();vertMark(tn2,vert);var num2=nextNum(),f2=ownVideo(blob,tn2,num2,"ev:"+cev.n);vput({t:tn2,num:num2,tab:"ev:"+cev.n,blob:blob});evTag(cev,f2);evUp("video",tn2,blob,cev);RCACHE={};save();render();return}
+  var tn=Date.now();vertMark(tn,vert);var num=nextNum(),tab=cur().id,f=ownVideo(blob,tn,num,tab);
   vput({t:tn,num:num,tab:tab,blob:blob});
   markEdge();var al=mirrorRolls("video",tn,f);held[tn]={tab:state.cur,k:"video",alt:al||undefined};upNote("video",tn,blob);RCACHE={};
   save();insertNow();
@@ -6256,7 +6272,7 @@ function upSync(){
     var j=u.q[t];
     upBlob(t,j).then(function(b){
       if(!b){delete u.q[t];delete UPB[t];done(false);return}
-      var path=r.uid+"/"+j.id+"."+upExt(b,j.k),hh={apikey:H.apikey,Authorization:H.Authorization,"Content-Type":upMime(b,j.k)};
+      var path=r.uid+"/"+j.id+(state.vert&&state.vert[t]?"v":"")+"."+upExt(b,j.k),hh={apikey:H.apikey,Authorization:H.Authorization,"Content-Type":upMime(b,j.k)};
       function addRow(){
         rmCall("/rest/v1/moments",{method:"POST",tok:tok,body:{id:j.id,owner:r.uid,kind:j.k,path:path,taken_at:new Date(+t).toISOString(),filter:j.f||null,event_id:j.ev||null}}).then(function(y){
           if(y.ok||y.status===409){u.d[t]={id:j.id,p:path};delete u.q[t];delete UPB[t];delete u.err;done(false);return}
@@ -6388,7 +6404,7 @@ function soRestoreMe(){var r=upRec();if(!r||SORM)return;SORM=1;
       todo.sort(function(a,b){return a.t-b.t});var got=0,chain=Promise.resolve();
       function mark(o){state.rest[o.m.id]=1;u.d[o.t]={id:o.m.id,p:o.m.path};got++}
       todo.forEach(function(o){chain=chain.then(function(){var url=sg[o.m.path];if(!url)return;
-        return fetch(url).then(function(z){return z.ok?z.blob():null}).then(function(b){if(!b)return;
+        return fetch(url).then(function(z){return z.ok?z.blob():null}).then(function(b){if(!b)return;if(/v\.[a-z0-9]+$/i.test(o.m.path||""))vertMark(o.t,1);
           if(o.m.kind==="photo")return soBlobData(b).then(function(d){if(!d)return;
             var fs=state.strips.filter(function(s){return s.id==="friends"})[0],i=0;if(!fs)return;
             while(i<fs.frames.length&&fs.frames[i].t>o.t)i++;fs.frames.splice(i,0,{src:d,t:o.t,me:1,num:nextNum()});mark(o)});
@@ -6478,6 +6494,7 @@ function soFrame(row,by,i){
   var t=soTime(row.taken_at)||Date.now(),f;
   if(row.kind==="video"){var k=VIDS.push({w:960,h:768,d:""})-1;VURL[k]=row.url;f={k:k,t:t,by:by,num:i,real:1,rid:row.id}}
   else f={src:row.url,z:1,ox:50,oy:50,fx:"",by:by,num:i,t:t,real:1,rid:row.id};
+  if(/v\.[a-z0-9]+$/i.test(row.path||""))f.v=1;
   if(row.event_id){var eo=evBySid(row.event_id);if(eo)f.evn=eo.n;f.evsid=row.event_id}
   return f}
 function soBuild(rows,nameOf){
