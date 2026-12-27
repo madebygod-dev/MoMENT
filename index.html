@@ -2188,7 +2188,7 @@ function myTotal(){
   var seen={},n=MYPH.filter(function(x,i){var D=MYD[i];return !state.gone[new Date(2026,D[0],D[1],D[2],D[3]).getTime()]}).length;
   state.strips.forEach(function(s){s.frames.forEach(function(f){if(f.me&&!seen[f.t]){seen[f.t]=1;n++}})});
   Object.keys(state.evShots).forEach(function(k){state.evShots[k].forEach(function(f){if(f.me&&!seen[f.t]){seen[f.t]=1;n++}})});
-  OWNV.forEach(function(f){if(!f.evid&&!seen[f.t]){seen[f.t]=1;n++}});
+  OWNV.forEach(function(f){if(!seen[f.t]){seen[f.t]=1;n++}});
   return n;
 }
 function rollFrames(P){
@@ -2198,8 +2198,8 @@ function rollFrames(P){
   if(P.me){
     var seen={};
     state.strips.forEach(function(s){s.frames.forEach(function(f){if(f.me&&!seen[f.t]){seen[f.t]=1;out.push({src:f.src,pi:f.pi,t:f.t,z:f.z,ox:f.ox,oy:f.oy,fx:f.fx,by:P.h,num:f.num,me:1})}})});
-    Object.keys(state.evShots).forEach(function(k){state.evShots[k].forEach(function(f){if(f.me&&!seen[f.t]){seen[f.t]=1;out.push({src:f.src,t:f.t,z:1,ox:50,oy:50,fx:"",by:P.h,num:f.num,me:1})}})});
-    OWNV.forEach(function(f){if(!f.evid&&!seen[f.t]){seen[f.t]=1;out.push({k:f.k,t:f.t,by:P.h,num:f.num,me:1})}});
+    Object.keys(state.evShots).forEach(function(k){state.evShots[k].forEach(function(f){if(f.me&&!seen[f.t]){seen[f.t]=1;out.push({src:f.src,t:f.t,z:1,ox:50,oy:50,fx:"",by:P.h,num:f.num,me:1,evn:k})}})});
+    OWNV.forEach(function(f){if(!seen[f.t]){seen[f.t]=1;var vf0={k:f.k,t:f.t,by:P.h,num:f.num,me:1};if(f.evid)vf0.evn=f.evid;out.push(vf0)}});
     MYPH.forEach(function(s,i){var D=MYD[i],tt=new Date(2026,D[0],D[1],D[2],D[3]).getTime();if(state.gone[tt])return;out.push({src:s,z:1,ox:50,oy:38,fx:"",by:P.h,num:MYPH.length-i,t:tt})});
     out.sort(function(a,b){return b.t-a.t});
     return RCACHE[key]=out;
@@ -6649,7 +6649,7 @@ function evTick(){
 setInterval(evTick,2000);setTimeout(evTick,1500);
 /* host-only: show a count in the events tab as private ones stay out of the home list */
 /* tiny test hooks (prototype only): they go through the same checks as the camera */
-window.__evtest={fv:function(bl,f){return frameVideo(f,bl)},sm:function(f){return saveMoment(f)},pvs:function(by,name,ty){return pvShare(new Blob([new Uint8Array(by)],{type:ty}),name)},fb:function(by,t){var k=VIDS.push({w:1,h:1,d:""})-1;VURL[k]=URL.createObjectURL(new Blob([new Uint8Array(by)]));return frameBlob({k:k,t:t}).then(function(o){return{type:o.b.type,name:o.name}})},srv:srv,state:function(n){return evState(EV2.m[n])},meta:function(n){return EV2.m[n]},
+window.__evtest={ownRoll:function(){RCACHE={};return rollFrames(MEP).filter(function(f){return f.evn}).map(function(f){var d=mkFrame(f,false),e=d.querySelector('.evin');return{evn:f.evn,tag:e?e.textContent:null,head:d.querySelector('.edge').textContent}})},fv:function(bl,f){return frameVideo(f,bl)},sm:function(f){return saveMoment(f)},pvs:function(by,name,ty){return pvShare(new Blob([new Uint8Array(by)],{type:ty}),name)},fb:function(by,t){var k=VIDS.push({w:1,h:1,d:""})-1;VURL[k]=URL.createObjectURL(new Blob([new Uint8Array(by)]));return frameBlob({k:k,t:t}).then(function(o){return{type:o.b.type,name:o.name}})},srv:srv,state:function(n){return evState(EV2.m[n])},meta:function(n){return EV2.m[n]},
   upload:function(n,kind){var ev=evByName(n);return ev?evUploadOk(ev,kind||"photo"):false},
   view:function(n){var ev=evByName(n);return ev?canView(ev.m,ME):false},
   addPhoto:function(n,src){var ev=evByName(n);if(!ev||!evUploadOk(ev,"photo"))return false;var ea=state.evShots[n]||(state.evShots[n]=[]),f={src:src,t:Date.now(),me:1,num:nextNum()};evTag(ev,f);ea.unshift(f);save();return true},
