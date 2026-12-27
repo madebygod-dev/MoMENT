@@ -992,11 +992,23 @@ function frameBlob(f){
 }
 /* Save a moment WITH its frame: paper page, header (username, moment number, date and time), picture in the 5:4 window */
 function fcHead(f){return{u:ruser(f,rkey(f)),n:String(rnum(f,rkey(f))),d:fmt(f.t).toUpperCase()}}
-function fcPaint(x,W,Hh,P,HH,BW,BH,h,k){
+var WMP=null;
+function wmImg(){
+  if(WMP)return WMP;
+  WMP=new Promise(function(res){try{
+    var pr=document.createElement("span");pr.className="wm";pr.style.cssText="position:absolute;left:-9999px";document.body.appendChild(pr);
+    var cs=getComputedStyle(pr),mk=cs.webkitMaskImage||cs.maskImage||"",m=/url\(["']?(.*?)["']?\)/.exec(mk);document.body.removeChild(pr);
+    if(!m){res(null);return}
+    var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=m[1]}catch(e){res(null)}});
+  return WMP}
+function fcPaint(x,W,Hh,P,HH,BW,BH,h,k,wm){
   var cs=getComputedStyle(document.documentElement),paper=(cs.getPropertyValue("--paper")||"#fbfbf9").trim(),blue=(cs.getPropertyValue("--blue")||"#2a5a9c").trim();
   x.fillStyle=paper;x.fillRect(0,0,W,Hh);x.fillStyle=blue;x.textBaseline="middle";var y=HH*.58;
   x.font=(14*k)+"px 'Archivo Black','Arial Black',Arial,sans-serif";x.textAlign="left";x.fillText(h.u,P,y);
-  x.font=(12*k)+"px 'Archivo Black','Arial Black',Arial,sans-serif";x.textAlign="center";x.fillText(h.n,W/2,y);x.textAlign="right";x.fillText(h.d,W-P,y)}
+  x.font=(12*k)+"px 'Archivo Black','Arial Black',Arial,sans-serif";x.textAlign="center";
+  if(wm){var wh=11*k,ww=wh*wm.naturalWidth/wm.naturalHeight,t=document.createElement("canvas");t.width=Math.ceil(ww);t.height=Math.ceil(wh);var tx=t.getContext("2d");tx.drawImage(wm,0,0,t.width,t.height);tx.globalCompositeOperation="source-in";tx.fillStyle=blue;tx.fillRect(0,0,t.width,t.height);x.drawImage(t,W/2-t.width/2,y-t.height/2)}
+  else x.fillText("MoMENT",W/2,y);
+  x.textAlign="right";x.fillText(h.d,W-P,y)}
 function fcDraw(x,src,sw,sh,bx,by,BW,BH,f){
   x.save();x.beginPath();x.rect(bx,by,BW,BH);x.clip();
   var z=f.z>1?f.z:1;if(z>1){var ox=bx+BW*(f.ox==null?50:f.ox)/100,oy=by+BH*(f.oy==null?50:f.oy)/100;x.translate(ox,oy);x.scale(z,z);x.translate(-ox,-oy)}
@@ -1004,26 +1016,26 @@ function fcDraw(x,src,sw,sh,bx,by,BW,BH,f){
   try{if(f.fx&&("filter" in x))x.filter=f.fx}catch(e){}
   x.drawImage(src,bx+(BW-dw)/2,by+(BH-dh)/2,dw,dh);x.restore()}
 function frameCard(f,blob){
-  return new Promise(function(res,rej){
+  return wmImg().then(function(wm){return new Promise(function(res,rej){
     var u=URL.createObjectURL(blob),im=new Image();
     im.onerror=function(){URL.revokeObjectURL(u);rej()};
     im.onload=function(){try{
       var W=1080,k=W/390,P=Math.round(12*k),HH=Math.round(26*k),BW=W-2*P,BH=Math.round(BW*4/5),Hh=HH+BH+P+Math.round(6*k);
       var c=document.createElement("canvas");c.width=W;c.height=Hh;var x=c.getContext("2d");
-      fcPaint(x,W,Hh,P,HH,BW,BH,fcHead(f),k);
+      fcPaint(x,W,Hh,P,HH,BW,BH,fcHead(f),k,wm);
       fcDraw(x,im,im.naturalWidth,im.naturalHeight,P,HH,BW,BH,f);
       URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej()},"image/jpeg",.93)}catch(e){URL.revokeObjectURL(u);rej()}};
-    im.src=u})}
+    im.src=u})})}
 var fvBusy=false;
 function frameVideo(f,blob){
-  return new Promise(function(res){
+  return wmImg().then(function(wm){return new Promise(function(res){
     var OW=720,k=OW/390,P=Math.round(12*k),HH=Math.round(26*k),BW=OW-2*P,BH=Math.round(BW*4/5),OH=HH+BH+P+Math.round(6*k);if(OH%2)OH++;
     var hidden="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1",url=URL.createObjectURL(blob);
     var cv=document.createElement("canvas");cv.width=OW;cv.height=OH;cv.style.cssText=hidden;var x=cv.getContext("2d");
     var rv=document.createElement("video");rv.muted=true;rv.playsInline=true;rv.setAttribute("playsinline","");rv.setAttribute("muted","");rv.preload="auto";rv.style.cssText=hidden;
     document.body.appendChild(cv);document.body.appendChild(rv);
     var done=false,mr=null,chunks=[],asrc=null,vf=0,raf=0,killT=0;
-    fcPaint(x,OW,OH,P,HH,BW,BH,fcHead(f),k);var P2=P;
+    fcPaint(x,OW,OH,P,HH,BW,BH,fcHead(f),k,wm);var P2=P;
     function frame(){if(done||!rv.videoWidth)return;fcDraw(x,rv,rv.videoWidth,rv.videoHeight,P2,HH,BW,BH,f)}
     function finish(ok){
       if(done)return;done=true;clearTimeout(killT);cancelAnimationFrame(raf);try{if(vf&&rv.cancelVideoFrameCallback)rv.cancelVideoFrameCallback(vf)}catch(e){}
@@ -1049,7 +1061,7 @@ function frameVideo(f,blob){
       if(!AC||!AC.decodeAudioData){begin(null);return}
       try{var fr=new FileReader();fr.onload=function(){var d2=false;function ok(b){if(d2)return;d2=true;begin(b)}function bad(){if(d2)return;d2=true;begin(null)}
         try{var pr=AC.decodeAudioData(fr.result,ok,bad);if(pr&&pr.catch)pr.catch(bad)}catch(e){bad()}};fr.onerror=function(){begin(null)};fr.readAsArrayBuffer(blob)}catch(e){begin(null)}}
-    withAudio()})}
+    withAudio()})})}
 function saveMoment(f){
   frameBlob(f).then(function(o){
     function out(b,name){return pvShare(b,name).then(function(ok){
