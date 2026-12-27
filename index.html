@@ -1408,7 +1408,9 @@ function addShot(url){
   if(state.cur==="events"&&!eventView){toast("Open an event with View to add a moment to it.");return}
   if(eventView){var cev=curEv();if(!cev){toast("Open an event with View to add a moment to it.");return false}
     if(!evUploadOk(cev,"photo"))return false;
-    var ea=state.evShots[cev.n]||(state.evShots[cev.n]=[]),nf={src:url,t:Date.now(),me:1,num:nextNum()};evTag(cev,nf);ea.unshift(nf);if(ea.length>MAXF)ea.length=MAXF;evUp("photo",nf.t,url,cev)}
+    var ea=state.evShots[cev.n]||(state.evShots[cev.n]=[]),nf={src:url,t:Date.now(),me:1,num:nextNum()};evTag(cev,nf);ea.unshift(nf);if(ea.length>MAXF)ea.length=MAXF;evUp("photo",nf.t,url,cev);
+    /* my own event photo also waits in my Rolls strip like any shutter photo (held, never shown automatically), tagged with the event */
+    if(!(cev.m&&cev.m.pend&&cev.m.pend[nf.t])){var rfs=state.strips.filter(function(x){return x.id==="friends"})[0];if(rfs){rfs.frames.unshift({src:url,t:nf.t,me:1,num:nf.num,evn:cev.n});if(rfs.frames.length>MAXF)rfs.frames.length=MAXF;markEdgeAway("photo");held[nf.t]={tab:"friends",k:"photo"}}}}
   else{var s=cur(),tn=Date.now();s.frames.unshift({src:url,t:tn,me:1,num:nextNum()});if(s.frames.length>MAXF)s.frames.length=MAXF;markEdge();var fr0=s.frames[0],al=mirrorRolls("photo",tn,fr0);held[tn]={tab:state.cur,k:"photo",alt:al||undefined};upNote("photo",tn,url)}
   save();if(eventView)render();else insertNow();
 }
@@ -2197,7 +2199,7 @@ function rollFrames(P){
   var out=[];
   if(P.me){
     var seen={};
-    state.strips.forEach(function(s){s.frames.forEach(function(f){if(f.me&&!seen[f.t]){seen[f.t]=1;out.push({src:f.src,pi:f.pi,t:f.t,z:f.z,ox:f.ox,oy:f.oy,fx:f.fx,by:P.h,num:f.num,me:1})}})});
+    state.strips.forEach(function(s){s.frames.forEach(function(f){if(f.me&&!seen[f.t]){seen[f.t]=1;var o1={src:f.src,pi:f.pi,t:f.t,z:f.z,ox:f.ox,oy:f.oy,fx:f.fx,by:P.h,num:f.num,me:1};if(f.evn)o1.evn=f.evn;out.push(o1)}})});
     Object.keys(state.evShots).forEach(function(k){state.evShots[k].forEach(function(f){if(f.me&&!seen[f.t]){seen[f.t]=1;out.push({src:f.src,t:f.t,z:1,ox:50,oy:50,fx:"",by:P.h,num:f.num,me:1,evn:k})}})});
     OWNV.forEach(function(f){if(!seen[f.t]){seen[f.t]=1;var vf0={k:f.k,t:f.t,by:P.h,num:f.num,me:1};if(f.evid)vf0.evn=f.evid;out.push(vf0)}});
     MYPH.forEach(function(s,i){var D=MYD[i],tt=new Date(2026,D[0],D[1],D[2],D[3]).getTime();if(state.gone[tt])return;out.push({src:s,z:1,ox:50,oy:38,fx:"",by:P.h,num:MYPH.length-i,t:tt})});
@@ -6357,7 +6359,7 @@ function soReact(rid,i){var r=upRec();if(!r||!rid)return;
   var job=i==null?soCall("/rest/v1/reactions?moment_id=eq."+rid+"&reactor=eq."+r.uid,{method:"DELETE"}):soCall("/rest/v1/reactions?on_conflict=moment_id,reactor",{method:"POST",hdr:{"Prefer":"resolution=merge-duplicates"},body:{moment_id:rid,reactor:r.uid,rx:i}});
   job.then(function(x){if(!x.ok&&x.status!==409){state.soq=state.soq||[];state.soq.push({a:"rx",id:rid,i:i});save()}else{setTimeout(function(){soRxLoad(1)},400)}})}
 /* ---- notifications and new moments, asked for every few seconds while the app is open ---- */
-SOF.ids={};
+SOF.ids={};SOF.pend={};
 /* times from the server can have 1 to 6 decimals; Safari is picky, so make it exactly 3 */
 function soTime(s){if(!s)return NaN;var x=String(s).replace(/(\.\d+)/,function(m){return (m+"000").slice(0,4)}).replace(" ","T");var v=Date.parse(x);return v}
 /* the moment time I know it by: ask my own upload list first, it knows the server id */
@@ -6386,10 +6388,10 @@ function soLive(){var r=upRec();if(!r||document.hidden||SOF.busy)return;
   soCall("/rest/v1/rpc/roll_new",{method:"POST",body:{p_after:state.socur}}).then(function(x){
     if(!x.ok||!x.j||!x.j.map||!x.j.length)return;
     var mx=Date.parse(state.socur)||0;x.j.forEach(function(m){var t=soTime(m.created_at)||0;if(t>mx)mx=t});state.socur=new Date(mx).toISOString();
-    var rows=x.j.filter(function(m){return !SOF.ids[m.id]&&!state.blocked[m.username]});save();
-    if(!rows.length)return;
+    var rows=x.j.filter(function(m){return !SOF.ids[m.id]&&!SOF.pend[m.id]&&!state.blocked[m.username]});save();
+    if(!rows.length)return;rows.forEach(function(m){SOF.pend[m.id]=1});
     soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(frs){
-      frs.forEach(function(f){var kind=f.k!=null?"video":"photo";SOF.ids[f.rid]=1;SOF.live[kind].unshift(f);state.unseen[kind]=(state.unseen[kind]||0)+1;RCACHE={};onArriveReal(f,kind)})})})}
+      rows.forEach(function(m){delete SOF.pend[m.id]});frs.forEach(function(f){var kind=f.k!=null?"video":"photo";if(SOF.ids[f.rid])return;SOF.ids[f.rid]=1;SOF.live[kind].unshift(f);state.unseen[kind]=(state.unseen[kind]||0)+1;RCACHE={};onArriveReal(f,kind)})})})}
 function soTick(){if(document.hidden||!upRec())return;soNotif();soLive();soRxLoad();soPushPrivate();evPull();evPushAll()}
 setInterval(function(){if(typeof RT!=="undefined"&&RT.st==="on"&&(RT.n=(RT.n+1)%4))return;soTick()},15000);document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(soTick,500)});
 setTimeout(soTick,2500);
@@ -6661,6 +6663,7 @@ window.__evtest={ownRoll:function(){RCACHE={};return rollFrames(MEP).filter(func
   closeAll:function(){evCloseAll()},
   enter:function(n){var ev=evByName(n);if(ev)enterEvent(ev)},
   frames:function(n){var c=EVR[n];return c?c.fr.length:-1},
+  shot:function(u){return addShot(u)},held:function(){return Object.keys(held).map(function(k){return held[k]})},rollsMine:function(){var s=state.strips.filter(function(x){return x.id==="friends"})[0];return s.frames.filter(function(f){return f.me}).map(function(f){return {evn:f.evn||null,t:f.t}})},
   tick:evTick};
 
 EVENTS.sort(function(a,b){return evBase(b)-evBase(a)});
