@@ -1433,7 +1433,7 @@ var FX=[
  {n:"NOIR",L:[["saturation","#808080",1],["multiply","#bdbdbd",.5]],v:.5},
  {n:"8MM",L:[["soft-light","#ff9a50",.22],["screen","#0b2236",.4],["saturation","#808080",.12]],v:.34,g:.2,h:1},
  {n:"MIST",L:[["screen","#2e3733",.4],["saturation","#808080",.5],["soft-light","#a9c9bb",.35],["screen","#e8f0f0",.1]],sf:.25,e:.62,v:.2,g:.07},
- {n:"HEIRLOOM",L:[["saturation","#808080",1],["overlay",null,.2],["multiply","#ebd0a8",.95],["screen","#2c2016",.16]],v:.2,g:.1,r:1},
+ {n:"HEIRLOOM",L:[["saturation","#808080",1],["overlay",null,.2],["multiply","#ebd0a8",.95],["screen","#2c2016",.16]],v:.2,g:.1,r:1,p:{L:[["saturation","#808080",1],["overlay",null,.6],["multiply","#ecd8b8",.6],["soft-light",null,1],["overlay",null,.55]]}},
  {n:"UMBER",L:[["overlay",null,.4],["multiply","#cfc8b0",.58],["soft-light","#a07a3c",.4],["saturation","#808080",.42]],v:.46},
  {n:"DAWN",L:[["screen","#3a2e20",.4],["saturation","#808080",.42],["soft-light","#e0b060",.4],["screen","#fff0d6",.1]],sf:.25,e:.62,v:.2,g:.07},
  {n:"PEARL",L:[["screen","#303030",.36],["saturation","#808080",.55],["overlay",null,.32],["screen","#f0f0f0",.06]],sf:.22,e:.58,v:.2,g:.06},
@@ -1441,6 +1441,7 @@ var FX=[
 ];
 var fxIdx=Math.max(0,Math.min(FX.length-1,(state.camFx|0))),FXTILE=null,FXURL="";
 function fxTile(){if(FXTILE)return FXTILE;var c=document.createElement("canvas");c.width=c.height=128;var x=c.getContext("2d"),d=x.createImageData(128,128);for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);FXURL=c.toDataURL("image/png");return FXTILE=c}
+function fxPh(f){return f.p?Object.assign({},f,f.p):f}
 function fxApply(x,w,h,f){
   if(!f||!(f.L.length||f.v||f.g))return;
   x.save();x.setTransform(1,0,0,1,0,0);
@@ -1566,7 +1567,7 @@ var lvS={l:0},lvB=$("lvb"),lvF=$("lvf"),lvBx=lvB.getContext("2d"),lvFx=lvF.getCo
 function lvSize(){if(!camR.w)return;lvB.width=Math.max(8,Math.round(camR.W/2));lvB.height=Math.max(8,Math.round(camR.H/2));var q=Math.min(window.devicePixelRatio||2,(rec||cam.classList.contains("vid"))?1.5:2);lvF.width=Math.round(camR.w*q);lvF.height=Math.round(camR.h*q);lvBx.imageSmoothingQuality=lvFx.imageSmoothingQuality="high"}
 function lvDraw(){
   var v=cfg,vw=v.videoWidth;if(!vw||!camR.w||!lvF.width)return;
-  var front=cam.classList.contains("front"),f=FX[fxIdx],vmode=cam.classList.contains("vid");
+  var front=cam.classList.contains("front"),vmode=cam.classList.contains("vid"),f=vmode?FX[fxIdx]:fxPh(FX[fxIdx]);
   csDraw(v,front);var r=csRect(),gg=vmode?glowMake():null;
   if(vmode)fxApply(CSx,CS.width,CS.height,f);
   lvFx.drawImage(CS,r[0],r[1],r[2],r[3],0,0,lvF.width,lvF.height);if(!vmode)fxApply(lvFx,lvF.width,lvF.height,f);
@@ -1684,12 +1685,12 @@ function camShoot0(){
     var sx=(camR.l-ox)/s,sy=(camR.t-oy)/s,sw=camR.w/s,sh=camR.h/s;
     var front=cam.classList.contains("front"),c=document.createElement("canvas");c.width=800;c.height=640;var x=c.getContext("2d");
     if(front){x.translate(800,0);x.scale(-1,1);sx=vw-sx-sw}
-    x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,800,640);evApply(x,800,640);fxApply(x,800,640,FX[fxIdx]);
+    x.drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(sw,vw),Math.min(sh,vh),0,0,800,640);evApply(x,800,640);fxApply(x,800,640,fxPh(FX[fxIdx]));
     url=c.toDataURL("image/jpeg",.84);
     var fc=document.createElement("canvas");fc.width=1080;fc.height=Math.round(1080*H/W);var fx=fc.getContext("2d");
     if(front){fx.translate(fc.width,0);fx.scale(-1,1)}
     var fsx=-ox/s,fsy=-oy/s;if(front)fsx=vw-fsx-W/s;
-    fx.drawImage(v,Math.max(0,fsx),Math.max(0,fsy),Math.min(W/s,vw),Math.min(H/s,vh),0,0,fc.width,fc.height);evApply(fx,fc.width,fc.height);fxApply(fx,fc.width,fc.height,FX[fxIdx]);
+    fx.drawImage(v,Math.max(0,fsx),Math.max(0,fsy),Math.min(W/s,vw),Math.min(H/s,vh),0,0,fc.width,fc.height);evApply(fx,fc.width,fc.height);fxApply(fx,fc.width,fc.height,fxPh(FX[fxIdx]));
     full=fc.toDataURL("image/jpeg",.9);
   }else{url=demo(Math.random()*360|0);full=url}
   var f=$("cflash");f.style.transition="none";f.style.opacity=.85;requestAnimationFrame(function(){f.style.transition="opacity .4s";f.style.opacity=0});
@@ -6705,7 +6706,7 @@ window.__evtest={ownRoll:function(){RCACHE={};return rollFrames(MEP).filter(func
   enter:function(n){var ev=evByName(n);if(ev)enterEvent(ev)},
   frames:function(n){var c=EVR[n];return c?c.fr.length:-1},
   shot:function(u){return addShot(u)},held:function(){return Object.keys(held).map(function(k){return held[k]})},rollsMine:function(){var s=state.strips.filter(function(x){return x.id==="friends"})[0];return s.frames.filter(function(f){return f.me}).map(function(f){return {evn:f.evn||null,t:f.t}})},
-  fxl:function(){return FX.map(function(f){return f.n})},fxset:function(i,o){FX[i]=o},fx:function(cv,i){var x=cv.getContext('2d');fxApply(x,cv.width,cv.height,FX[i]);return 1},
+  fxl:function(){return FX.map(function(f){return f.n})},fxset:function(i,o){FX[i]=o},fx:function(cv,i,ph){var x=cv.getContext("2d");fxApply(x,cv.width,cv.height,ph?fxPh(FX[i]):FX[i]);return 1},
   tick:evTick};
 
 EVENTS.sort(function(a,b){return evBase(b)-evBase(a)});
