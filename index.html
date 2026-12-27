@@ -1672,7 +1672,19 @@ function pvUpload(){
 var pvCancel=false;
 function svPill(){var p=$("svpill");if(!p){p=document.createElement("div");p.id="svpill";p.setAttribute("role","status");cam.appendChild(p)}p.textContent="Saved to Camera Roll";p.classList.remove("show");void p.offsetWidth;p.classList.add("show");clearTimeout(svPill.t);svPill.t=setTimeout(function(){p.classList.remove("show")},1000)}
 function pvShare(bl,name){pvCancel=false;return pvShare0(bl,name).then(function(ok){if(ok&&!pvCancel&&camOpen)svPill();return ok})}
+function nativeSave(bl,name){
+  var C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.PhotoSaver;
+  if(!P||(C.isNativePlatform&&!C.isNativePlatform()))return null;
+  return new Promise(function(res){
+    var r=new FileReader();r.onerror=function(){res("err")};
+    r.onload=function(){var b64=String(r.result).split(",")[1]||"",isV=/^video/.test(bl.type)||/\.(mp4|mov|webm)$/i.test(name),ex=(/\.(\w+)$/.exec(name)||[])[1]||(isV?"mp4":"jpg");
+      try{P.save({data:b64,kind:isV?"video":"photo",ext:ex}).then(function(){if(!camOpen)toast("Saved to Photos.");res(true)},function(e){toast((e&&(e.message||e.errorMessage))||"Couldn\u2019t save to Photos.");res("err")})}catch(x){res("err")}};
+    r.readAsDataURL(bl)})}
 function pvShare0(bl,name){
+  var ns=nativeSave(bl,name);
+  if(ns)return ns.then(function(r){return r===true?true:(r==="err"?true:pvShare1(bl,name))});
+  return pvShare1(bl,name)}
+function pvShare1(bl,name){
   var file;try{file=new File([bl],name,{type:bl.type})}catch(e){file=null}
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){return navigator.share({files:[file]}).then(function(){return true},function(er){if(er&&er.name==="AbortError"){pvCancel=true;return true}return false})}
   var u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast("Saved to your downloads.");return Promise.resolve(true)
@@ -6556,7 +6568,7 @@ function evTick(){
 setInterval(evTick,2000);setTimeout(evTick,1500);
 /* host-only: show a count in the events tab as private ones stay out of the home list */
 /* tiny test hooks (prototype only): they go through the same checks as the camera */
-window.__evtest={fb:function(by,t){var k=VIDS.push({w:1,h:1,d:""})-1;VURL[k]=URL.createObjectURL(new Blob([new Uint8Array(by)]));return frameBlob({k:k,t:t}).then(function(o){return{type:o.b.type,name:o.name}})},srv:srv,state:function(n){return evState(EV2.m[n])},meta:function(n){return EV2.m[n]},
+window.__evtest={pvs:function(by,name,ty){return pvShare(new Blob([new Uint8Array(by)],{type:ty}),name)},fb:function(by,t){var k=VIDS.push({w:1,h:1,d:""})-1;VURL[k]=URL.createObjectURL(new Blob([new Uint8Array(by)]));return frameBlob({k:k,t:t}).then(function(o){return{type:o.b.type,name:o.name}})},srv:srv,state:function(n){return evState(EV2.m[n])},meta:function(n){return EV2.m[n]},
   upload:function(n,kind){var ev=evByName(n);return ev?evUploadOk(ev,kind||"photo"):false},
   view:function(n){var ev=evByName(n);return ev?canView(ev.m,ME):false},
   addPhoto:function(n,src){var ev=evByName(n);if(!ev||!evUploadOk(ev,"photo"))return false;var ea=state.evShots[n]||(state.evShots[n]=[]),f={src:src,t:Date.now(),me:1,num:nextNum()};evTag(ev,f);ea.unshift(f);save();return true},
