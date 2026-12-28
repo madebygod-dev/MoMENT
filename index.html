@@ -1450,12 +1450,12 @@ var FX=[
  {n:"8MM",L:[["soft-light","#ff9a50",.22],["screen","#0b2236",.4],["saturation","#808080",.12]],v:.34,g:.2,h:1},
  {n:"MIST",L:[["screen","#2e3733",.4],["saturation","#808080",.5],["soft-light","#a9c9bb",.35],["screen","#e8f0f0",.1]],sf:.25,e:.62,v:.2,g:.07},
  /* HEIRLOOM: colour = the supplied CreamFilm .cube at 100% (lut:"cf"). bl/bt = highlight bloom strength/brightness threshold, sf = light diffusion, g = grain. No vignette, no film edge, same for live view, photo and video. */
- {n:"HEIRLOOM",lut:"cf",L:[],bl:.15,bt:.62,sf:.05,g:.1,ng:1},
+ {n:"HEIRLOOM",lut:"cf",sd:.2,L:[],bl:.15,bt:.62,sf:.05,g:.1,ng:1},
  {n:"UMBER",L:[["overlay",null,.4],["multiply","#cfc8b0",.58],["soft-light","#a07a3c",.4],["saturation","#808080",.42]],v:.46},
  {n:"DAWN",L:[["screen","#3a2e20",.4],["saturation","#808080",.42],["soft-light","#e0b060",.4],["screen","#fff0d6",.1]],sf:.25,e:.62,v:.2,g:.07},
  {n:"PEARL",L:[["screen","#303030",.36],["saturation","#808080",.55],["overlay",null,.32],["screen","#f0f0f0",.06]],sf:.22,e:.58,v:.2,g:.06},
  {n:"TIDE",L:[["screen", "#00da59", 0.492], ["overlay", null, 0.454], ["soft-light", "#b60000", 1.0], ["multiply", "#ffff82", 0.324], ["screen", "#0000ae", 0.134], ["overlay", "#25246b", 0.555]],v:0.208},
- /* DAYDREAM: colour = the supplied .cube LUT at 100% (lut:1). Nothing else touches colour. Tune: bl = bloom strength, bt = bloom brightness threshold, sf = diffusion, v = vignette (0 = none). ng:1 keeps the warm video glow off. */
+ /* DAYDREAM: colour = the supplied .cube LUT at 100% (lut:1). Nothing else touches colour. Tune: sd = deeper shadows only (0 = off; highlights untouched), bl = bloom strength, bt = bloom brightness threshold, sf = diffusion, v = vignette (0 = none). ng:1 keeps the warm video glow off. */
  {n:"DAYDREAM",lut:"dd",L:[],bl:.07,bt:.78,sf:.05,v:0,ng:1},
 ];
 var fxIdx=Math.max(0,Math.min(FX.length-1,(state.camFx|0))),FXTILE=null,FXURL="";
@@ -1476,7 +1476,7 @@ function lutInit(){
     function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw 1;return o}
     var pr=gl.createProgram();
     gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
-    gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"precision highp float;varying vec2 u;uniform sampler2D im,lt;void main(){vec3 c=clamp(texture2D(im,u).rgb,0.,1.);float b=c.b*32.,b0=floor(b),b1=min(b0+1.,32.),fb=b-b0,gy=(c.g*32.+.5)/33.,rx=c.r*32.+.5;vec3 a=texture2D(lt,vec2((b0*33.+rx)/1089.,gy)).rgb,d=texture2D(lt,vec2((b1*33.+rx)/1089.,gy)).rgb;gl_FragColor=vec4(mix(a,d,fb),1.);}"));
+    gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"precision highp float;varying vec2 u;uniform sampler2D im,lt;uniform float sd;void main(){vec3 c=clamp(texture2D(im,u).rgb,0.,1.);float b=c.b*32.,b0=floor(b),b1=min(b0+1.,32.),fb=b-b0,gy=(c.g*32.+.5)/33.,rx=c.r*32.+.5;vec3 a=texture2D(lt,vec2((b0*33.+rx)/1089.,gy)).rgb,d=texture2D(lt,vec2((b1*33.+rx)/1089.,gy)).rgb;vec3 o=mix(a,d,fb);o*=1.-sd*(1.-o)*(1.-o);gl_FragColor=vec4(o,1.);}"));
     gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw 2;
     gl.useProgram(pr);
     var bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
@@ -1488,17 +1488,18 @@ function lutInit(){
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1089,33,0,gl.RGBA,gl.UNSIGNED_BYTE,T);lts[k]=lt});
     gl.uniform1i(gl.getUniformLocation(pr,"im"),0);gl.uniform1i(gl.getUniformLocation(pr,"lt"),1);
     c.addEventListener("webglcontextlost",function(e){e.preventDefault();LUTGL=null},false);
-    L={c:c,gl:gl,im:im,lts:lts};
+    L={c:c,gl:gl,im:im,lts:lts,sd:gl.getUniformLocation(pr,"sd")};
   }catch(e){L={bad:1}}
   return LUTGL=L;
 }
 /* colour LUT on the graphics chip (fast enough for the live view); a slower plain version is the fallback */
-function lutApply(x,w,h,key){
+function lutApply(x,w,h,key,sd){
+  sd=sd||0;
   key=key=="cf"?"cf":"dd";var cv=x.canvas,W=cv.width,H=cv.height,L=LUTGL||lutInit();
   if(!L.bad){
     try{
       var gl=L.gl;if(L.c.width!==W||L.c.height!==H){L.c.width=W;L.c.height=H}
-      gl.viewport(0,0,W,H);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,L.lts[key]);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.im);
+      gl.viewport(0,0,W,H);gl.uniform1f(L.sd,sd);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,L.lts[key]);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.im);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
       x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation="source-over";x.globalAlpha=1;x.drawImage(L.c,0,0);x.restore();
@@ -1512,7 +1513,7 @@ function lutApply(x,w,h,key){
     for(c=0;c<3;c++){
       var c000=D[o+c],c100=D[o+3+c],c010=D[o+99+c],c110=D[o+102+c],c001=D[o+3267+c],c101=D[o+3270+c],c011=D[o+3366+c],c111=D[o+3369+c];
       var x0=c000+(c100-c000)*fr,x1=c010+(c110-c010)*fr,x2=c001+(c101-c001)*fr,x3=c011+(c111-c011)*fr;
-      var y0=x0+(x1-x0)*fg,y1=x2+(x3-x2)*fg;p[i+c]=y0+(y1-y0)*fb+.5;
+      var y0=x0+(x1-x0)*fg,y1=x2+(x3-x2)*fg;var vv=(y0+(y1-y0)*fb)/255;if(sd)vv*=1-sd*(1-vv)*(1-vv);p[i+c]=vv*255+.5;
     }
   }
   x.putImageData(im,0,0);
@@ -1533,7 +1534,7 @@ function bloom(x,w,h,amt,th){
 }
 function fxApply(x,w,h,f){
   if(!f||!(f.L.length||f.v||f.g||f.lut))return;
-  if(f.lut)lutApply(x,w,h,f.lut);
+  if(f.lut)lutApply(x,w,h,f.lut,f.sd);
   x.save();x.setTransform(1,0,0,1,0,0);
   f.L.forEach(function(l){x.globalCompositeOperation=l[0];x.globalAlpha=l[2];if(l[1]===null)x.drawImage(x.canvas,0,0);else{x.fillStyle=l[1];x.fillRect(0,0,w,h)}});
   x.globalCompositeOperation="source-over";x.globalAlpha=1;
