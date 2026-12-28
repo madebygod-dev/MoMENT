@@ -829,18 +829,38 @@ li:first-child>.nrow{border-top:0}
 #stage:not(.camon) #row>#bphoto{transform:translateX(85px) scale(.08,.3)!important}
 #stage:not(.camon) #row>#bvideo{transform:translateX(-85px) scale(.08,.3)!important}
 /* photo / video pill on top of the shutter (camera only) */
-#mpill{position:absolute;left:50%;bottom:calc(100% + 12px);width:96px;height:30px;margin-left:-48px;box-sizing:border-box;border-radius:999px;display:block;perspective:140px;perspective-origin:50% 50%;overflow:hidden;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(0,0,0,.22);opacity:0;pointer-events:none;transform:translateY(8px) scale(.9);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.5,.55,1);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#mpill{position:absolute;left:50%;bottom:calc(100% + 12px);width:96px;height:30px;margin-left:-48px;box-sizing:border-box;border-radius:999px;display:block;perspective:170px;perspective-origin:50% 50%;overflow:hidden;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(0,0,0,.22);opacity:0;pointer-events:none;transform:translateY(8px) scale(.9);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.5,.55,1);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .camon:not(.camprev):not(.camrec) #mpill{opacity:1;pointer-events:auto;transform:none}
 #mpill:active{transform:scale(.96)!important}
 #mpill:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* one word at a time: the other word waits on a turning drum, rolls into the front when you switch and the old one rolls back */
 #mpill span{position:absolute;left:0;right:0;top:0;height:28px;display:grid;place-items:center;font:700 11px/1 "Jost",system-ui,sans-serif;letter-spacing:1.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s cubic-bezier(.3,.9,.3,1),opacity .35s ease;transform-origin:50% 50%}
-#mpill span:nth-of-type(1){transform:rotateX(0) translateZ(14px);opacity:1}
-#mpill span:nth-of-type(2){transform:rotateX(-90deg) translateZ(14px);opacity:0}
-#mpill[data-m="video"] span:nth-of-type(1){transform:rotateX(90deg) translateZ(14px);opacity:0}
-#mpill[data-m="video"] span:nth-of-type(2){transform:rotateX(0) translateZ(14px);opacity:1}
+#mpill span:nth-of-type(1){transform:rotateY(0) translateZ(14px);opacity:1}
+#mpill span:nth-of-type(2){transform:rotateY(90deg) translateZ(14px);opacity:0}
+#mpill[data-m="video"] span:nth-of-type(1){transform:rotateY(-90deg) translateZ(14px);opacity:0}
+#mpill[data-m="video"] span:nth-of-type(2){transform:rotateY(0) translateZ(14px);opacity:1}
 .camon.cvid:not(.camprev) #shutter i{background:#ff3b30;box-shadow:0 0 14px rgba(255,59,48,.55)}
 @media (prefers-reduced-motion:reduce){#mpill,#mpill span{transition-duration:.01s}}
+
+/* timer: the button that showed the zoom number is now the timer. Tap it and 3s / 5s / 10s pop up as circles; pick one and they pull back into the button, which then shows the number. Zoom itself (pinch) is unchanged. */
+.camon #row>#bphoto::after{display:none}
+#bphoto .tm{position:absolute;inset:0;display:none;place-items:center;color:#fff;pointer-events:none}
+.camon:not(.camprev) #bphoto .tm{display:grid}
+.camon #bphoto svg.tmi{opacity:1}
+#bphoto .tmn{display:none;font:700 15px/1 "Jost",system-ui,sans-serif;letter-spacing:.2px}
+#bphoto.tmset .tmn{display:block}#bphoto.tmset svg.tmi{display:none}
+.tmo{position:absolute;width:50px;height:50px;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(0,0,0,.22);color:#fff;font:700 15px/1 "Jost",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#row>button.tmo{opacity:0!important;pointer-events:none!important;transform:translateY(0) scale(.2)!important;transition:transform .5s cubic-bezier(.34,1.6,.55,1),opacity .25s ease,background .3s,color .3s!important}
+.tmo.on{background:rgba(255,255,255,.92);color:#16161a}
+#row.tmopen>button.tmo{opacity:1!important;pointer-events:auto!important;transform:translateY(calc(var(--k)*-58px)) scale(1)!important}
+#row.tmopen>button.tmo[data-s="3"]{transition-delay:0s!important}#row.tmopen>button.tmo[data-s="5"]{transition-delay:.04s!important}#row.tmopen>button.tmo[data-s="10"]{transition-delay:.08s!important}
+.camprev #row>button.tmo,.camrec #row>button.tmo{display:none!important}
+#tcd{position:absolute;left:50%;top:40%;z-index:48;transform:translate(-50%,-50%);font:700 120px/1 "Jost",system-ui,sans-serif;color:#fff;text-shadow:0 4px 34px rgba(0,0,0,.5);pointer-events:none;opacity:0}
+#tcd.pop{animation:tcdp .9s cubic-bezier(.2,.8,.3,1) both}
+@keyframes tcdp{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}25%{opacity:1}100%{opacity:.9;transform:translate(-50%,-50%) scale(1)}}
+#cam.cmswap #lvf,#cam.cmswap #lvb{filter:blur(18px)}
+#lvf{transition:filter .3s ease}
+@media (prefers-reduced-motion:reduce){.tmo,#tcd.pop{transition-duration:.01s;animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -866,7 +886,7 @@ li:first-child>.nrow{border-top:0}
     <div id="note" class="glass"></div>
     <div id="toast" role="status"></div><span id="probe"></span>
     <div id="dock">
-      <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><div id="mpill" role="button" tabindex="0" data-m="photo" aria-label="Photo mode. Tap for video"><span class="mw">PHOTO</span><span class="mw">VIDEO</span></div><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button><button id="cfs" type="button" aria-label="Switch to vertical frame" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+      <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><span class="tm" aria-hidden="true"><svg class="tmi" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.6 2.9h4.8M18.3 6.3l1.3-1.3"/></svg><b class="tmn"></b></span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><div id="tcd" aria-live="assertive"></div><div id="mpill" role="button" tabindex="0" data-m="photo" aria-label="Photo mode. Tap for video"><span class="mw">PHOTO</span><span class="mw">VIDEO</span></div><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button><button id="cfs" type="button" aria-label="Switch to vertical frame" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
       <div id="tabs" class="glass"></div>
       <div id="ftabs" class="glass" aria-label="Filters"><div id="fhl"></div><div id="fsc" role="listbox"></div></div>
     </div>
@@ -1425,7 +1445,12 @@ function flash(){var f=$("flash");f.style.transition="none";f.style.opacity=.9;r
 function snap(){
   if(!camOpen){openCam();return}
   if(pv){pvUpload();return}
-  if(cam.classList.contains("vid")){if(rec)stopRec(true);else startRec()}else camShoot();
+  if(cdOn){cdCancel();return}
+  if(tmOpen)closeTimerMenu();
+  var vm=cam.classList.contains("vid");
+  if(vm&&rec){stopRec(true);return}
+  if(camTimer>0&&!camBusy){cdRun(function(){if(!camOpen||pv)return;if(vm)startRec();else camShoot()});return}
+  if(vm)startRec();else camShoot();
 }
 /* a moment shot in Discover also lands in Rolls as a held new moment, and the "new moment" pill is shown in Rolls only (never in Discover) */
 function mirrorRolls(kind,tn,fr){
@@ -1674,7 +1699,8 @@ function vfcOff(h,v){if(!h)return;h.on=false;try{if(h.id&&v.cancelVideoFrameCall
 /* live view: the camera is drawn through the SAME canvas recipe as photos and videos, so what you see is what you get */
 function fpsTick(st,t){if(!st.l)st.l=t;if(t-st.l<33.2)return false;st.l+=41.667;if(t-st.l>83)st.l=t;return true}
 var lvS={l:0},lvB=$("lvb"),lvF=$("lvf"),lvBx=lvB.getContext("2d"),lvFx=lvF.getContext("2d"),lvRaf=0,lvT=0;
-function lvSize(){if(!camR.w)return;lvB.width=Math.max(8,Math.round(camR.W/2));lvB.height=Math.max(8,Math.round(camR.H/2));var q=Math.min(window.devicePixelRatio||2,(rec||cam.classList.contains("vid"))?1.5:2);lvF.width=Math.round(camR.w*q);lvF.height=Math.round(camR.h*q);lvBx.imageSmoothingQuality=lvFx.imageSmoothingQuality="high"}
+function lvResize(c,x,w,h){if(c.width===w&&c.height===h)return;var t=null;if(c.width>8&&c.height>8){t=document.createElement("canvas");t.width=c.width;t.height=c.height;t.getContext("2d").drawImage(c,0,0)}c.width=w;c.height=h;if(t){x.imageSmoothingQuality="high";x.drawImage(t,0,0,w,h)}}
+function lvSize(){if(!camR.w)return;lvResize(lvB,lvBx,Math.max(8,Math.round(camR.W/2)),Math.max(8,Math.round(camR.H/2)));var q=Math.min(window.devicePixelRatio||2,(rec||cam.classList.contains("vid"))?1.5:2);lvResize(lvF,lvFx,Math.round(camR.w*q),Math.round(camR.h*q));lvBx.imageSmoothingQuality=lvFx.imageSmoothingQuality="high"}
 function lvDraw(){
   var v=cfg,vw=v.videoWidth;if(!vw||!camR.w||!lvF.width)return;
   var front=cam.classList.contains("front"),vmode=cam.classList.contains("vid"),f=fxPh(FX[fxIdx]);
@@ -1743,7 +1769,7 @@ function startCam(){
     var fm="";try{fm=st.getVideoTracks()[0].getSettings().facingMode||""}catch(x){}
     cam.classList.toggle("front",fm?fm==="user":camFacing==="user");
     camZdetect(st);cbg.srcObject=null;cfg.srcObject=st;
-    [cbg,cfg].forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){});v.onplaying=function(){v.classList.add("on");if(v===cfg)camSwapping=false}});
+    [cbg,cfg].forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){});v.onplaying=function(){v.classList.add("on");if(v===cfg){camSwapping=false;setTimeout(function(){cam.classList.remove("cmswap")},Math.max(120,420-(Date.now()-(camSetMode.t0||0))))}}});
   }).catch(camNone);
 }
 function camNone(){camSwapping=false;cam.classList.add("nocam");cam.classList.remove("front");if(camOpen)toast("Camera unavailable here, so shots will be demo photos.")}
@@ -1754,12 +1780,12 @@ function openCam(){camEV=0;evOff();
   startCam();clearTimeout(openCam.t);openCam.t=setTimeout(function(){if(camOpen)stage.classList.add("camsettled")},800);
 }
 function closeCam(){
-  if(!camOpen)return;evOff();clearTimeout(openCam.t);stage.classList.remove("camsettled");if(pv)pvClose();if(rec)stopRec(false);camOpen=false;stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");var bp=$("bphoto");bp.setAttribute("aria-label",pLab);bp.setAttribute("aria-pressed",mode==="photo"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");lvStop();
+  if(!camOpen)return;cdCancel();closeTimerMenu();evOff();clearTimeout(openCam.t);stage.classList.remove("camsettled");if(pv)pvClose();if(rec)stopRec(false);camOpen=false;stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");var bp=$("bphoto");bp.setAttribute("aria-label",pLab);bp.setAttribute("aria-pressed",mode==="photo"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");lvStop();
   clearInterval(camClockT);var g=camGen;clearTimeout(camzT);camzT=setTimeout(function(){if(!camOpen)stage.classList.remove("camz")},720);setTimeout(function(){if(!camOpen&&g===camGen)stopCam()},700);
 }
 function flipCam(){if(rec||pv)return;evOff();camFacing=camFacing==="environment"?"user":"environment";camZset(0,true);startCam()}
 /* zoom: 1x > 0.5x (ultra-wide lens when the phone has one) > 2x > 4x. 2x and 4x crop the live picture, photos and videos the same way */
-function camZlabel(){var b=$("bphoto");b.setAttribute("data-z",ZTXT[camZi]);if(camOpen&&!pv)b.setAttribute("aria-label","Zoom "+ZTXT[camZi])}
+function camZlabel(){var b=$("bphoto");b.setAttribute("data-z",ZTXT[camZi]);if(camOpen&&!pv)timerLabel()}
 function camZok(){return camFacing==="environment"&&!!(camUW||camHWz)}
 function camZdetect(st){
   try{var t=st.getVideoTracks()[0],cp=t.getCapabilities?t.getCapabilities():null;camHWz=!!(cp&&cp.zoom&&cp.zoom.min<1)}catch(e){}
@@ -2133,12 +2159,12 @@ cam.addEventListener("pointermove",function(e){
 function camMode(){return evCapOn()?evCap:cmode}
 function pillSync(){var p=$("mpill");if(!p)return;var v=camMode()==="video";p.setAttribute("data-m",v?"video":"photo");p.setAttribute("aria-label",v?"Video mode. Tap for photo":"Photo mode. Tap for video");stage.classList.toggle("cvid",v)}
 function camSetMode(m){
-  if(!camOpen||rec||pv)return;
+  if(!camOpen||rec||pv||cdOn)return;
   var was=camMode();
   if(evCapOn())evSetCap(m);else cmode=m;
   pillSync();
   if(camMode()===was)return;
-  var v=camMode()==="video";cam.classList.toggle("vid",v);camLabels();lvSize();startCam();
+  var v=camMode()==="video";cam.classList.add("cmswap");camSetMode.t0=Date.now();clearTimeout(camSetMode.t);camSetMode.t=setTimeout(function(){cam.classList.remove("cmswap")},3000);cam.classList.toggle("vid",v);camLabels();lvSize();startCam();
 }
 $("mpill").addEventListener("pointerdown",function(e){e.stopPropagation()});
 $("mpill").addEventListener("click",function(e){e.stopPropagation();camSetMode(camMode()==="video"?"photo":"video")});
@@ -2151,6 +2177,20 @@ cam.addEventListener("pointerup",function(e){var d=swP;if(!d||d.id!==e.pointerId
   if(Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.7)return;
   camPinchT=Date.now();camLast=0;camSetMode(dx<0?"video":"photo")});
 cam.addEventListener("pointercancel",function(){swP=null});
+/* ---- timer (3 / 5 / 10 seconds) ---- */
+var camTimer=0,tmOpen=false,cdOn=false,cdT=0;
+function timerLabel(){var b=$("bphoto");b.setAttribute("aria-label",camTimer?"Timer "+camTimer+" seconds":"Timer off");b.setAttribute("aria-expanded",tmOpen?"true":"false")}
+function tmSync(){var b=$("bphoto");b.classList.toggle("tmset",camTimer>0);b.querySelector(".tmn").textContent=camTimer?camTimer+"s":"";[].forEach.call(document.querySelectorAll(".tmo"),function(o){o.classList.toggle("on",+o.dataset.s===camTimer);o.setAttribute("aria-pressed",String(+o.dataset.s===camTimer))});timerLabel()}
+(function(){var row=$("row");[3,5,10].forEach(function(n,i){var o=el("button",n+"s");o.type="button";o.className="tmo";o.dataset.s=String(n);o.style.setProperty("--k",String(i+1));o.setAttribute("aria-label",n+" second timer");
+  o.addEventListener("pointerdown",function(e){e.stopPropagation()});
+  o.addEventListener("click",function(e){e.stopPropagation();camTimer=camTimer===n?0:n;closeTimerMenu();tmSync()});row.appendChild(o)})})();
+function openTimerMenu(){if(rec||pv||cdOn)return;var b=$("bphoto");[].forEach.call(document.querySelectorAll(".tmo"),function(o){o.style.left=(b.offsetLeft+(b.offsetWidth-50)/2)+"px";o.style.top=(b.offsetTop+(b.offsetHeight-50)/2)+"px"});tmOpen=true;$("row").classList.add("tmopen");tmSync()}
+function closeTimerMenu(){tmOpen=false;$("row").classList.remove("tmopen");timerLabel()}
+function timerToggle(){if(rec||cdOn)return;if(tmOpen)closeTimerMenu();else openTimerMenu()}
+document.addEventListener("pointerdown",function(e){if(tmOpen&&!e.target.closest("#bphoto,.tmo"))closeTimerMenu()},true);
+function cdShow(n){var t=$("tcd"),r=crect.getBoundingClientRect(),c=cam.getBoundingClientRect();t.style.left=(r.left-c.left+r.width/2)+"px";t.style.top=(r.top-c.top+r.height/2)+"px";t.textContent=String(n);t.classList.remove("pop");void t.offsetWidth;t.classList.add("pop")}
+function cdCancel(){clearInterval(cdT);cdT=0;if(!cdOn)return;cdOn=false;stage.classList.remove("cdon");var t=$("tcd");t.classList.remove("pop");t.style.opacity="0"}
+function cdRun(fn){var n=camTimer;cdOn=true;stage.classList.add("cdon");$("tcd").style.opacity="";cdShow(n);cdT=setInterval(function(){n--;if(n<=0){cdCancel();fn()}else cdShow(n)},1000)}
 /* pinch to zoom (works while recording too): fingers apart = zoom in, fingers together = zoom out, smooth between 1x and 4x */
 var pzP={},pzS=null,camPinchT=0;
 function pzCount(){return Object.keys(pzP).length}
@@ -2216,7 +2256,7 @@ function setMode(m){
   try{parent.postMessage({momentMode:m},"*")}catch(e){}
 }
 $("bprofile").onclick=function(e){e.stopPropagation();if(lpFired){lpFired=false;return}if(eventView&&eventView.roll)return;enterRoll(MEP)};
-$("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();else camZnext()}};
+$("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();else timerToggle()}};
 $("bvideo").onclick=function(){if(camOpen){if(pv)pvSave();else if(!rec){var bv=$("bvideo");if(bv.animate)try{bv.animate([{transform:"rotate(0)"},{transform:"rotate(180deg)"}],{duration:420,easing:"cubic-bezier(.3,.8,.3,1)"})}catch(e){}flipCam()}return}};
 var PEOPLE=[
  {n:"Maya Okafor",h:"maya.o",f:1,c:128,k:9},{n:"Jordan Reyes",h:"jreyes",f:1,c:94,k:3},{n:"Tariq Bell",h:"tariqb",f:1,c:61,k:7},
