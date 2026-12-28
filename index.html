@@ -288,7 +288,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .inroll #rollhead{opacity:1;transform:none;pointer-events:auto;transition:opacity .4s .25s,transform .55s .25s cubic-bezier(.3,.9,.3,1)}
 #rollhead>*{position:absolute;margin:0;white-space:nowrap}
 #rname{left:0;top:30px;font-size:29.5px;line-height:1.1;font-weight:500;letter-spacing:0}
-#rname{max-width:245px}
+#rname{max-width:calc(100% - 52px)}
+#rhandle{max-width:calc(100% - 52px)}
+.row>span:last-child{min-width:0;flex:1}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vf{display:inline-block;position:relative;width:.62em;height:.62em;margin-left:.2em;border-radius:50%;background:var(--rb);vertical-align:.1em}
 .vf::after{content:"";position:absolute;left:31%;top:17%;width:24%;height:42%;border:solid #fff;border-width:0 .09em .09em 0;transform:rotate(42deg);box-sizing:border-box}
 .row .nm .vf{width:.9em;height:.9em;margin-left:.3em;vertical-align:-.1em}
@@ -2517,6 +2520,15 @@ function toggleLinks(P){
   stage.style.setProperty("--lk",(box.offsetHeight+10)+"px");
   stage.classList.add("linksopen");$("rlinks").setAttribute("aria-expanded","true");
 }
+/* a long name shrinks to stay on one line (never touches the back arrow or the three dots) */
+function fitOne(e,base,min){
+  if(!e)return;e.style.fontSize="";var cw=e.clientWidth,sw=e.scrollWidth;if(!cw||sw<=cw+.5)return;
+  var n=Math.max(min||10,Math.floor(base*cw/sw*10)/10-.2);e.style.fontSize=n+"px";
+}
+function fitRoll(){fitOne($("rname"),29.5,11);fitOne($("rhandle"),18.3,10)}
+function fitNames(){[].forEach.call(document.querySelectorAll("#rl .nm"),function(e){fitOne(e,16,10)})}
+try{document.fonts&&document.fonts.ready.then(function(){fitRoll();fitNames()})}catch(e){}
+window.addEventListener("resize",function(){fitRoll();fitNames()});
 function fillRoll(P){
   closeLinks();
   var I=rollInfo(P);
@@ -2536,6 +2548,7 @@ function fillRoll(P){
   $("rlinks").onclick=function(){toggleLinks(P)};
   $("bprofile").style.backgroundImage=I.av?"url("+I.av+")":MY_AV;
   $("bprofile").setAttribute("aria-label",P.me?"Your Roll":I.n+"’s Roll");
+  fitRoll();setTimeout(fitRoll,700);
 }
 /* the picture you tapped in search flies to where the profile picture sits */
 function flyStart(src){
@@ -7042,6 +7055,7 @@ function applyR(anim){
   $("rgrab").style.opacity=rpull>PEEK+8?0:.28;
 }
 function layoutR(){
+  fitNames();
   var full=rmax>PEEK+1&&rpull>=rmax-1;
   measureR();if(full)rpull=rmax;
   var ms=Math.max(0,rnat-rmax);if(rscroll.scrollTop>ms)rscroll.scrollTop=ms;
