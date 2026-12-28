@@ -1335,7 +1335,7 @@ function render(){
   var fl=curFrames().filter(function(f){return !frameHidden(f)&&!dailyOut(f)}),n=fl.length;if(vobs)vobs.disconnect();if(vload)vload.disconnect();strip.innerHTML="";
   strip.classList.toggle("solo",!!(eventView&&eventView.single));
   strip.classList.toggle("floaty",!!(eventView&&eventView.roll&&eventView.rt==="docket"&&!eventView.sub));
-  var e0=el("p",(eventView&&eventView.roll&&!eventView.sub&&eventView.rt==="moments")?"\u00a0":(dailyTab()&&!fl.length?"Nothing yet today.":"You’re all caught up."));e0.className="end";strip.appendChild(e0);
+  var e0=el("p",(eventView&&eventView.roll&&!eventView.sub&&eventView.rt==="moments")?"\u00a0":(dailyTab()&&!fl.length?"Nothing new yet.":"You’re all caught up."));e0.className="end";strip.appendChild(e0);
   var prevNew=false,hn=heldN()>0,spEl=null;
   fl.forEach(function(f,i){
     var isNew=hn&&!!held[f.t];if(prevNew&&!isNew){spEl=el("p","\u00a0");spEl.className="end sp";strip.appendChild(spEl)}prevNew=isNew;
@@ -2251,8 +2251,8 @@ vload=new IntersectionObserver(function(es){es.forEach(function(e){
   else if(v.getAttribute("src")){try{v.pause()}catch(x){}v.removeAttribute("src");try{v.load()}catch(x){}}
 })},{root:$("win"),rootMargin:"100% 0px 100% 0px",threshold:0});
 function curKey(){return eventView?"ev:"+evn():mode+"|"+state.cur}
-function stash(){posSave(1);savedPull[curKey()]=pull;savedMax[curKey()]=maxPull()}
-function restorePull(){var k=curKey(),sp=savedPull[k]||0;pull=sp>=40?Math.min(sp,maxPull()):0;if(savedPull[k]==null)posApply(k)}
+function stash(){posSave(1);if(retractPend&&dailyTab()){dayDoRetract()}savedPull[curKey()]=pull;savedMax[curKey()]=maxPull()}
+function restorePull(){if(retractPend&&dailyTab())retractPend=false;var k=curKey(),sp=savedPull[k]||0;pull=sp>=40?Math.min(sp,maxPull()):0;if(savedPull[k]==null)posApply(k)}
 /* ---- remember where you stopped, even after closing the app (per tab; Discover only if it was recent) ---- */
 var posReady=false,POSW=3*3600*1000;
 function posOk(k,P){
@@ -2268,7 +2268,7 @@ function posAnchor(){
   return best?{a:best.dataset.key,o:Math.round(Math.max(0,bt))}:null;
 }
 function posSave(force){
-  if(!posReady)return;if(document.hidden&&!force)return;
+  if(!posReady||retractPend)return;if(document.hidden&&!force)return;
   if(searching||camOpen||editing||(eventView&&(eventView.roll||eventView.single))||!strip.querySelector(".fr"))return;
   var k=curKey(),an=posAnchor(),a=an&&an.a,P=state.pos=state.pos||{},o=P[k];
   if(!a){if(o){delete P[k];save()}return}
@@ -5719,22 +5719,32 @@ function popMenu(btn,items,below,forEl){
   pmEl.classList.remove("show");void pmEl.offsetWidth;pmEl.classList.add("show");
 }
 function frameHandle(f){return f.me?null:(f.by?f.by:rperson(rkey(f)).h)}
-/* ---- daily strips: Rolls and Discover only show today (phone's own day), and start fresh after midnight ---- */
-var DAILY=!DEMO&&!/[?&]nodaily\b/.test(location.search);
-function dayStart(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+/* ---- daily strips: Rolls and Discover show the last 24 hours (every moment gets a full 24 hours). At the phone's midnight the strip slides back into the slot and you pull it again ---- */
+var DAILY=!DEMO&&!/[?&]nodaily\b/.test(location.search),DAYMS=864e5;
 function dayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function dailyTab(){return DAILY&&!eventView&&(state.cur==="friends"||state.cur==="world")}
-function dailyOut(f){return dailyTab()&&!!f&&f.t>0&&f.t<dayStart()}
-var DAYK=dayKey();
-function dayCheck(){
-  if(!DAILY)return;var k=dayKey();if(k===DAYK)return;DAYK=k;
-  state.pos={};["friends","world"].forEach(function(t){var q=mode+"|"+t;delete savedPull[q];delete savedMax[q];delete edges[q];delete seenN[q]});
-  var ds=dayStart();for(var t in held)if(+t<ds)delete held[t];
-  save();
-  if(!eventView&&!searching&&!camOpen&&!drag&&(state.cur==="friends"||state.cur==="world")){RCACHE={};pull=0;render();apply(false);updateNew()}
+function dailyOut(f){return dailyTab()&&!!f&&f.t>0&&f.t<Date.now()-DAYMS}
+var DAYK=dayKey(),retractPend=false,retractT=0;
+function dayDoRetract(){
+  retractPend=false;if(!(state.cur==="friends"||state.cur==="world")||eventView||searching||camOpen)return;
+  RCACHE={};pull=0;render();apply(false);updateNew();
 }
-setInterval(dayCheck,20000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden)dayCheck()});
+function dayCheck(force){
+  if(!DAILY)return;var k=dayKey();
+  if(k!==DAYK){
+    DAYK=k;state.pos={};["friends","world"].forEach(function(t){var q=mode+"|"+t;delete savedPull[q];delete savedMax[q];delete edges[q]});
+    var ol=Date.now()-DAYMS;for(var t in held)if(+t<ol)delete held[t];
+    save();retractPend=true;
+  }
+  if(!retractPend)return;
+  if(!(state.cur==="friends"||state.cur==="world")||eventView||searching||camOpen){return}
+  if(pull<40||force){
+    if(pull<3||reduce){dayDoRetract();return}
+    setPull(0,true);clearTimeout(retractT);retractT=setTimeout(dayDoRetract,520);return;
+  }
+}
+setInterval(function(){dayCheck()},20000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)dayCheck(true)});
 function frameHidden(f){
   if(!f||f.note||f.grid||f.mo||f.addev||f.ev||f.me||f.by===MEP.h)return false;
   var h=frameHandle(f);return !!(h&&(state.blocked[h]||state.hid[h+"|"+f.t]));
