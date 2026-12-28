@@ -1454,8 +1454,8 @@ var FX=[
  {n:"DAWN",L:[["screen","#3a2e20",.4],["saturation","#808080",.42],["soft-light","#e0b060",.4],["screen","#fff0d6",.1]],sf:.25,e:.62,v:.2,g:.07},
  {n:"PEARL",L:[["screen","#303030",.36],["saturation","#808080",.55],["overlay",null,.32],["screen","#f0f0f0",.06]],sf:.22,e:.58,v:.2,g:.06},
  {n:"TIDE",L:[["screen", "#00da59", 0.492], ["overlay", null, 0.454], ["soft-light", "#b60000", 1.0], ["multiply", "#ffff82", 0.324], ["screen", "#0000ae", 0.134], ["overlay", "#25246b", 0.555]],v:0.208},
- /* DAYDREAM 35: creamy, dreamy 35mm. Tune here: L = colour/tone layers, sf = soft diffusion, h = warm halation strength (0-1), g = film grain. No vignette, no leaks, no borders. */
- {n:"DAYDREAM 35",L:[["saturation","#808080",0.58],["multiply",null,0.554],["multiply","#ffb7ba",0.61],["screen","#061687",0.579],["overlay","#645ce5",0.338],["soft-light","#efdc00",0.95],["overlay",null,0.04],["soft-light",null,0.612],["screen",null,0.488],["screen","#f26044",0.071]],sf:0.2,h:0.15,g:0.12}
+ /* DAYDREAM 35: creamy, dreamy 35mm. Tune here: L = colour/tone layers, sf = soft diffusion, h = warm halation strength (0-1). Grain removed on purpose (add g:0.1 to bring it back). No vignette, no leaks, no borders. */
+ {n:"DAYDREAM 35",L:[["saturation","#808080",0.596],["multiply",null,0.412],["multiply","#ffae9f",0.597],["soft-light","#fae7b4",0.516],["screen",null,0.728],["lighten","#494949",0.487],["darken","#f5e6de",0.987],["hard-light",null,0.028]],sf:0.2,h:0.15}
 ];
 var fxIdx=Math.max(0,Math.min(FX.length-1,(state.camFx|0))),FXTILE=null,FXURL="";
 function fxTile(){if(FXTILE)return FXTILE;var c=document.createElement("canvas");c.width=c.height=128;var x=c.getContext("2d"),d=x.createImageData(128,128);for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);FXURL=c.toDataURL("image/png");return FXTILE=c}
