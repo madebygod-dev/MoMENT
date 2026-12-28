@@ -948,6 +948,7 @@ function tabs(){
     var b=el("button",s.name);b.className="tab";
     b.setAttribute("aria-pressed",s.id===state.cur);
     b.onclick=function(){
+      if(s.id===state.cur&&!eventView&&!searching&&(s.id==="friends"||s.id==="world")){rollTo(heldN()?edgeNow():maxPull(),true);return}
       stash();var reEv=null;
       if(eventView){lastEv=(s.id!=="events"&&!eventView.roll)?eventView:null;exitEvent(true)}
       else if(s.id==="events"&&state.cur!=="events")reEv=lastEv;
@@ -1331,10 +1332,10 @@ function render(){
   stage.classList.toggle("backok",!!(eventView&&eventView.roll&&eventView.sub));
   stage.classList.toggle("addok",!!(eventView&&eventView.roll&&eventView.P.me&&eventView.rt==="events"&&!eventView.sub));
   if(onEv&&mode==="video"){mode="photo";stage.classList.remove("video");$("bphoto").setAttribute("aria-pressed","true");$("bvideo").setAttribute("aria-pressed","false");try{parent.postMessage({momentMode:"photo"},"*")}catch(e){}}
-  var fl=curFrames().filter(function(f){return !frameHidden(f)}),n=fl.length;if(vobs)vobs.disconnect();if(vload)vload.disconnect();strip.innerHTML="";
+  var fl=curFrames().filter(function(f){return !frameHidden(f)&&!dailyOut(f)}),n=fl.length;if(vobs)vobs.disconnect();if(vload)vload.disconnect();strip.innerHTML="";
   strip.classList.toggle("solo",!!(eventView&&eventView.single));
   strip.classList.toggle("floaty",!!(eventView&&eventView.roll&&eventView.rt==="docket"&&!eventView.sub));
-  var e0=el("p",(eventView&&eventView.roll&&!eventView.sub&&eventView.rt==="moments")?"\u00a0":"You’re all caught up.");e0.className="end";strip.appendChild(e0);
+  var e0=el("p",(eventView&&eventView.roll&&!eventView.sub&&eventView.rt==="moments")?"\u00a0":(dailyTab()&&!fl.length?"Nothing yet today.":"You’re all caught up."));e0.className="end";strip.appendChild(e0);
   var prevNew=false,hn=heldN()>0,spEl=null;
   fl.forEach(function(f,i){
     var isNew=hn&&!!held[f.t];if(prevNew&&!isNew){spEl=el("p","\u00a0");spEl.className="end sp";strip.appendChild(spEl)}prevNew=isNew;
@@ -2250,8 +2251,47 @@ vload=new IntersectionObserver(function(es){es.forEach(function(e){
   else if(v.getAttribute("src")){try{v.pause()}catch(x){}v.removeAttribute("src");try{v.load()}catch(x){}}
 })},{root:$("win"),rootMargin:"100% 0px 100% 0px",threshold:0});
 function curKey(){return eventView?"ev:"+evn():mode+"|"+state.cur}
-function stash(){savedPull[curKey()]=pull;savedMax[curKey()]=maxPull()}
-function restorePull(){var sp=savedPull[curKey()]||0;pull=sp>=40?Math.min(sp,maxPull()):0}
+function stash(){posSave(1);savedPull[curKey()]=pull;savedMax[curKey()]=maxPull()}
+function restorePull(){var k=curKey(),sp=savedPull[k]||0;pull=sp>=40?Math.min(sp,maxPull()):0;if(savedPull[k]==null)posApply(k)}
+/* ---- remember where you stopped, even after closing the app (per tab; Discover only if it was recent) ---- */
+var posReady=false,POSW=3*3600*1000;
+function posOk(k,P){
+  if(!P||!P.a)return false;
+  if(/\|(friends|world)$/.test(k)){if(!DAILY||P.d!==dayKey())return false}
+  if(/\|world$/.test(k)&&Date.now()-P.t>POSW)return false;
+  return true;
+}
+function posAnchor(){
+  if(pull<40)return null;
+  var H=maxPull(),best=null,bt=1e9;
+  [].forEach.call(strip.querySelectorAll(".fr"),function(d){if(!d.dataset.key)return;var top=pull-H+d.offsetTop;if(top>=-2&&top<bt){bt=top;best=d}});
+  return best?{a:best.dataset.key,o:Math.round(Math.max(0,bt))}:null;
+}
+function posSave(force){
+  if(!posReady)return;if(document.hidden&&!force)return;
+  if(searching||camOpen||editing||(eventView&&(eventView.roll||eventView.single))||!strip.querySelector(".fr"))return;
+  var k=curKey(),an=posAnchor(),a=an&&an.a,P=state.pos=state.pos||{},o=P[k];
+  if(!a){if(o){delete P[k];save()}return}
+  if(o&&o.a===a&&Math.abs((o.o||0)-an.o)<12&&o.d===dayKey()&&Date.now()-o.t<60000)return;
+  P[k]={a:a,o:an.o,t:Date.now(),d:dayKey()};save();
+}
+function posApply(k){
+  var P=(state.pos||{})[k];if(!posOk(k,P))return false;
+  var el2=null;[].forEach.call(strip.querySelectorAll(".fr"),function(d){if(d.dataset.key===P.a)el2=d});
+  if(!el2)return false;
+  var v=Math.min(maxPull(),maxPull()-el2.offsetTop+(P.o||0));if(v<40)return false;
+  if(heldN())v=Math.min(v,edgeNow());
+  pull=v;return true;
+}
+function posRestoreLaunch(){
+  if(posReady)return;posReady=true;
+  if(eventView||searching||camOpen||drag||pull>=3)return;
+  var k=curKey();if(!posApply(k)){pull=0;return}
+  var v=pull;pull=0;apply(false);void strip.offsetHeight;setPull(v,true);updateNew();
+}
+setInterval(function(){posSave()},4000);
+document.addEventListener("visibilitychange",function(){if(document.hidden)posSave(1)});
+window.addEventListener("pagehide",function(){posSave(1)});
 function setMode(m){
   if(m===mode)return;savedPull[mode+"|"+state.cur]=pull;mode=m;var v=m==="video";
   stage.classList.toggle("video",v);
@@ -5679,6 +5719,22 @@ function popMenu(btn,items,below,forEl){
   pmEl.classList.remove("show");void pmEl.offsetWidth;pmEl.classList.add("show");
 }
 function frameHandle(f){return f.me?null:(f.by?f.by:rperson(rkey(f)).h)}
+/* ---- daily strips: Rolls and Discover only show today (phone's own day), and start fresh after midnight ---- */
+var DAILY=!DEMO&&!/[?&]nodaily\b/.test(location.search);
+function dayStart(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function dayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function dailyTab(){return DAILY&&!eventView&&(state.cur==="friends"||state.cur==="world")}
+function dailyOut(f){return dailyTab()&&!!f&&f.t>0&&f.t<dayStart()}
+var DAYK=dayKey();
+function dayCheck(){
+  if(!DAILY)return;var k=dayKey();if(k===DAYK)return;DAYK=k;
+  state.pos={};["friends","world"].forEach(function(t){var q=mode+"|"+t;delete savedPull[q];delete savedMax[q];delete edges[q];delete seenN[q]});
+  var ds=dayStart();for(var t in held)if(+t<ds)delete held[t];
+  save();
+  if(!eventView&&!searching&&!camOpen&&!drag&&(state.cur==="friends"||state.cur==="world")){RCACHE={};pull=0;render();apply(false);updateNew()}
+}
+setInterval(dayCheck,20000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)dayCheck()});
 function frameHidden(f){
   if(!f||f.note||f.grid||f.mo||f.addev||f.ev||f.me||f.by===MEP.h)return false;
   var h=frameHandle(f);return !!(h&&(state.blocked[h]||state.hid[h+"|"+f.t]));
@@ -6591,7 +6647,7 @@ function soRestoreMe(){var r=upRec();if(!r||SORM)return;SORM=1;
             while(i<fs.frames.length&&fs.frames[i].t>o.t)i++;fs.frames.splice(i,0,{src:d,t:o.t,me:1,num:nextNum()});mark(o)});
           var num=nextNum();vput({t:o.t,blob:b,num:num,tab:"friends"});ownVideo(b,o.t,num,"friends");mark(o)}).catch(function(){})})});
       chain.then(function(){SORM=0;if(!got)return;OWNV.sort(function(a,b){return b.t-a.t});save();
-        if(pull<3&&!eventView&&!searching&&!camOpen&&!drag){RCACHE={};pull=0;render();pull=0;apply(false);delete edges[curKey()];savedPull[curKey()]=0;updateNew()}
+        if((pull<3||!strip.querySelector(".fr"))&&!eventView&&!searching&&!camOpen&&!drag){RCACHE={};pull=0;render();pull=0;apply(false);delete edges[curKey()];savedPull[curKey()]=0;updateNew()}
         soCounts(r.uid,null);setTimeout(function(){soRxLoad(1)},600)})})}).catch(function(){SORM=0})}
 /* ---- reactions on other people's moments ---- */
 function soReact(rid,i){var r=upRec();if(!r||!rid)return;
@@ -6732,8 +6788,9 @@ function soDiscLoad(ms){
   return Promise.race([p,new Promise(function(res){setTimeout(res,ms||8000)})])}
 setTimeout(function(){evPull(1);evPushAll()},3500);
 setTimeout(function(){Promise.all([soFeedLoad(),soDiscLoad()]).then(function(){setTimeout(function(){soRxLoad(1)},800);
-  if(!SOF.fresh&&!SOD.fresh)return;soTake();
-  if(pull<3&&!eventView&&!searching&&!camOpen&&!drag){RCACHE={};pull=0;render();pull=0;apply(false);delete edges[curKey()];savedPull[curKey()]=0;updateNew()}})},7500);
+  if(!SOF.fresh&&!SOD.fresh){posRestoreLaunch();return}soTake();
+  if((pull<3||!strip.querySelector(".fr"))&&!eventView&&!searching&&!camOpen&&!drag){RCACHE={};pull=0;render();pull=0;apply(false);delete edges[curKey()];savedPull[curKey()]=0;updateNew()}
+  posRestoreLaunch()})},(state.pos&&Object.keys(state.pos).length)?2500:7500);
 
 
 /* ---------- log in ---------- */
