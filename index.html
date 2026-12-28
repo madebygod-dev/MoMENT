@@ -417,6 +417,10 @@ li:first-child>.nrow{border-top:0}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:0 0 6px;border:0;background:transparent;color:inherit;text-align:left;font-family:system-ui,-apple-system,sans-serif;cursor:pointer}
 .row:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .cv{flex:none;display:block;width:40%;aspect-ratio:5/4;object-fit:cover;background:#888}
+.cv.pav{width:78px;height:78px;aspect-ratio:1;border-radius:50%;margin:6px 2px 4px 6px;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--rb),0 2px 8px rgba(0,0,0,.14)}
+.video .cv.pav{box-shadow:0 0 0 2px #000,0 0 0 3px var(--rb)}
+#stage.flyp #bprofile{opacity:0!important}
+.flyav{position:absolute;z-index:60;border-radius:50%;background:#ddd center/cover no-repeat;pointer-events:none;will-change:left,top,width,height}
 .nm{display:block;font:600 16px system-ui,-apple-system,sans-serif}
 .sub{display:block;margin-top:2px;font:400 13px system-ui,-apple-system,sans-serif;color:#3f3d39}
 .ct{display:block;margin-top:8px;font:600 13px system-ui,-apple-system,sans-serif;color:var(--ink)}
@@ -2533,13 +2537,40 @@ function fillRoll(P){
   $("bprofile").style.backgroundImage=I.av?"url("+I.av+")":MY_AV;
   $("bprofile").setAttribute("aria-label",P.me?"Your Roll":I.n+"’s Roll");
 }
-function enterRoll(P){
+/* the picture you tapped in search flies to where the profile picture sits */
+function flyStart(src){
+  if(reduce||!searching||!src||!src.getBoundingClientRect)return null;
+  var r=src.getBoundingClientRect(),sr=stage.getBoundingClientRect();if(!r.width)return null;
+  var d=el("div");d.className="flyav";
+  d.style.left=(r.left-sr.left)+"px";d.style.top=(r.top-sr.top)+"px";d.style.width=r.width+"px";d.style.height=r.height+"px";
+  d.style.backgroundImage='url("'+src.src+'")';d.style.boxShadow="0 0 0 2px #fff,0 0 0 3px "+(getComputedStyle(stage).getPropertyValue("--rb").trim()||"#7aa6e8");
+  d._o={l:r.left-sr.left,t:r.top-sr.top,w:r.width,h:r.height};
+  stage.appendChild(d);src.style.visibility="hidden";stage.classList.add("flyp");return d;
+}
+function flyGo(d){
+  var m=el("div");m.style.cssText="position:absolute;left:15px;top:calc(var(--sat) + 36px);width:82px;height:82px;visibility:hidden;pointer-events:none";stage.appendChild(m);
+  var sr=stage.getBoundingClientRect(),mr=m.getBoundingClientRect();m.remove();
+  var rb=getComputedStyle(stage).getPropertyValue("--rb").trim()||"#7aa6e8",o=d._o,done=function(){stage.classList.remove("flyp");if(d.parentNode)d.remove()};
+  try{
+    var a=d.animate([{left:o.l+"px",top:o.t+"px",width:o.w+"px",height:o.h+"px",boxShadow:"0 0 0 2px #fff,0 0 0 3px "+rb},{left:(mr.left-sr.left)+"px",top:(mr.top-sr.top)+"px",width:mr.width+"px",height:mr.height+"px",boxShadow:"0 0 0 5px #fff,0 0 0 6px "+rb}],{duration:600,easing:"cubic-bezier(.3,.9,.3,1)",fill:"forwards"});
+    a.onfinish=function(){setTimeout(done,30)};a.oncancel=done;
+  }catch(e){done()}
+  setTimeout(done,1200);
+}
+function enterRoll(P,fromEl){
   if(rollBusy||!P)return;if(state.blocked[P.h]){toast("You blocked @"+P.h+". Unblock them in Edit Profile.");return}if(eventView&&eventView.roll&&eventView.P.h===P.h)return;
+  var fly=flyStart(fromEl),sh0=rsheet.offsetHeight;
   if(searching)closeSearch();
+  if(fly&&sh0>0){ /* the search sheet rolls down with the dispenser instead of vanishing upward */
+    rsheet.style.transition="transform .6s cubic-bezier(.3,.9,.3,1),opacity .5s ease .08s,height 0s";rsheet.style.height=sh0+"px";
+    void rsheet.offsetHeight;rsheet.style.transform="translateX(-50%) translateY(108px)";rsheet.style.opacity="0";
+    setTimeout(function(){rsheet.style.transition="height 0s";rsheet.style.transform="";rsheet.style.opacity="";rsheet.style.height=searching?rsheet.style.height:"0px"},700);
+  }
   rollBusy=true;if(!eventView)stash();else if(!eventView.roll)stash();
   var prev=(eventView&&!eventView.roll)?eventView:null;
   stage.classList.add("rollanim","evtab");fillRoll(P);
   stage.classList.add("inevent","inroll");
+  if(fly)flyGo(fly);
   setPull(0,true);
   setTimeout(function(){
     eventView={roll:1,P:P,n:"Roll:"+P.h,prev:prev,rt:"moments",sub:null};
@@ -7068,9 +7099,9 @@ function updateSearch(){
         vb.onclick=function(){enterEvent(x)};cw.appendChild(vb);
         row.appendChild(cw);row.appendChild(tx);
       }else{
-        row=el("button");row.className="row";row.type="button";
+        row=el("button");row.className="row";row.type="button";cv.classList.add("pav");cv.style.objectPosition="";
         row.appendChild(cv);row.appendChild(tx);
-        row.onclick=function(){enterRoll(personOf(x.h))};
+        row.onclick=function(){enterRoll(personOf(x.h),cv)};
       }
       li.appendChild(ed);li.appendChild(row);rl.appendChild(li);
     });
@@ -7125,7 +7156,7 @@ function updateList(){
     rhx.style.display="";rcount.textContent=raw?items.length+(items.length===1?" result":" results"):label+" \u00b7 "+all.length;
     items.forEach(function(o,i){var x=o.P,li=el("li"),ed=el("div");ed.className="edge";
       ed.appendChild(el("span","Moment 400"));ed.appendChild(el("span",String(i+1)));ed.appendChild(el("span",o.t?fmt(o.t):""));
-      var cv=el("img");cv.className="cv";cv.alt="";var cvd={src:(x.me?(rollInfo(x).av||monoAv(x)):(x.real?(x.av||monoAv(x)):SAMPLES[x.k]))};cv.src=cvd.src;if(!x.real&&!x.me)styleMedia(cv,cvd);
+      var cv=el("img");cv.className="cv pav";cv.alt="";var cvd={src:(x.me?(rollInfo(x).av||monoAv(x)):(x.real?(x.av||monoAv(x)):SAMPLES[x.k]))};cv.src=cvd.src;if(!x.real&&!x.me)styleMedia(cv,cvd);
       var tx=el("span"),nm=el("span",x.n),sb=el("span","@"+x.h),ct=el("span",x.me?"You":x.real?"On Moment":x.c+(x.c===1?" moment":" moments"));
       if(x.vf){var vb0=el("span");vb0.className="vf";nm.appendChild(vb0)}nm.className="nm";sb.className="sub";ct.className="ct";tx.appendChild(nm);tx.appendChild(sb);tx.appendChild(ct);
       var row=el("button");row.className="row";row.type="button";row.appendChild(cv);row.appendChild(tx);
