@@ -823,6 +823,22 @@ li:first-child>.nrow{border-top:0}
 .evblk{display:block;width:100%;margin:18px 0 0;padding:15px 0;border:0;border-top:1px solid rgba(0,0,0,.08);background:transparent;color:#0a84ff;font:600 17px/1 "Jost","Futura",system-ui,sans-serif;text-align:left;cursor:pointer}
 .fr .lkb{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;background:rgba(20,20,22,.58);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:700 12px/1 "Jost",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.evp{transition-duration:.01s}}
+
+/* ONE strip for photos and videos. The two buttons that used to switch strips are gone; outside the camera nothing sits beside the shutter. Inside the camera they are the zoom and flip buttons. */
+#stage:not(.camon) #row>#bphoto,#stage:not(.camon) #row>#bvideo{opacity:0!important;pointer-events:none!important}
+#stage:not(.camon) #row>#bphoto{transform:translateX(85px) scale(.08,.3)!important}
+#stage:not(.camon) #row>#bvideo{transform:translateX(-85px) scale(.08,.3)!important}
+/* photo / video pill on top of the shutter (camera only) */
+#mpill{position:absolute;left:50%;bottom:calc(100% + 12px);width:132px;height:30px;margin-left:-66px;box-sizing:border-box;border-radius:999px;display:flex;align-items:stretch;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(0,0,0,.22);opacity:0;pointer-events:none;transform:translateY(8px) scale(.9);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.5,.55,1);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.camon:not(.camprev):not(.camrec) #mpill{opacity:1;pointer-events:auto;transform:none}
+#mpill:active{transform:scale(.96)!important}
+#mpill:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#mpi{position:absolute;left:2px;top:2px;bottom:2px;width:calc(50% - 2px);border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .35s cubic-bezier(.3,.9,.3,1)}
+#mpill[data-m="video"] #mpi{transform:translateX(100%)}
+#mpill span{position:relative;flex:1;display:grid;place-items:center;font:700 10.5px/1 "Jost",system-ui,sans-serif;letter-spacing:1.3px;color:#fff;transition:color .3s ease}
+#mpill[data-m="photo"] span:nth-of-type(1),#mpill[data-m="video"] span:nth-of-type(2){color:#16161a}
+.camon.cvid:not(.camprev) #shutter i{background:#ff3b30;box-shadow:0 0 14px rgba(255,59,48,.55)}
+@media (prefers-reduced-motion:reduce){#mpill,#mpi,#mpill span{transition-duration:.01s}}
 </style>
 </head>
 <body>
@@ -848,7 +864,7 @@ li:first-child>.nrow{border-top:0}
     <div id="note" class="glass"></div>
     <div id="toast" role="status"></div><span id="probe"></span>
     <div id="dock">
-      <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button><button id="cfs" type="button" aria-label="Switch to vertical frame" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+      <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><div id="mpill" role="button" tabindex="0" data-m="photo" aria-label="Photo mode. Tap for video"><i id="mpi"></i><span>PHOTO</span><span>VIDEO</span></div><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button><button id="cfs" type="button" aria-label="Switch to vertical frame" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
       <div id="tabs" class="glass"></div>
       <div id="ftabs" class="glass" aria-label="Filters"><div id="fhl"></div><div id="fsc" role="listbox"></div></div>
     </div>
@@ -876,7 +892,7 @@ state.strips.forEach(function(t){if(t.id==="world")t.name="Discover";else if(t.i
 state.evShots=state.evShots||{};state.t0=state.t0||Date.now();state.fx=DEMO?(state.fx||{photo:[],video:[]}):{photo:[],video:[]};state.unseen=state.unseen||{photo:0,video:0};
 var $=function(i){return document.getElementById(i)};
 var stage=$("stage"),sheet=$("sheet"),strip=$("strip"),vid=$("vid"),hint=$("hint"),note=$("note");
-var eventView=null,pull=0,hasCam=false,mode="photo",reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var eventView=null,pull=0,hasCam=false,mode="photo",cmode="photo",reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function demo(h){
   var c=document.createElement("canvas");c.width=500;c.height=400;var x=c.getContext("2d");
@@ -1154,8 +1170,8 @@ function extras(id,kind){
   return EXC[key]=out;
 }
 var rolling=false,edges={},savedMax={},heldLimit=0,seenN={},lastEv=null,savedPull={},held={},ntab=null,newBase=0,suspendClear=false,freshT=0,peekTimer=0;
-function arrive(tm){
-  pool();var r=rng((tm||Date.now())^0x5bd1e995),kind=r()<.62?"photo":"video";
+function arrive(tm,fk){
+  pool();var r=rng((tm||Date.now())^0x5bd1e995),kind=r()<.62?"photo":"video";if(fk)kind=fk;
   var fr=PEOPLE.filter(function(x){return x.f}).concat(DEMOS.filter(function(x){return state.added&&state.added[x.h]})),p=fr[Math.floor(r()*fr.length)];
   state.pAdd=state.pAdd||{};var num=p.c+(state.pAdd[p.h]=(state.pAdd[p.h]||0)+1),d;
   if(kind==="photo")d=derive(r,PICKS[Math.floor(r()*PICKS.length)]);else{d=derive(r,0);delete d.pi;d.k=Math.floor(r()*24)}
@@ -1173,9 +1189,9 @@ function liveRender(){
 }
 function hasTab(h,tab){return (h.tab===tab||h.alt===tab)&&(!h.ev||(tab==="events"&&!!eventView&&!eventView.roll&&h.ev===eventView.n))}
 function ek(){return eventView&&!eventView.roll&&!eventView.single?"ev:"+eventView.n:mode+"|"+state.cur}
-function heldN(){var n=0;for(var t in held)if(hasTab(held[t],state.cur)&&held[t].k===mode)n++;return n}
+function heldN(){var n=0;for(var t in held)if(hasTab(held[t],state.cur))n++;return n}
 function revealDone(){
-  for(var t in held)if(hasTab(held[t],state.cur)&&held[t].k===mode){var h=held[t];if(h.tab===state.cur){if(h.alt){h.tab=h.alt;delete h.alt}else delete held[t]}else delete h.alt}
+  for(var t in held)if(hasTab(held[t],state.cur)){var h=held[t];if(h.tab===state.cur){if(h.alt){h.tab=h.alt;delete h.alt}else delete held[t]}else delete h.alt}
   heldLimit=0;delete edges[ek()];clearNew();
 }
 function incInsert(){
@@ -1208,14 +1224,14 @@ function warm(f){
 function edgeNow(){var e=edges[ek()];return e!=null?e:maxPull()-heldLimit}
 function markEdge(){if(!heldN())edges[ek()]=maxPull()}
 function markEdgeAway(kind){
-  var n=0;for(var t in held)if(hasTab(held[t],"friends")&&held[t].k===kind)n++;
-  var k=kind+"|friends";if(!n&&savedMax[k]!=null)edges[k]=savedMax[k];
+  var n=0;for(var t in held)if(hasTab(held[t],"friends"))n++;
+  var k=mode+"|friends";if(!n&&savedMax[k]!=null)edges[k]=savedMax[k];
 }
 function onArrive(kind){
-  if(state.cur==="friends"&&!eventView&&mode===kind)markEdge();else markEdgeAway(kind);
+  if(state.cur==="friends"&&!eventView)markEdge();else markEdgeAway(kind);
   held[state.fx[kind][0].t]={tab:"friends",k:kind};warm(state.fx[kind][0]);
   save();tabs();updateNew();
-  if(state.cur==="friends"&&!eventView&&!searching&&mode===kind)insertNow();
+  if(state.cur==="friends"&&!eventView&&!searching)insertNow();
 }
 function updateNew(){
   if(!ntab)return;
@@ -1226,7 +1242,7 @@ function updateNew(){
     ntab.classList.add("show");stage.classList.add("hasnew");
   }else{ntab.classList.remove("show");stage.classList.remove("hasnew")}
 }
-function clearNew(){seenN[ek()]=heldN();state.unseen[mode]=0;save();updateNew()}
+function clearNew(){seenN[ek()]=heldN();state.unseen.photo=0;state.unseen.video=0;save();updateNew()}
 function initLive(){
   ntab=el("div");ntab.id="newtab";ntab.setAttribute("role","status");ntab.setAttribute("aria-live","polite");
   ntab.appendChild(el("i"));ntab.appendChild(el("span"));stage.appendChild(ntab);
@@ -1388,9 +1404,9 @@ function rfEvents(L){
   dm=dm.slice(0,Math.max(Math.min(dm.length,5),Math.ceil(dm.length*.7)));return rfShuffle(pin.concat(dm),r)}
 function refreshFeed(){try{upSync()}catch(e){}}
 function rfSwap(key){
-  var id=state.cur,kind=id==="events"?"photo":mode;
+  var id=state.cur;
   if(eventView||searching||camOpen||drag||key!==curKey())return;
-  rfMake(kind+"|"+id,id,kind);RCACHE={};
+  rfMake("photo|"+id,id,"photo");if(id!=="events")rfMake("video|"+id,id,"video");RCACHE={};
   pull=0;render();pull=0;apply(false);
   delete edges[curKey()];savedPull[curKey()]=0;updateNew();refreshFeed();if(state.cur==="world"&&typeof discGlide==="function")discGlide()}
 $("tref").addEventListener("click",function(e){
@@ -1731,7 +1747,7 @@ function startCam(){
 function camNone(){camSwapping=false;cam.classList.add("nocam");cam.classList.remove("front");if(camOpen)toast("Camera unavailable here, so shots will be demo photos.")}
 function openCam(){camEV=0;evOff();
   if(camOpen)return;if(searching)closeSearch();closeRx();
-  camOpen=true;var vm=evCapOn()?evCap==="video":mode==="video";cam.classList.toggle("vid",vm);cam.classList.remove("rec");stage.classList.remove("camrec");stage.classList.remove("camrec");stage.classList.add("camon","camz");clearTimeout(camzT);camSyncMode();camLabels();cam.classList.add("open");cam.setAttribute("aria-hidden","false");
+  camOpen=true;var vm=camMode()==="video";cam.classList.toggle("vid",vm);pillSync();cam.classList.remove("rec");stage.classList.remove("camrec");stage.classList.remove("camrec");stage.classList.add("camon","camz");clearTimeout(camzT);camSyncMode();camLabels();cam.classList.add("open");cam.setAttribute("aria-hidden","false");
   camZi=0;camZd=1;camUseUW=false;camZlabel();camLayout();fxOpen();lvStart();camClock();clearInterval(camClockT);camClockT=setInterval(camClock,15000);
   startCam();clearTimeout(openCam.t);openCam.t=setTimeout(function(){if(camOpen)stage.classList.add("camsettled")},800);
 }
@@ -2111,6 +2127,28 @@ cam.addEventListener("pointermove",function(e){
   var now=Date.now();if(now>pvLT){pvV=.7*pvV+.3*((e.clientX-pvLX)/(now-pvLT))}pvLX=e.clientX;pvLT=now;
   if(dx)pvPlace(dx>0?1:-1,Math.min(1,Math.abs(dx)/cam.clientWidth),false);
 });
+/* camera mode (photo / video): chosen with the pill above the shutter, or by sliding left (video) / right (photo) on the camera. Events use their own choice and their media rule. */
+function camMode(){return evCapOn()?evCap:cmode}
+function pillSync(){var p=$("mpill");if(!p)return;var v=camMode()==="video";p.setAttribute("data-m",v?"video":"photo");p.setAttribute("aria-label",v?"Video mode. Tap for photo":"Photo mode. Tap for video");stage.classList.toggle("cvid",v)}
+function camSetMode(m){
+  if(!camOpen||rec||pv)return;
+  var was=camMode();
+  if(evCapOn())evSetCap(m);else cmode=m;
+  pillSync();
+  if(camMode()===was)return;
+  var v=camMode()==="video";cam.classList.toggle("vid",v);camLabels();lvSize();startCam();
+}
+$("mpill").addEventListener("pointerdown",function(e){e.stopPropagation()});
+$("mpill").addEventListener("click",function(e){e.stopPropagation();camSetMode(camMode()==="video"?"photo":"video")});
+$("mpill").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();camSetMode(camMode()==="video"?"photo":"video")}});
+var swP=null;
+cam.addEventListener("pointerdown",function(e){if(!camOpen||pv||rec||e.target.closest("button,#fev,#ftabs,#mpill"))return;if(swP&&swP.id!==e.pointerId){swP.bad=true;return}swP={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),bad:false}});
+cam.addEventListener("pointermove",function(e){if(swP&&swP.id===e.pointerId){var ax=Math.abs(e.clientX-swP.x),ay=Math.abs(e.clientY-swP.y);if(ay>28&&ay>ax*.8)swP.bad=true}});
+cam.addEventListener("pointerup",function(e){var d=swP;if(!d||d.id!==e.pointerId)return;swP=null;var dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(d.bad||pv||rec||!camOpen||Date.now()-camPinchT<600||Date.now()-d.t>900)return;
+  if(Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.7)return;
+  camPinchT=Date.now();camLast=0;camSetMode(dx<0?"video":"photo")});
+cam.addEventListener("pointercancel",function(){swP=null});
 /* pinch to zoom (works while recording too): fingers apart = zoom in, fingers together = zoom out, smooth between 1x and 4x */
 var pzP={},pzS=null,camPinchT=0;
 function pzCount(){return Object.keys(pzP).length}
@@ -2176,8 +2214,8 @@ function setMode(m){
   try{parent.postMessage({momentMode:m},"*")}catch(e){}
 }
 $("bprofile").onclick=function(e){e.stopPropagation();if(lpFired){lpFired=false;return}if(eventView&&eventView.roll)return;enterRoll(MEP)};
-$("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();else camZnext();return}if(evCapOn()){evSetCap("photo");return}setMode("photo")};
-$("bvideo").onclick=function(){if(camOpen){if(pv)pvSave();else if(!rec){var bv=$("bvideo");if(bv.animate)try{bv.animate([{transform:"rotate(0)"},{transform:"rotate(180deg)"}],{duration:420,easing:"cubic-bezier(.3,.8,.3,1)"})}catch(e){}flipCam()}return}if(evCapOn()){evSetCap("video");return}setMode("video")};
+$("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();else camZnext()}};
+$("bvideo").onclick=function(){if(camOpen){if(pv)pvSave();else if(!rec){var bv=$("bvideo");if(bv.animate)try{bv.animate([{transform:"rotate(0)"},{transform:"rotate(180deg)"}],{duration:420,easing:"cubic-bezier(.3,.8,.3,1)"})}catch(e){}flipCam()}return}};
 var PEOPLE=[
  {n:"Maya Okafor",h:"maya.o",f:1,c:128,k:9},{n:"Jordan Reyes",h:"jreyes",f:1,c:94,k:3},{n:"Tariq Bell",h:"tariqb",f:1,c:61,k:7},
  {n:"Lena Fischer",h:"lenaf",f:1,c:203,k:8},{n:"Sam Adeyemi",h:"sam.ade",f:1,c:47,k:2},{n:"Noor Haddad",h:"noorh",f:1,c:156,k:5},
@@ -2231,8 +2269,10 @@ function curFrames(){
   if(eventView&&eventView.roll)return rollTabFrames(eventView);
   if(!eventView&&state.cur==="events")return rfEvents(EVENTS.filter(isHome)).map(function(ev){var c=evCover(ev);c.ev=ev;c.t=evBase(ev);return c});
   if(eventView){var efr=evPhotoItems(eventView).concat(evVideoItems(eventView)).sort(function(a,b){return b.t-a.t});return efr.length?efr:[{note:"No moments yet.",t:0}]}
-  var s=cur(),vd=mode==="video",id=s.id;
-  var rs=RS[mode+"|"+id];return (vd?(rs?rs.vid:vitems(s)).concat(OWNV.filter(function(f){return f.tab===id})):(rs?s.frames.filter(function(f){return f.me}).concat(rs.base):s.frames)).concat(id==="friends"?state.fx[vd?"video":"photo"].concat(SOF.live[vd?"video":"photo"]):(id==="world"?SOD.live[vd?"video":"photo"].concat(ownDisc(vd)):[]),extras(id,vd?"video":"photo")).sort(function(a,b){return b.t-a.t});
+  var s=cur();
+  function one(vd){var id=s.id,rs=RS[(vd?"video":"photo")+"|"+id];return (vd?(rs?rs.vid:vitems(s)).concat(OWNV.filter(function(f){return f.tab===id})):(rs?s.frames.filter(function(f){return f.me}).concat(rs.base):s.frames)).concat(id==="friends"?state.fx[vd?"video":"photo"].concat(SOF.live[vd?"video":"photo"]):(id==="world"?SOD.live[vd?"video":"photo"].concat(ownDisc(vd)):[]),extras(id,vd?"video":"photo"))}
+  /* ONE strip: photos and videos together, newest first */
+  return one(false).concat(one(true)).sort(function(a,b){return b.t-a.t});
 }
 function setTitle(t){
   var el2=$("ttl");if(el2.dataset.t===t)return;el2.dataset.t=t;
@@ -6531,10 +6571,10 @@ function soNotif(){var r=upRec();if(!r)return;
       else{gotAdd=1;addNotif({type:"add",h:P.h,t:t,sid:n.id})}});
     save();if(gotAdd)soCounts(r.uid,null);if(evNew)evPullSoon();soRxLoad(1)})}
 function onArriveReal(f,kind){
-  if(state.cur==="friends"&&!eventView&&mode===kind)markEdge();else markEdgeAway(kind);
+  if(state.cur==="friends"&&!eventView)markEdge();else markEdgeAway(kind);
   held[f.t]={tab:"friends",k:kind};warm(f);
   save();tabs();updateNew();
-  if(state.cur==="friends"&&!eventView&&!searching&&mode===kind)insertNow();
+  if(state.cur==="friends"&&!eventView&&!searching)insertNow();
 }
 function soLive(){var r=upRec();if(!r||document.hidden||SOF.busy)return;
   if(!state.socur){state.socur=new Date().toISOString();save();return}
@@ -6786,14 +6826,14 @@ beviBtn.onclick=function(e){e.stopPropagation();var ev=curEv();if(ev&&ev.m)openP
 /* camera shows only with valid access and a live event; re-checked on every change */
 var evCap="photo";
 function evCapOn(){return !!(curEv()&&stage.classList.contains("evcam"))}
-function evPress(){var v=evCap==="video";stage.classList.toggle("evvid",v);$("bphoto").setAttribute("aria-pressed",String(!v));$("bvideo").setAttribute("aria-pressed",String(v))}
+function evPress(){var v=evCap==="video";stage.classList.toggle("evvid",v);pillSync()}
 function evSetCap(k){var m=curEv().m;if(!mediaOk(m,k)){toast("This event only accepts "+(m.media==="photo"?"photos":"videos")+".");return}evCap=k;evPress()}
 var evCapFor=null;
 function evCamSync(){
   var ev=curEv(),ok=!!(ev&&ev.m&&canContrib(ev.m,ME)&&!evOn);
   var was=stage.classList.contains("evcam");
   if(ok&&evCapFor!==ev){evCapFor=ev;evCap=ev.m.media==="video"?"video":"photo";evPress()}
-  if(!ok&&was){evCapFor=null;stage.classList.remove("evvid");$("bphoto").setAttribute("aria-pressed",String(mode!=="video"));$("bvideo").setAttribute("aria-pressed",String(mode==="video"))}
+  if(!ok&&was){evCapFor=null;stage.classList.remove("evvid");pillSync()}
   stage.classList.toggle("evcam",ok);beviBtn.classList.toggle("on",!!(ev&&ev.m));
   if(was&&!ok&&camOpen&&!(ev&&ev.m&&canContrib(ev.m,ME))){try{$("cclose").click()}catch(e){}toast(ev&&ev.m?whyNot(ev.m,ME):"The camera is closed.")}
 }
@@ -6833,7 +6873,7 @@ window.__evtest={ownRoll:function(){RCACHE={};return rollFrames(MEP).filter(func
   enter:function(n){var ev=evByName(n);if(ev)enterEvent(ev)},
   frames:function(n){var c=EVR[n];return c?c.fr.length:-1},
   shot:function(u){return addShot(u)},held:function(){return Object.keys(held).map(function(k){return held[k]})},rollsMine:function(){var s=state.strips.filter(function(x){return x.id==="friends"})[0];return s.frames.filter(function(f){return f.me}).map(function(f){return {evn:f.evn||null,t:f.t}})},
-  fxl:function(){return FX.map(function(f){return f.n})},lutok:function(){var L=LUTGL||lutInit();return !L.bad},lutcpu:function(){LUTGL={bad:1}},fxset:function(i,o){FX[i]=o},fx:function(cv,i,ph){var x=cv.getContext("2d");fxApply(x,cv.width,cv.height,ph?fxPh(FX[i]):FX[i]);return 1},
+  fxl:function(){return FX.map(function(f){return f.n})},arr:function(k){onArrive(arrive(Date.now(),k))},lutok:function(){var L=LUTGL||lutInit();return !L.bad},lutcpu:function(){LUTGL={bad:1}},fxset:function(i,o){FX[i]=o},fx:function(cv,i,ph){var x=cv.getContext("2d");fxApply(x,cv.width,cv.height,ph?fxPh(FX[i]):FX[i]);return 1},
   tick:evTick};
 
 EVENTS.sort(function(a,b){return evBase(b)-evBase(a)});
