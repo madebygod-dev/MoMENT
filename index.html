@@ -1379,7 +1379,7 @@ stage.addEventListener("pointerdown",function(e){
   if(!e.target.closest("#rx,#fmenu,#pmenu"))closeRx();
   if(searching){
     if(e.target.closest("#slot,#dock"))return;
-    rdrag={y:e.clientY,last:e.clientY,id:e.pointerId,moved:false};return;
+    rGlideStop();rdrag={y:e.clientY,last:e.clientY,id:e.pointerId,moved:false,s:[[e.timeStamp,e.clientY]]};return;
   }
   if(e.target.closest("button,#slot,#ftabs"))return;
   var wg=!!glideRaf;clearTimeout(peekTimer);stopGlide();rolling=false;drag={y:e.clientY,x:e.clientX,t0:e.timeStamp,mv:0,gl:wg,p:pull,s:[[e.timeStamp,e.clientY]]};stage.setPointerCapture(e.pointerId);
@@ -1387,7 +1387,7 @@ stage.addEventListener("pointerdown",function(e){
 stage.addEventListener("pointermove",function(e){
   if(rdrag){
     if(!rdrag.moved){if(Math.abs(e.clientY-rdrag.y)<6)return;rdrag.moved=true;rdrag.last=e.clientY;try{stage.setPointerCapture(rdrag.id)}catch(x){}return}
-    var dy=e.clientY-rdrag.last;rdrag.last=e.clientY;rDelta(dy);return;
+    var dy=e.clientY-rdrag.last;rdrag.last=e.clientY;var sm=rdrag.s;sm.push([e.timeStamp,e.clientY]);while(sm.length>2&&e.timeStamp-sm[0][0]>110)sm.shift();rDelta(dy);return;
   }
   if(!drag)return;drag.mv=Math.max(drag.mv,Math.abs(e.clientY-drag.y)+Math.abs(e.clientX-drag.x));pull=drag.p+(e.clientY-drag.y)*GAIN;apply(false);var sm=drag.s;sm.push([e.timeStamp,e.clientY]);while(sm.length>2&&e.timeStamp-sm[0][0]>110)sm.shift();
 });
@@ -1448,7 +1448,7 @@ function glide(v){
   })(last);
 }
 function end(){
-  if(rdrag){rdrag=null;rsnap();return}if(!drag)return;
+  if(rdrag){var rd=rdrag;rdrag=null;rsnap();var rs=rd.s||[],rv=0;if(rd.moved&&rs.length>1){var ra=rs[0],rb=rs[rs.length-1],rt=rb[0]-ra[0];if(rt>0&&performance.now()-rb[0]<120)rv=(rb[1]-ra[1])/rt*GAIN}if(!reduce&&Math.abs(rv)>.25)rGlide(Math.max(-6,Math.min(6,rv)));return}if(!drag)return;
   var sm=drag.s,v=0,tp=drag;drag=null;
   if(sm.length>1){var a=sm[0],b=sm[sm.length-1],dt=b[0]-a[0];if(dt>0&&performance.now()-b[0]<120)v=(b[1]-a[1])/dt*GAIN}
   if(reduce)v=0;
@@ -7134,10 +7134,21 @@ function layoutR(){
   var ms=Math.max(0,rnat-rmax);if(rscroll.scrollTop>ms)rscroll.scrollTop=ms;
   applyR(true);
 }
+/* the search / notifications list scrolls like the strip: a little more than your finger, and it keeps rolling when you let go */
+var RGL=0;
+function rGlideStop(){if(RGL){cancelAnimationFrame(RGL);RGL=0}}
+function rGlide(v){rGlideStop();var last=performance.now();
+  (function step(now){var dt=Math.min(32,now-last);last=now;
+    var ms=Math.max(0,rnat-rmax);if(!searching||ms<=0){RGL=0;return}
+    var t=rscroll.scrollTop-v*dt;v*=Math.pow(.9975,dt);
+    if(t<=0){t=0;v=0}else if(t>=ms){t=ms;v=0}
+    rscroll.scrollTop=t;
+    if(Math.abs(v)<.03){RGL=0;return}
+    RGL=requestAnimationFrame(step)})(last)}
 function rDelta(d){
   var ms=Math.max(0,rnat-rmax);
   if(rpull>=rmax-1){
-    if(ms>0)rscroll.scrollTop=Math.max(0,Math.min(ms,rscroll.scrollTop-d));
+    if(ms>0)rscroll.scrollTop=Math.max(0,Math.min(ms,rscroll.scrollTop-d*GAIN));
   }else rpull+=d;
   applyR(false);
 }
@@ -7207,7 +7218,7 @@ function openSearch(){
 }
 function closeSearch(){
   lmode=null;stage.classList.remove("lmode");lq.value="";
-  searching=false;rdrag=null;stage.classList.remove("searching");
+  searching=false;rdrag=null;rGlideStop();stage.classList.remove("searching");
   var bs=$("bsearch");bs.setAttribute("aria-expanded","false");bs.setAttribute("aria-label","Search");
   qEl.value="";qEl.blur();toastEl.style.opacity=0;
   rpull=PEEK;rollOut();applyR(true);
