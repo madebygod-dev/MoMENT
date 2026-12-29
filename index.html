@@ -1059,6 +1059,7 @@ html.dk #stage #tref.push,html.dk #stage #tref:active{box-shadow:inset 0 0 0 1px
 .stpi{aspect-ratio:3/4;width:100%;border:0;padding:0;background:#ccc center/cover no-repeat;cursor:pointer}
 .stlb{position:absolute;left:50%;top:calc(var(--sat) + 12px);height:34px;max-width:230px;transform:translateX(-50%);padding:0 16px;border-radius:17px;display:flex;align-items:center;font:500 13px "Jost","Futura",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
 .stin{position:absolute;right:12px;top:calc(var(--sat) + 10px);width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.stga{top:calc(var(--sat) + 54px)}
 .stin svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sxw{padding:4px 16px calc(var(--sab,0px) + 34px)}
 .sxw h3{font:600 12px "Jost",system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;opacity:.5;margin:22px 4px 10px}
@@ -5485,7 +5486,7 @@ function actEnd(m){m.ended=true;m.endedAt=srv();m.ls="archived";save()}
 function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function ih(t,c,h){var e=mk(t,c);e.innerHTML=h;return e}
 function svg(p,s){s=s||22;return'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
-var IC={  adduser:'<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.5-3.6 3.2-5.6 6.2-5.6s5.7 2 6.2 5.6M18 8v6M15 11h6"/>',cam:'<path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13.2" r="3.6"/>',flip:'<path d="M4 9a8 8 0 0114-3l2 2M20 15a8 8 0 01-14 3l-2-2M20 4v4h-4M4 20v-4h4"/>',
+var IC={  gallery:'<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',strips:'<rect x="6.5" y="2" width="11" height="20" rx="2"/><rect x="9" y="4.6" width="6" height="4.4" rx="1"/><rect x="9" y="10" width="6" height="4.4" rx="1"/><rect x="9" y="15.4" width="6" height="4.4" rx="1"/>',adduser:'<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.5-3.6 3.2-5.6 6.2-5.6s5.7 2 6.2 5.6M18 8v6M15 11h6"/>',cam:'<path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13.2" r="3.6"/>',flip:'<path d="M4 9a8 8 0 0114-3l2 2M20 15a8 8 0 01-14 3l-2-2M20 4v4h-4M4 20v-4h4"/>',
  dl:'<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/>',strip:'<rect x="7" y="2.5" width="10" height="19" rx="1.8"/><path d="M7 8.83h10M7 15.17h10"/>',tt:'<path d="M14 4v10.2a3.4 3.4 0 11-3.4-3.4M14 4c.3 2.3 1.9 3.9 4 4.1"/>',frame:'<rect x="3.5" y="5" width="17" height="14" rx="1.6"/><rect x="5.8" y="7.2" width="12.4" height="7" rx=".6"/>',up:'<path d="M12 15V4m0 0L8 8m4-4l4 4M5 14v5.5h14V14"/>',
  back:'<path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/>',chev:'<path d="M9 5l7 7-7 7"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>',
@@ -6754,7 +6755,10 @@ function stPhoto(f){var t=f.t;if(!STS.php[t])STS.php[t]=frameBlob(f).then(functi
 function stBgLoad(i){if(!STS.bgp[i])STS.bgp[i]=new Promise(function(res,rej){var im=new Image();im.onload=function(){STS.bgok[i]=im;res(im)};im.onerror=function(){delete STS.bgp[i];rej()};im.src=new URL("bg/"+STB[i].f,location.href).href});return STS.bgp[i]}
 function stThumb(i){if(!STS.thb[i]){var im=new Image();im.src=STB[i].t;STS.thb[i]=im}return STS.thb[i]}
 /* draws the strip (and text). bg=null makes a see-through layer for the live page; crop trims it to the strip and text */
-function stDraw(cv,bg,items,lay,wm,ink){
+function stNames(rec){var me=(MEP.h||""),l=[me];if(rec&&rec.sid){l=[];(rec.members||[]).forEach(function(m){if(m.status==="active"&&m.username)l.push(m.username)});var i=l.indexOf(me);if(i>0){l.splice(i,1);l.unshift(me)}if(!l.length)l=[me]}
+  return l.map(function(h){return"@"+h})}
+function stNameTxt(nm){nm=nm&&nm.length?nm:["@"+MEP.h];var t=nm.length===1?nm[0]:nm.slice(0,-1).join(", ")+" & "+nm[nm.length-1];return t+"\u2019s"}
+function stDraw(cv,bg,items,lay,wm,ink,nm){
   var W=1080,H=1920,g=stGeo(lay),c=bg?{x:0,y:0,w:W,h:H}:g.crop;cv.width=c.w;cv.height=c.h;
   var x=cv.getContext("2d");x.translate(-c.x,-c.y);
   if(bg)x.drawImage(bg,0,0,W,H);
@@ -6767,7 +6771,7 @@ function stDraw(cv,bg,items,lay,wm,ink){
     x.restore();
     x.save();stRR(x,s.x+.75,s.y+.75,s.w-1.5,s.h-1.5,g.r-.75);x.lineWidth=1.5;x.strokeStyle="rgba(0,0,0,.3)";x.stroke();x.restore()});
   x.fillStyle=ink;x.textAlign="center";x.textBaseline="middle";
-  x.font='400 37px -apple-system,"Helvetica Neue",Arial,sans-serif';x.fillText("@"+MEP.h+"\u2019s",W/2,g.hy);
+  var nt=stNameTxt(nm),fs=37;x.font='400 '+fs+'px -apple-system,"Helvetica Neue",Arial,sans-serif';while(fs>20&&x.measureText(nt).width>g.crop.w-40){fs-=1;x.font='400 '+fs+'px -apple-system,"Helvetica Neue",Arial,sans-serif'}x.fillText(nt,W/2,g.hy);
   if(wm&&wm.naturalWidth){var ww=612,wh=148,t=document.createElement("canvas");t.width=ww;t.height=wh;var tx=t.getContext("2d");tx.drawImage(wm,0,0,ww,wh);tx.globalCompositeOperation="source-in";tx.fillStyle=ink;tx.fillRect(0,0,ww,wh);x.drawImage(t,W/2-ww/2,g.wy)}
   else{x.font='800 128px "Archivo Black","Arial Black",Arial,sans-serif';x.fillText("MoMENT",W/2,g.wy+96)}
   return cv}
@@ -6775,8 +6779,8 @@ function stFit(){var el=STS.el;if(!el)return;var pv=el.querySelector(".stpv"),cv
 function stPaint(){
   var el=STS.el;if(!el)return;var cv=el.querySelector(".stcv"),lay=STS.lay,tok=++STS.tok,ink=stInk(STB[STS.bg].c);
   el.style.setProperty("--sti",ink);
-  Promise.all([stItems(lay),wmImg()]).then(function(r){if(tok!==STS.tok||!STS.el)return;STS.cur=r[0];STS.wmI=r[1];stDraw(cv,null,r[0],lay,r[1],ink);stFit()})}
-var stRaf=0;function stRedraw(){if(stRaf||!STS.el||!STS.cur)return;stRaf=requestAnimationFrame(function(){stRaf=0;if(!STS.el||!STS.cur)return;stDraw(STS.el.querySelector(".stcv"),null,STS.cur,STS.lay,STS.wmI,stInk(STB[STS.bg].c))})}
+  Promise.all([stItems(lay),wmImg()]).then(function(r){if(tok!==STS.tok||!STS.el)return;STS.cur=r[0];STS.wmI=r[1];stDraw(cv,null,r[0],lay,r[1],ink,stNames(STS.strip));stFit()})}
+var stRaf=0;function stRedraw(){if(stRaf||!STS.el||!STS.cur)return;stRaf=requestAnimationFrame(function(){stRaf=0;if(!STS.el||!STS.cur)return;stDraw(STS.el.querySelector(".stcv"),null,STS.cur,STS.lay,STS.wmI,stInk(STB[STS.bg].c),stNames(STS.strip))})}
 function stSetBg(i){
   var chg=STS.bg!==i;STS.bg=i;var el=STS.el;if(!el)return;if(chg&&STS.strip)stBgSave(i);var bgE=el.querySelector(".stbg");
   bgE.style.backgroundImage='url("'+STB[i].t+'")';
@@ -6822,7 +6826,7 @@ function stShare(){
   var need=sel.filter(function(t){return t==null}).length;if(need){toast(STS.strip&&STS.strip.sid?"Waiting for "+need+" more photo"+(need>1?"s":"")+".":(lay==="s1"?"Add a photo first.":"Add all "+sel.length+" photos first."));return}
   var cv=document.createElement("canvas");toast("Making your image\u2026");
   Promise.all([stItems(lay),wmImg(),stBgLoad(STS.bg)]).then(function(r){
-    stDraw(cv,r[2],r[0],lay,r[1],stInk(STB[STS.bg].c));
+    stDraw(cv,r[2],r[0],lay,r[1],stInk(STB[STS.bg].c),stNames(STS.strip));
     cv.toBlob(function(bl){if(bl)stShs(bl);else toast("Couldn\u2019t make the image.")},"image/jpeg",.95)},function(){toast("Couldn\u2019t load the background. Check your connection.")})}
 function closeStrip(now){var el=STS.el;if(!el)return;stSaveNow();clearInterval(STS.poll);STS.poll=0;STS.el=null;STS.tok++;if(now){el.remove();return}el.classList.remove("on");setTimeout(function(){el.remove()},260)}
 /* ====================== Strips home, saved strips, private camera photos and shared strips ====================== */
@@ -6846,7 +6850,8 @@ function stMyUid(){var r=upRec();return r?r.uid:null}
 function stMine(v){return v!=null&&(typeof v==="number"||!!v.c||(!!v.s&&v.u===stMyUid()))}
 var stSaveT=0;
 function stSave(){var r=STS.strip;if(!r||r.sid)return;r.u=Date.now();clearTimeout(stSaveT);stSaveT=setTimeout(stSaveNow,350)}
-function stSaveNow(){clearTimeout(stSaveT);stSaveT=0;var r=STS.strip;if(r&&!r.sid)stPut(r)}
+function stEmpty(r){return !["s3","s4","s1"].some(function(l){return (r.sel[l]||[]).some(function(v){return v!=null})})}
+function stSaveNow(){clearTimeout(stSaveT);stSaveT=0;var r=STS.strip;if(r&&!r.sid){if(stEmpty(r))stDelRec(r.id);else stPut(r)}}
 /* pictures of a strip: my own moments, private camera shots, or a friend's photo on a shared strip */
 function stImgFromBlob(b){return new Promise(function(res){var u=URL.createObjectURL(b),im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=u})}
 function stCamImg(id){var k="c:"+id;if(!STS.php[k])STS.php[k]=stPhGet(id).then(function(r){return r&&r.b?stImgFromBlob(r.b):null}).then(function(im){if(!im)delete STS.php[k];return im});return STS.php[k]}
@@ -6987,7 +6992,7 @@ function stThumb2(cv,rec){var lay=rec.lay,g=stGeo(lay),k=96/g.crop.h,W=Math.roun
   var bi=stThumb(rec.bg|0);
   function bgp(){try{x.drawImage(bi,g.crop.x/1080*bi.naturalWidth,g.crop.y/1920*bi.naturalHeight,g.crop.w/1080*bi.naturalWidth,g.crop.h/1920*bi.naturalHeight,0,0,cv.width,cv.height)}catch(e){}}
   if(bi.complete&&bi.naturalWidth)bgp();else bi.addEventListener("load",bgp,{once:true});
-  STH.q=(STH.q||Promise.resolve()).then(function(){return Promise.all([stItemsOf(rec,lay),wmImg()]).then(function(r){var lc=document.createElement("canvas");stDraw(lc,null,r[0],lay,r[1],stInk(B.c));bgp();x.drawImage(lc,0,0,cv.width,cv.height)})}).catch(function(){})}
+  STH.q=(STH.q||Promise.resolve()).then(function(){return Promise.all([stItemsOf(rec,lay),wmImg()]).then(function(r){var lc=document.createElement("canvas");stDraw(lc,null,r[0],lay,r[1],stInk(B.c),stNames(rec));bgp();x.drawImage(lc,0,0,cv.width,cv.height)})}).catch(function(){})}
 function stCard(rec,title,sub,onOpen,onDel){
   var row=mk("div","sxi"),cv=document.createElement("canvas");cv.className="sxt";var m=mk("div","sxm");m.appendChild(mk("b","",title));m.appendChild(mk("small","",sub));
   var k=ih("button","sxk",ico("trash",18));k.type="button";k.setAttribute("aria-label","Delete");k.onclick=function(e){e.stopPropagation();onDel()};
@@ -6998,7 +7003,7 @@ function stHubBuild(b,pg){
   var nr=mk("div","sxn");w.appendChild(nr);
   [["s3","3 photos",[[10,10],[10,10],[10,10]]],["s4","4 photos",[[8,8],[8,8],[8,8],[8,8]]],["s1","1 photo",[[22,20]]]].forEach(function(o){
     var bt=mk("button");bt.type="button";var ic=mk("i");ic.style.flexDirection=o[0]==="s1"?"row":"column";o[2].forEach(function(d){var q=document.createElement("b");q.style.width=d[0]+"px";q.style.height=d[1]+"px";ic.appendChild(q)});bt.appendChild(ic);bt.appendChild(mk("span","",o[1]));
-    bt.onclick=function(){var rec=stNew(o[0]);stPut(rec).then(function(){evCloseAll();setTimeout(function(){openStrip(rec)},60)})};nr.appendChild(bt)});
+    bt.onclick=function(){var rec=stNew(o[0]);evCloseAll();setTimeout(function(){openStrip(rec)},60)};nr.appendChild(bt)});
   var inv=STV.list.filter(function(s){return s.me_status==="invited"});
   if(inv.length){w.appendChild(mk("h3","","Invitations"));
     inv.forEach(function(s){var mm=s.members.filter(function(x){return x.uid===me})[0],by=mm&&s.members.filter(function(x){return x.uid===mm.invited_by})[0],row=mk("div","sxv"),im=document.createElement("img");im.alt="";im.src=by&&by.avatar_url?by.avatar_url:avOf(personOf(by?by.username:ME));
@@ -7021,7 +7026,8 @@ function stHubBuild(b,pg){
       evConfirm("Delete this strip?","It will be removed from this phone. Photos in your Roll aren\u2019t touched.","Delete",function(){
         ["s3","s4","s1"].forEach(function(l){(rec.sel[l]||[]).forEach(function(v){if(v&&v.c)stPhDel(v.c)})});
         stDelRec(rec.id).then(function(){STH.solo=STH.solo.filter(function(x){return x.id!==rec.id});if(STH.pg)STH.pg.render()})},true)}))})}
-function openStrips(){
+var stFromHub=0;
+function openStrips(){stFromHub=1;
   STS.own=stOwn();var cnt=0;
   var pg=evPush({title:"Strips",build:stHubBuild,tick:function(p){cnt++;if(cnt%7===0&&upRec())stvLoad(true).then(function(){if(evTop()===p&&stHubSig()!==STH.sig)p.render()})}});
   STH.pg=pg;pg.onClose=function(){if(STH.pg===pg)STH.pg=null};
@@ -7037,9 +7043,10 @@ function openStrip(rec){
   STS.strip=rec;STS.own=stOwn();STS.lay=rec.lay;STS.sel=rec.sel;STS.tr=rec.tr;STS.cur=null;STS.bg=rec.bg|0;STS.busy=0;STS.trT=0;STS.bgT=0;STS.trq={};
   if(rec.sid)rec._sig=stSig(rec);
   var el=mk("div");el.id="stp";STS.el=el;
-  var bgE=mk("div","stbg"),bk=ih("button","stbk stgl",ico("back",22)),sg=mk("div","stsg stgl"),th=mk("span","th"),lb=mk("div","stlb stgl"),inv=ih("button","stin stgl",ico("adduser",20)),pv=mk("div","stpv"),cv=document.createElement("canvas"),wh=mk("div","stwh"),go=ih("button","stgo stgl","<span>Save photo strip</span>");
-  bk.type="button";bk.setAttribute("aria-label","Back");bk.onclick=function(e){e.stopPropagation();closeStrip();setTimeout(openStrips,140)};
+  var bgE=mk("div","stbg"),bk=ih("button","stbk stgl",ico("back",22)),sg=mk("div","stsg stgl"),th=mk("span","th"),lb=mk("div","stlb stgl"),inv=ih("button","stin stgl",ico("adduser",20)),gal=ih("button","stin stga stgl",ico("gallery",20)),pv=mk("div","stpv"),cv=document.createElement("canvas"),wh=mk("div","stwh"),go=ih("button","stgo stgl","<span>Save photo strip</span>");
+  bk.type="button";bk.setAttribute("aria-label","Back");bk.onclick=function(e){e.stopPropagation();closeStrip();if(stFromHub)setTimeout(openStrips,140)};
   inv.type="button";inv.setAttribute("aria-label","Invite a friend");inv.onclick=function(e){e.stopPropagation();if(!upRec()){toast("Log in to invite friends.");return}if(STS.lay==="s1"){toast("Sharing works with the 3 or 4 photo strip.");return}stInvitePick()};
+  gal.type="button";gal.setAttribute("aria-label","Your strips");gal.onclick=function(e){e.stopPropagation();closeStrip();setTimeout(openStrips,140)};
   sg.appendChild(th);
   var LAYS=[["s3","3 photos"],["s4","4 photos"],["s1","1 photo"]];
   th.style.transform="translateX("+Math.max(0,LAYS.map(function(o){return o[0]}).indexOf(rec.lay))*100+"%)";
@@ -7082,13 +7089,13 @@ function openStrip(rec){
   function wheelTo(i){wh.style.scrollSnapType="none";wh.scrollLeft=items[N*2+i].offsetLeft+25-wh.clientWidth/2;void wh.offsetWidth;requestAnimationFrame(function(){wh.style.scrollSnapType="";tick()})}
   STS.wheelTo=wheelTo;
   ["pointerdown","pointermove","pointerup","touchstart","wheel","click"].forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
-  [bgE,bk,sg,lb,inv,pv,wh,go].forEach(function(n){el.appendChild(n)});stage.appendChild(el);
+  [bgE,bk,sg,lb,inv,gal,pv,wh,go].forEach(function(n){el.appendChild(n)});stage.appendChild(el);
   stSetBg(STS.bg);stLabel();
   requestAnimationFrame(function(){wh.scrollLeft=items[N*2+STS.bg].offsetLeft+25-wh.clientWidth/2;tick();stFit();el.classList.add("on")});
   clearInterval(STS.poll);STS.poll=0;
   if(rec.sid){STS.poll=setInterval(function(){if(!STS.el||!STS.strip||!STS.strip.sid)return;stvLoad(true).then(stvRefreshEditor)},6000);stvLoad(true).then(stvRefreshEditor)}
   window.addEventListener("resize",stFit)}
-(function(){var b=mk("button");b.id="stpb";b.type="button";b.setAttribute("aria-label","Strips");b.innerHTML=ico("strip",22);b.onclick=function(e){e.stopPropagation();openStrips()};stage.appendChild(b)})();
+(function(){var b=mk("button");b.id="stpb";b.type="button";b.setAttribute("aria-label","Strips");b.innerHTML=ico("strips",24);b.onclick=function(e){e.stopPropagation();stFromHub=0;openStrip()};stage.appendChild(b)})();
 
 
 /* ====================== sign up / log in (prototype, local only) ====================== */
@@ -8108,7 +8115,7 @@ function updateNotif(){
     var P=(n.h===ME?MEP:personOf(n.h)),li=el("li"),row=el("button");row.className="nrow";row.type="button";
     var av=el("span");av.className="nav";var im=el("img");im.alt="";im.src=avOf(P);av.appendChild(im);
     var ty=el("span");ty.className="ntype";ty.innerHTML=n.type==="react"?'<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.8 6.4 4.8c2 0 3.7 1.1 5.6 3.2 1.9-2.1 3.6-3.2 5.6-3.2 3.4 0 5.5 3.5 4 6.9C19.5 16.4 12 21 12 21z"/></svg>':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C5 7.6 8.4 5.6 12 5.6s7 2 9.5 6.4C19 16.4 15.6 18.4 12 18.4S5 16.4 2.5 12z"/></svg>';av.appendChild(ty);
-    if(n.type==="ev")ty.innerHTML=ico("cal",12);else if(n.type==="st")ty.innerHTML=ico("strip",12);
+    if(n.type==="ev")ty.innerHTML=ico("cal",12);else if(n.type==="st")ty.innerHTML=ico("strips",12);
     var tx=el("span");tx.className="ntx";if(n.type==="ev"&&n.h===ME){var wb=el("b");wb.innerHTML='<span class="wm" role="img" aria-label="MoMENT"></span>';tx.appendChild(wb)}else tx.appendChild(el("b","@"+P.h));
     if(n.type==="ev"){tx.appendChild(document.createTextNode(" "+(n.msg.indexOf("%")>-1?n.msg.replace("%","\u201c"+n.ev+"\u201d"):n.msg+" \u201c"+n.ev+"\u201d")))}
     else if(n.type==="st")tx.appendChild(document.createTextNode(" "+n.msg));
