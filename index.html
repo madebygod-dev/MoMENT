@@ -1495,7 +1495,7 @@ noCam();
 /* ---------- camera section ---------- */
 /* the phone's volume buttons (and the Camera Control button) take the picture / start+stop the video; the iPhone app tells us through window.__momentShutter */
 function camKeys(on){try{var C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.CameraKeys;if(P&&P.setActive)P.setActive({active:!!on})}catch(e){}}
-window.__momentShutter=function(){if(!camOpen||pv||camBusy&&!rec)return false;try{snap()}catch(e){return false}return true};
+window.__momentShutter=function(){if(!camOpen||pv||camBusy&&!rec)return false;if(cam.classList.contains("vid")&&!rec&&(!camStream||!cfg.videoWidth||!window.MediaRecorder))return false;try{snap()}catch(e){return false}return true};
 var camzT=0,cam=$("cam"),cbg=$("cbg"),cfg=$("cfg"),crect=$("crect"),chead=$("chead"),camStream=null,camFacing="environment",camOpen=false,camBusy=false,camClockT=0,camGen=0,camLast=0,camR={l:8,t:0,w:0,h:0},camZi=0,camZd=1,camUW=null,camMain=null,camUseUW=false,camHWz=false,ZSTEP=[1,.5,2,4],ZTXT=["1\u00d7","0.5\u00d7","2\u00d7","4\u00d7"];
 cam.classList.add("clear");
 var pLab=$("bphoto").getAttribute("aria-label"),vLab=$("bvideo").getAttribute("aria-label"),sLab=$("shutter").getAttribute("aria-label");
