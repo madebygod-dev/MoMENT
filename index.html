@@ -1060,9 +1060,9 @@ html.dk #stage #tref.push,html.dk #stage #tref:active{box-shadow:inset 0 0 0 1px
 .stlb{position:absolute;left:50%;top:calc(var(--sat) + 12px);height:34px;max-width:230px;transform:translateX(-50%);padding:0 16px;border-radius:17px;display:flex;align-items:center;font:500 13px "Jost","Futura",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
 .stin{position:absolute;right:12px;top:calc(var(--sat) + 10px);width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
 #stage.stcap #slit,#stage.stcap #chead{display:none}
-#stcov{position:absolute;inset:0;z-index:39;background:#0b0b0c}
+#stcov{position:absolute;inset:0;z-index:60;background:#0b0b0c;opacity:0;transition:opacity .22s ease;pointer-events:auto}
 #stage.stcap>*:not(#cam):not(#stcov){visibility:hidden!important}
-#stage.stcap *{transition:none!important;animation:none!important}
+#stage.stcap *:not(#stcov){transition:none!important;animation:none!important}
 #stage.stcap #mpill{display:none}
 .stga{top:calc(var(--sat) + 54px)}
 .stin svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -2123,7 +2123,7 @@ function openCam(){camEV=0;evOff();
   startCam();clearTimeout(openCam.t);openCam.t=setTimeout(function(){if(camOpen)stage.classList.add("camsettled")},800);
 }
 function closeCam(){
-  if(!camOpen)return;if(stCap)stCapEnd();cdCancel();closeTimerMenu();evOff();clearTimeout(openCam.t);stage.classList.remove("camsettled");if(pv)pvClose();if(rec)stopRec(false);camOpen=false;camKeys(false);stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");var bp=$("bphoto");bp.setAttribute("aria-label",pLab);bp.setAttribute("aria-pressed",mode==="photo"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");lvStop();
+  if(!camOpen)return;if(stCap){stCapEnd();return}cdCancel();closeTimerMenu();evOff();clearTimeout(openCam.t);stage.classList.remove("camsettled");if(pv)pvClose();if(rec)stopRec(false);camOpen=false;camKeys(false);stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");var bp=$("bphoto");bp.setAttribute("aria-label",pLab);bp.setAttribute("aria-pressed",mode==="photo"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");lvStop();
   clearInterval(camClockT);var g=camGen;clearTimeout(camzT);camzT=setTimeout(function(){if(!camOpen)stage.classList.remove("camz")},720);setTimeout(function(){if(!camOpen&&g===camGen)stopCam()},700);
 }
 function flipCam(){if(rec||pv)return;evOff();camFacing=camFacing==="environment"?"user":"environment";camZset(0,true);startCam()}
@@ -2180,7 +2180,7 @@ function camShoot0(){
     full=fc.toDataURL("image/jpeg",.9);
   }else{url=demo(Math.random()*360|0);full=url}
   var f=$("cflash");f.style.transition="none";f.style.opacity=.85;requestAnimationFrame(function(){f.style.transition="opacity .4s";f.style.opacity=0});
-  if(stCap){var cp=stCap;stCap=null;cp.fin=1;stCap=cp;var sdone=cp.done;stCapEnd();closeCam();fetch(url).then(function(r){return r.blob()}).then(function(b){sdone(b)});return}
+  if(stCap){var sdone=stCap.done;stCapEnd();fetch(url).then(function(r){return r.blob()}).then(function(b){sdone(b)});return}
   pvShow({kind:"photo",crop:url,full:full,vert:camVert});
 }
 /* ---- preview after a shot: 0 white page with framed picture, 1 full picture + frame, 2 clean picture. Top button = add to moments, right button = save to phone ---- */
@@ -2503,7 +2503,7 @@ cam.addEventListener("pointermove",function(e){
 function camMode(){return evCapOn()?evCap:cmode}
 function pillSync(){var p=$("mpill");if(!p)return;var v=camMode()==="video";p.setAttribute("data-m",v?"video":"photo");p.setAttribute("aria-label",v?"Video mode. Tap for photo":"Photo mode. Tap for video");stage.classList.toggle("cvid",v)}
 function camSetMode(m){
-  if(!camOpen||rec||pv||cdOn)return;
+  if(!camOpen||rec||pv||cdOn)return;if(stCap&&m!=="photo")return;
   var was=camMode();
   if(evCapOn())evSetCap(m);else cmode=m;
   pillSync();
@@ -6995,18 +6995,24 @@ function stShareFlow(P){var rec=STS.strip,r=upRec();if(!rec||!P)return;if(!r){to
 /* ---- camera for strips (photos taken here are private to the strip) ---- */
 /* the strip's camera is the app's own camera (filters, timer, flash, zoom): the shot goes into the strip, never to the feed */
 var stCap=null;
-function stCapEnd(){var c=stCap;if(!c)return;stCap=null;if(c.cov&&c.cov.parentNode)c.cov.remove();stage.classList.remove("stcap");cmode=c.prev;var el=STS.el;if(el){el.style.visibility="";try{stFit()}catch(e){}}
-  if(c.roll){var tb=0,wb=setInterval(function(){if((!rollBusy&&!camOpen)||++tb>30){clearInterval(wb);if(!eventView)enterRoll(MEP)}},100)}}
+/* a dark curtain that fades in and out, so the strip and the camera melt into each other */
+function stCurtain(on,cb){var c=document.getElementById("stcov");
+  if(on){if(!c){c=document.createElement("div");c.id="stcov";stage.appendChild(c);c.getBoundingClientRect()}c.style.opacity="1";setTimeout(function(){if(cb)cb()},240)}
+  else if(c){c.style.opacity="0";setTimeout(function(){if(c.parentNode&&c.style.opacity==="0")c.remove()},340)}}
+function stCapEnd(){var c=stCap;if(!c)return;stCap=null;
+  stCurtain(true,function(){stage.classList.remove("stcap");cmode=c.prev;var el=STS.el;if(el){el.style.visibility="";try{stFit()}catch(e){}}
+    if(camOpen)closeCam();
+    if(c.roll){var tb=0,wb=setInterval(function(){if((!rollBusy&&!camOpen)||++tb>30){clearInterval(wb);if(!eventView)enterRoll(MEP)}},100)}
+    setTimeout(function(){stCurtain(false)},200)})}
 function stCamera(done){
   if(stCap)return;
   stCap={done:done,prev:cmode};
-  /* straight to the camera: a dark cover and no slide, so the feed never shows while the profile steps out behind it */
-  var cov=document.createElement("div");cov.id="stcov";stage.appendChild(cov);stCap.cov=cov;
-  stage.classList.add("stcap");cmode="photo";evCloseAll();
-  var el=STS.el;if(el)el.style.visibility="hidden";
-  function go(){if(!stCap)return;if(camOpen){startCam();pillSync();cam.classList.remove("vid")}else openCam();setTimeout(function(){if(cov.parentNode)cov.remove()},800)}
-  /* the camera belongs to the main screen: step out of my profile first, and come back to it afterwards */
-  if(eventView&&eventView.roll){stCap.roll=1;exitRoll();var tr=0,wt=setInterval(function(){if(!eventView||++tr>25){clearInterval(wt);go()}},80)}else go()}
+  stCurtain(true,function(){
+    if(!stCap)return;stage.classList.add("stcap");cmode="photo";evCloseAll();
+    var el=STS.el;if(el)el.style.visibility="hidden";
+    function go(){if(!stCap)return;if(camOpen){startCam();pillSync();cam.classList.remove("vid")}else openCam();setTimeout(function(){if(stCap)stCurtain(false)},450)}
+    /* the camera belongs to the main screen: step out of my profile first (behind the curtain), and come back to it afterwards */
+    if(eventView&&eventView.roll){stCap.roll=1;exitRoll();var tr=0,wt=setInterval(function(){if(!eventView||++tr>25){clearInterval(wt);go()}},80)}else go()})}
 /* ---- the Strips home ---- */
 var STH={solo:[],pg:null,q:null,sig:""};
 function stHubSig(){return JSON.stringify([STV.list.map(function(s){return s.id+s.updated_at+s.me_status}),STH.solo.map(function(s){return s.id+s.u})])}
