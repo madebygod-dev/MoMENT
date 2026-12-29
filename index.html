@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Moment is a camera-only photo app prototype with a film strip look. You shoot a photo and it joins a photo booth strip, which you pull down out of a slot at the top of the screen. Tabs for Worldwide, Friends and Events float at the bottom in frosted glass, like iOS. Similar to BeReal or Locket, with no uploads allowed. A video mode fades to black and plays short clips. A search icon opens a search bar to find people, friends or events; tap View on an event to open its own strip, and the title becomes the event name; matches come out of the slot as a straight-edged frosted glossy glass strip of framed cover photos with moment counts, floating over what you were viewing.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<script>(function(){try{var t=localStorage.getItem("moment-theme")||"system",d=t==="dark"||(t==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.classList.add("dk")}catch(e){}})()</script>
+<script>(function(){try{var d=localStorage.getItem("moment-theme")==="dark";if(d)document.documentElement.classList.add("dk")}catch(e){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -6174,17 +6174,16 @@ oss:{t:"Open Source Software Notices",s:[
 /* ====================== settings ====================== */
 function SET(){var s=state.set=state.set||{};s.nt=s.nt||{react:true,add:true,ev:true};if(s.priv==null)s.priv=false;return s}
 /* ---- light / dark appearance: Settings > Appearance (System follows the phone) ---- */
-function themePref(){try{return localStorage.getItem("moment-theme")||"system"}catch(e){return"system"}}
+function themePref(){try{return localStorage.getItem("moment-theme")==="dark"?"dark":"light"}catch(e){return"light"}}
 function isDark(){return document.documentElement.classList.contains("dk")}
-function applyTheme(){var t=themePref(),d=t==="dark"||(t==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+function applyTheme(){var d=themePref()==="dark";
   document.documentElement.classList.toggle("dk",d);
   try{var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m)}m.content=d?"#000000":"#ffffff"}catch(e){}
   try{apply(false)}catch(e){}}
 function setTheme(v){try{localStorage.setItem("moment-theme",v)}catch(e){}applyTheme()}
-try{var MQD=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(MQD){var onq=function(){if(themePref()==="system")applyTheme()};MQD.addEventListener?MQD.addEventListener("change",onq):MQD.addListener(onq)}}catch(e){}
 function pgAppearance(){
   evPush({title:"Appearance",build:function(b){var w=mk("div","stw");b.appendChild(w);var c=mk("div","stc"),rows=[];
-    [["system","System","Matches your phone"],["light","Light",""],["dark","Dark",""]].forEach(function(o){
+    [["light","Light",""],["dark","Dark",""]].forEach(function(o){
       var r=stRow(o[0]==="dark"?"moon":"gear",o[1],{noChev:1,sub:o[2]||null,right:themePref()===o[0]?"\u2713":"",fn:function(){setTheme(o[0]);rows.forEach(function(x){var e=x.querySelector("em");if(e)e.textContent=x._v===o[0]?"\u2713":""})}});
       r._v=o[0];if(!r.querySelector("em")){var em=mk("em","","");r.appendChild(em)}rows.push(r);c.appendChild(r)});
     w.appendChild(c)}})
