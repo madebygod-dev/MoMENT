@@ -272,6 +272,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .light #navtab i{background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.25),rgba(0,0,0,0))}
 .light #navtab button{color:var(--ink);filter:none}
 .light #navtab button:active{background:rgba(0,0,0,.08)}
+#avz{position:absolute;left:0;top:0;right:0;bottom:0;z-index:40;display:none;opacity:0;background:rgba(246,246,244,.45);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);transition:opacity .3s ease;touch-action:none;cursor:pointer}
+#avz.on{opacity:1}
+#avz .avzi{position:absolute;left:50%;top:46%;width:min(82vw,360px);height:min(82vw,360px);margin:calc(min(82vw,360px)/-2) 0 0 calc(min(82vw,360px)/-2);border-radius:50%;background:#ddd center/cover no-repeat;box-shadow:0 0 0 4px #fff,0 0 0 5.5px var(--rb),0 18px 60px rgba(0,0,0,.35)}
+html.dk #avz{background:rgba(0,0,0,.5)}
+html.dk #avz .avzi{background-color:#111;box-shadow:0 0 0 4px #000,0 0 0 5.5px var(--rb),0 18px 60px rgba(0,0,0,.6)}
 #stage{--sx:0px}
 #stage.searching{--sx:52px}
 #slot{transition:background .5s,height .3s ease}
@@ -2536,7 +2541,37 @@ function setMode(m){
   pull=0;render();var sp=savedPull[m+"|"+state.cur]||0;pull=sp>=40?Math.min(sp,maxPull()):0;apply(false);updateNew();
   try{parent.postMessage({momentMode:m},"*")}catch(e){}
 }
-$("bprofile").onclick=function(e){e.stopPropagation();if(lpFired){lpFired=false;return}if(eventView&&eventView.roll)return;enterRoll(MEP)};
+
+/* ---- profile picture viewer: tap the big picture on a Roll page; it grows out of the picture over a blurred page. Tap anywhere or swipe down to close ---- */
+var avzEl=null,avzOn=false,avzT0=0,avzY=null;
+function avzClose(){
+  if(!avzEl||!avzOn)return;avzOn=false;
+  var im=avzEl.firstChild,bp=$("bprofile").getBoundingClientRect(),ir=im.getBoundingClientRect();
+  avzEl.classList.remove("on");
+  if(!reduce&&ir.width){var k=bp.width/ir.width,dx=(bp.left+bp.width/2)-(ir.left+ir.width/2),dy=(bp.top+bp.height/2)-(ir.top+ir.height/2);im.style.transition="transform .34s cubic-bezier(.4,0,.2,1)";im.style.transform="translate("+dx+"px,"+dy+"px) scale("+k+")"}
+  setTimeout(function(){if(!avzOn&&avzEl)avzEl.style.display="none"},reduce?20:360);
+}
+function openAvz(){
+  if(editing||avzOn||!eventView||!eventView.roll)return;
+  var bpEl=$("bprofile"),m=/^url\(\s*["']?(.*?)["']?\s*\)$/.exec(bpEl.style.backgroundImage||getComputedStyle(bpEl).backgroundImage||"");
+  if(!m||!m[1])return;
+  if(!avzEl){
+    avzEl=el("div");avzEl.id="avz";avzEl.setAttribute("role","dialog");avzEl.setAttribute("aria-label","Profile picture");
+    var im=el("div");im.className="avzi";avzEl.appendChild(im);
+    avzEl.addEventListener("pointerdown",function(e){e.stopPropagation();avzY=e.clientY;avzT0=Date.now()});
+    avzEl.addEventListener("pointerup",function(e){e.stopPropagation();var d=avzY==null?0:e.clientY-avzY;avzY=null;if(Date.now()-avzT0>350&&Math.abs(d)<8)return;avzClose()});
+    avzEl.addEventListener("click",function(e){e.stopPropagation()});
+    stage.appendChild(avzEl);
+    document.addEventListener("keydown",function(e){if(e.key==="Escape")avzClose()});
+  }
+  var im2=avzEl.firstChild;im2.style.backgroundImage='url("'+m[1]+'")';
+  avzEl.style.display="block";im2.style.transition="none";im2.style.transform="none";
+  var bp=bpEl.getBoundingClientRect(),ir=im2.getBoundingClientRect();
+  if(!reduce&&ir.width){var k=bp.width/ir.width,dx=(bp.left+bp.width/2)-(ir.left+ir.width/2),dy=(bp.top+bp.height/2)-(ir.top+ir.height/2);im2.style.transform="translate("+dx+"px,"+dy+"px) scale("+k+")"}
+  void avzEl.offsetWidth;avzOn=true;avzEl.classList.add("on");
+  im2.style.transition=reduce?"none":"transform .42s cubic-bezier(.2,.9,.25,1)";im2.style.transform="none";
+}
+$("bprofile").onclick=function(e){e.stopPropagation();if(lpFired){lpFired=false;return}if(eventView&&eventView.roll){openAvz();return}enterRoll(MEP)};
 $("bphoto").onclick=function(){if(camOpen){if(pv)pvClose();else timerToggle()}};
 $("bvideo").onclick=function(){if(camOpen){if(pv)pvSave();else if(!rec){var bv=$("bvideo");if(bv.animate)try{bv.animate([{transform:"rotate(0)"},{transform:"rotate(180deg)"}],{duration:420,easing:"cubic-bezier(.3,.8,.3,1)"})}catch(e){}flipCam()}return}};
 var PEOPLE=[
