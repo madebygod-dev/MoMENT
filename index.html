@@ -1060,6 +1060,9 @@ html.dk #stage #tref.push,html.dk #stage #tref:active{box-shadow:inset 0 0 0 1px
 .stlb{position:absolute;left:50%;top:calc(var(--sat) + 12px);height:34px;max-width:230px;transform:translateX(-50%);padding:0 16px;border-radius:17px;display:flex;align-items:center;font:500 13px "Jost","Futura",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
 .stin{position:absolute;right:12px;top:calc(var(--sat) + 10px);width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
 #stage.stcap #slit,#stage.stcap #chead{display:none}
+#stcov{position:absolute;inset:0;z-index:39;background:#0b0b0c}
+#stage.stcap>*:not(#cam):not(#stcov){visibility:hidden!important}
+#stage.stcap *{transition:none!important;animation:none!important}
 #stage.stcap #mpill{display:none}
 .stga{top:calc(var(--sat) + 54px)}
 .stin svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -6992,16 +6995,18 @@ function stShareFlow(P){var rec=STS.strip,r=upRec();if(!rec||!P)return;if(!r){to
 /* ---- camera for strips (photos taken here are private to the strip) ---- */
 /* the strip's camera is the app's own camera (filters, timer, flash, zoom): the shot goes into the strip, never to the feed */
 var stCap=null;
-function stCapEnd(){var c=stCap;if(!c)return;stCap=null;stage.classList.remove("stcap");cmode=c.prev;var el=STS.el;if(el){el.style.visibility="";try{stFit()}catch(e){}}
+function stCapEnd(){var c=stCap;if(!c)return;stCap=null;if(c.cov&&c.cov.parentNode)c.cov.remove();stage.classList.remove("stcap");cmode=c.prev;var el=STS.el;if(el){el.style.visibility="";try{stFit()}catch(e){}}
   if(c.roll){var tb=0,wb=setInterval(function(){if((!rollBusy&&!camOpen)||++tb>30){clearInterval(wb);if(!eventView)enterRoll(MEP)}},100)}}
 function stCamera(done){
   if(stCap)return;
-  stCap={done:done,prev:cmode};evCloseAll();
+  stCap={done:done,prev:cmode};
+  /* straight to the camera: a dark cover and no slide, so the feed never shows while the profile steps out behind it */
+  var cov=document.createElement("div");cov.id="stcov";stage.appendChild(cov);stCap.cov=cov;
+  stage.classList.add("stcap");cmode="photo";evCloseAll();
   var el=STS.el;if(el)el.style.visibility="hidden";
-  stage.classList.add("stcap");cmode="photo";
-  function go(){if(!stCap)return;if(camOpen){startCam();pillSync();cam.classList.remove("vid")}else openCam()}
+  function go(){if(!stCap)return;if(camOpen){startCam();pillSync();cam.classList.remove("vid")}else openCam();setTimeout(function(){if(cov.parentNode)cov.remove()},800)}
   /* the camera belongs to the main screen: step out of my profile first, and come back to it afterwards */
-  if(eventView&&eventView.roll){stCap.roll=1;exitRoll();var tr=0,wt=setInterval(function(){if(!rollBusy||++tr>25){clearInterval(wt);go()}},80)}else go()}
+  if(eventView&&eventView.roll){stCap.roll=1;exitRoll();var tr=0,wt=setInterval(function(){if(!eventView||++tr>25){clearInterval(wt);go()}},80)}else go()}
 /* ---- the Strips home ---- */
 var STH={solo:[],pg:null,q:null,sig:""};
 function stHubSig(){return JSON.stringify([STV.list.map(function(s){return s.id+s.updated_at+s.me_status}),STH.solo.map(function(s){return s.id+s.u})])}
