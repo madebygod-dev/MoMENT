@@ -1177,7 +1177,7 @@ function buildBadge(f,key){
   var idx=[0,1,2,3,4].filter(function(i){return c[i]>0}).sort(function(x,y){return ((y===mine)-(x===mine))||(c[y]-c[x])||(x-y)}).slice(0,5);
   if(!idx.length)return null;
   var b=el("div");b.className="rxb";
-  idx.forEach(function(i){var s=el("span");s.className="rxc";var ic=el("i");ic.className="ri ri"+i+(i===mine?" on":"");s.appendChild(ic);s.appendChild(el("b",String(c[i])));b.appendChild(s)});
+  idx.forEach(function(i){var s=el("span");s.className="rxc";s.dataset.i=i;var ic=el("i");ic.className="ri ri"+i+(i===mine?" on":"");s.appendChild(ic);s.appendChild(el("b",String(c[i])));b.appendChild(s)});
   return b;
 }
 function refreshBadge(d){
@@ -1360,6 +1360,7 @@ function tapAt(x,y){
   for(var g=0;g<frs.length;g++){if(!frs[g]._gd)continue;var gts=frs[g].querySelectorAll(".gt[data-i]");for(var gq=0;gq<gts.length;gq++){var gr2=gts[gq].getBoundingClientRect();if(x>=gr2.left&&x<=gr2.right&&y>=gr2.top&&y<=gr2.bottom){var ix=+gts[gq].dataset.i;var rf0=rollFrames(eventView.P),f0=rf0[ix],num0=f0?rnum(f0,rkey(f0)):ix+1;enterSub({n:"MoMENT "+num0,month:1,frames:rf0,at:ix});return}}}
   for(var m=0;m<frs.length;m++){if(frs[m]._mo){var mr=frs[m].querySelector(".mob").getBoundingClientRect();if(x>=mr.left&&x<=mr.right&&y>=mr.top&&y<=mr.bottom){enterSub({n:"month:"+frs[m]._mo.key,ttl:frs[m]._mo.name+" "+frs[m]._mo.year,month:1,frames:frs[m]._mo.frames});return}}}
   for(var q0=0;q0<frs.length;q0++){var eb0=frs[q0].querySelector(".evin");if(!eb0)continue;var er=eb0.getBoundingClientRect();if(x>=er.left-6&&x<=er.right+8&&y>=er.top-8&&y<=er.bottom+10){eb0.click();return}}
+  for(var rq=0;rq<frs.length;rq++){var rcs=frs[rq].querySelectorAll(".rxb .rxc");for(var rj=0;rj<rcs.length;rj++){var rr=rcs[rj].getBoundingClientRect();if(x>=rr.left-8&&x<=rr.right+8&&y>=rr.top-11&&y<=rr.bottom+11){openRxList(frs[rq],+rcs[rj].dataset.i,parseInt(rcs[rj].textContent,10)||0);return}}}
   for(var q=0;q<frs.length;q++){var us=frs[q].querySelector(".u");if(!us)continue;var ur=us.getBoundingClientRect();
     if(x>=ur.left-8&&x<=ur.right+14&&y>=ur.top-8&&y<=ur.bottom+10){var hh=(us.firstChild?us.firstChild.textContent:us.textContent).slice(1);enterRoll(hh==="you"||hh===MEP.h?MEP:personOf(hh));return}}
   for(var i=0;i<frs.length;i++){var fr=frs[i];if(!fr.dataset.key)continue;var r=fr.querySelector(".iw").getBoundingClientRect();
@@ -7428,11 +7429,14 @@ function closeSearch(){
 
 /* ---- Viewers / Rolls lists: a strip out of the dispenser, with search ---- */
 var lmode=null,lq=$("lq");
-function lTarget(P){if(P.me){var r=upRec();return r?r.uid:null}return P.real?P.uid:null}
+function lTarget(P){if(!P)return null;if(P.me){var r=upRec();return r?r.uid:null}return P.real?P.uid:null}
 function lLoad(kind,P){
   var uid=lTarget(P),L=lmode;
+  if(kind==="rx"){
+    if(!L.rid){var mn=L.mine===L.rx,ps=DEMO?PEOPLE.slice(0,Math.max(0,L.n-(mn?1:0))):[];L.rows=(mn?[{P:MEP,t:0}]:[]).concat(ps.map(function(x){return {P:x,t:0}}));L.busy=0;updateSearch();return}
+    uid=1}
   if(!uid){var ps=DEMO?(kind==="vi"?PEOPLE.slice(0,9):DEMOS.concat(PEOPLE.slice(9,14))):[];L.rows=ps.filter(function(x){return x.h!==P.h}).map(function(x){return {P:x,t:0}});L.busy=0;updateSearch();return}
-  soCall("/rest/v1/rpc/"+(kind==="vi"?"roll_viewers":"roll_rolls"),{method:"POST",body:{target:uid}}).then(function(r){
+  soCall("/rest/v1/rpc/"+(kind==="rx"?"reaction_people":kind==="vi"?"roll_viewers":"roll_rolls"),{method:"POST",body:kind==="rx"?{p_id:L.rid,p_rx:L.rx}:{target:uid}}).then(function(r){
     if(lmode!==L)return;L.busy=0;
     if(!r.ok||!r.j||!r.j.map){L.err=r.status===401?"You\u2019re signed out. Log in again.":r.status===0?"No connection. Try again in a moment.":"Couldn\u2019t load this list."+(r.status?" (error "+r.status+")":"");updateSearch();return}
     var me=upRec();
@@ -7443,13 +7447,13 @@ function lLoad(kind,P){
       return {P:P2,t:Date.parse(row.since)||0}}).filter(Boolean);
     save();updateSearch()})}
 function updateList(){
-  var L=lmode,typed=lq.value.trim(),raw=typed.toLowerCase().replace(/^@/,""),label=L.kind==="vi"?"Viewers":"Rolls";
+  var L=lmode,typed=lq.value.trim(),raw=typed.toLowerCase().replace(/^@/,""),label=L.kind==="rx"?RXN[L.rx]:L.kind==="vi"?"Viewers":"Rolls";
   rl.textContent="";rem.textContent="";
   if(!L.rows){rcount.textContent=label;rem.textContent=L.err||"Loading\u2026";rhx.style.display="none";layoutR();return}
   var all=L.rows,items=all.filter(function(o){var x=o.P;return !raw||x.n.toLowerCase().indexOf(raw)>-1||(x.h&&x.h.indexOf(raw)>-1)});
   if(!items.length){
-    rcount.textContent=typed?"No "+label.toLowerCase()+" match \u201c"+typed+"\u201d":(L.kind==="vi"?"No viewers yet":"No Rolls added yet");
-    rem.textContent=typed?"Check the spelling or try fewer letters.":(L.kind==="vi"?"People who add this Roll show up here.":"Rolls added by this person show up here.");rhx.style.display="none";
+    rcount.textContent=typed?"No people match \u201c"+typed+"\u201d":(L.kind==="rx"?"No "+label+" reactions yet":L.kind==="vi"?"No viewers yet":"No Rolls added yet");
+    rem.textContent=typed?"Check the spelling or try fewer letters.":(L.kind==="rx"?"People who react this way show up here.":L.kind==="vi"?"People who add this Roll show up here.":"Rolls added by this person show up here.");rhx.style.display="none";
   }else{
     rhx.style.display="";rcount.textContent=raw?items.length+(items.length===1?" result":" results"):label+" \u00b7 "+all.length;
     items.forEach(function(o,i){var x=o.P,li=el("li"),ed=el("div");ed.className="edge";
@@ -7462,6 +7466,14 @@ function updateList(){
       li.appendChild(ed);li.appendChild(row);rl.appendChild(li)})}
   layoutR();
 }
+function openRxList(fr,i,shown){
+  if(rollBusy||editing||!fr||!fr._f)return;closeRx();
+  var f=fr._f,rid=fRid(f),n=shown||1;
+  if(lmode&&lmode.kind==="rx"&&lmode.rid===rid&&lmode.rx===i&&searching){closeSearch();return}
+  lmode={kind:"rx",P:null,rid:rid,rx:i,n:n||1,mine:rxMine(f,fr.dataset.key),rows:null,busy:1,err:""};
+  stage.classList.add("lmode");lq.value="";lq.placeholder="Search people";
+  if(!searching)openSearch();else{rpull=rmax;updateSearch();applyR(true)}
+  lLoad("rx",null)}
 function openList(P,kind){
   if(rollBusy||editing||!eventView||!eventView.roll)return;
   if(searching&&lmode&&lmode.kind===kind&&lmode.P===P){closeSearch();return}
