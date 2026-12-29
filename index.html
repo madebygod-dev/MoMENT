@@ -6729,7 +6729,7 @@ function soPull(){var r=upRec();if(!r)return;
     soCall("/rest/v1/profiles?select=id,username,display_name,is_private&id=in.("+miss.join(",")+")",{}).then(function(y){
       if(y.ok&&y.j&&y.j.map)y.j.forEach(function(row){var P=soPerson(row);if(P){if(st[row.id]==="active")state.added[P.h]=1;else{state.pend=state.pend||{};state.pend[P.h]=1}}});
       save();RCACHE={};if(searching&&!nmode&&!lmode)updateSearch()})})}
-soLoad();
+soLoad();try{ncApply()}catch(e){}
 /* profile pictures: remember them on the phone, and fetch any that are missing (notifications, search, lists), so they show without opening each profile */
 var AVT=0,AVBUSY=0;
 function avFill(force){var r=upRec();if(!r||AVBUSY||DEMO)return;if(!force&&Date.now()-AVT<60000)return;
@@ -6811,10 +6811,19 @@ SOF.ids={};SOF.pend={};
 function soTime(s){if(!s)return NaN;var x=String(s).replace(/(\.\d+)/,function(m){return (m+"000").slice(0,4)}).replace(" ","T");var v=Date.parse(x);return v}
 /* the moment time I know it by: ask my own upload list first, it knows the server id */
 function soIdT(id){var d=state.up&&state.up.d;if(id&&d)for(var k in d)if(d[k]&&d[k].id===id)return +k;return null}
-function soNotif(){var r=upRec();if(!r)return;
-  soCall("/rest/v1/rpc/my_notifications",{method:"POST",body:{p_after:state.sonid||0}}).then(function(x){
+/* a tiny record of its own (not inside the big saved state, so it survives even if that is rolled back): the last notification number handled, which ones were delivered, which ones I have opened */
+var NCO=null;
+function ncGet(){var r=upRec();if(!r)return{max:0,seen:{},read:{}};if(NCO&&NCO.u===r.uid)return NCO;var o=null;try{o=JSON.parse(localStorage.getItem("moment-nc-"+r.uid)||"null")}catch(e){}
+  NCO=(o&&o.seen&&o.read)?o:{max:0,seen:{},read:{}};NCO.u=r.uid;return NCO}
+function ncSave(){var o=NCO;if(!o)return;["seen","read"].forEach(function(k){var ks=Object.keys(o[k]);if(ks.length>400){ks.sort(function(a,b){return a-b});for(var i=0;i<ks.length-300;i++)delete o[k][ks[i]]}});try{localStorage.setItem("moment-nc-"+o.u,JSON.stringify(o))}catch(e){}}
+function ncApply(){var o=ncGet(),ch=0;(state.notifs||[]).forEach(function(n){if(n.unread&&n.sid&&o.read[n.sid]){n.unread=false;ch=1}});if(ch){save();try{updateBell()}catch(e){}}}
+function ncReadAll(){var o=ncGet();(state.notifs||[]).forEach(function(n){if(n.sid)o.read[n.sid]=1;if(n.sid&&n.sid>o.max)o.max=n.sid});ncSave()}
+var SONB=0;
+function soNotif(){var r=upRec();if(!r)return;if(SONB){SONB=2;return}SONB=1;var nc=ncGet();ncApply();
+  soCall("/rest/v1/rpc/my_notifications",{method:"POST",body:{p_after:Math.max(state.sonid||0,nc.max||0)}}).then(function(x){
+    var again=SONB===2;SONB=0;if(again)setTimeout(soNotif,50);
     if(!x.ok||!x.j||!x.j.map||!x.j.length)return;var gotAdd=0,evNew=0;
-    x.j.forEach(function(n){state.sonid=Math.max(state.sonid||0,n.id);
+    x.j.forEach(function(n){state.sonid=Math.max(state.sonid||0,n.id);if(nc.seen[n.id])return;nc.seen[n.id]=1;if(n.id>(nc.max||0))nc.max=n.id;
       var P=soPerson({id:n.actor,username:n.username,display_name:n.display_name,avatar_url:n.avatar_url});if(!P||state.blocked[P.h])return;
       var t=soTime(n.created_at)||Date.now();
       if(n.type==="react")addNotif({type:"react",h:P.h,rx:n.rx,ft:soIdT(n.moment_id)||(n.moment_t?soTime(n.moment_t):null),t:t,sid:n.id});
@@ -6823,7 +6832,7 @@ function soNotif(){var r=upRec();if(!r)return;
         if(n.event_name&&EVM[n.type]){addNotif({type:"ev",h:P.h,ev:n.event_name,msg:EVM[n.type],t:t,sid:n.id});evNew=1}}
       else if(n.type==="accepted"){state.pend=state.pend||{};delete state.pend[P.h];state.added[P.h]=1;delete SOR[P.uid];addNotif({type:"acc",h:P.h,t:t,sid:n.id})}
       else{gotAdd=1;addNotif({type:"add",h:P.h,t:t,sid:n.id})}});
-    save();if(gotAdd)soCounts(r.uid,null);if(evNew)evPullSoon();soRxLoad(1)})}
+    ncSave();save();if(gotAdd)soCounts(r.uid,null);if(evNew)evPullSoon();soRxLoad(1)},function(){SONB=0})}
 function onArriveReal(f,kind){
   if(state.cur==="friends"&&!eventView)markEdge();else markEdgeAway(kind);
   held[f.t]={tab:"friends",k:kind};warm(f);
@@ -7359,7 +7368,7 @@ function soRxLoad(force){var r=upRec();if(!r||document.hidden&&!force)return;soM
       x.j.forEach(function(o){if(m[o.moment_id]&&o.rx>=0&&o.rx<5)m[o.moment_id][o.rx]=+o.n});
       for(var id in m)RXS[id]=m[id];rxQuiet()})})(ids.slice(i,i+100))}
 function refreshRxFor(ft){[].forEach.call(strip.querySelectorAll(".fr"),function(d){if(d._f&&d._f.t===ft&&d.querySelector(".fb"))refreshBadge(d)})}
-function addNotif(n){state.notifs=state.notifs||[];n.id=(state.nid=(state.nid||0)+1);n.unread=true;if(searching&&nmode){nfresh[n.id]=1;n.unread=false}state.notifs.unshift(n);if(state.notifs.length>40)state.notifs.length=40;if(n.type==="react"){logRx(n.ft,n.rx);refreshRxFor(n.ft)}if(n.type==="add")state.nview=(state.nview||0)+1;save();updateBell();if(searching&&nmode)updateSearch();else flashPill()}
+function addNotif(n){state.notifs=state.notifs||[];if(n.sid&&state.notifs.some(function(o){return o.sid===n.sid}))return;n.id=(state.nid=(state.nid||0)+1);n.unread=true;if(searching&&nmode){nfresh[n.id]=1;n.unread=false}state.notifs.unshift(n);if(state.notifs.length>40)state.notifs.length=40;if(n.type==="react"){logRx(n.ft,n.rx);refreshRxFor(n.ft)}if(n.type==="add")state.nview=(state.nview||0)+1;save();updateBell();if(searching&&nmode)updateSearch();else flashPill()}
 /* first-frame picture of a video (used for notification thumbnails) */
 var VTH={},VBLANK="data:image/gif;base64,R0lGODlhAQABAIAAAMLCwgAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
 function vthumb(k,cb){
@@ -7440,7 +7449,7 @@ function openNotif(){
   try{avFill()}catch(e){}
   nmode=true;stage.classList.add("nmode");seedNotifs();
   var bn=$("bnotif");bn.setAttribute("aria-expanded","true");bn.setAttribute("aria-label","Close notifications");
-  nfresh={};(state.notifs||[]).forEach(function(n){if(n.unread){nfresh[n.id]=1;n.unread=false}});save();updateBell();
+  nfresh={};(state.notifs||[]).forEach(function(n){if(n.unread){nfresh[n.id]=1;n.unread=false}});save();try{ncReadAll()}catch(e){}updateBell();
   openSearch();
 }
 function notifTick(){
