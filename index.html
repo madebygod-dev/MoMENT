@@ -6747,7 +6747,7 @@ function stSetBg(i){
   stPaint()}
 function stPick(slot){
   evPush({title:"Choose a photo",build:function(b,pg){
-    b.style.padding="0 0 calc(var(--sab,0px) + 34px)";var gr=mk("div","stpg"),t0=Date.now();
+    try{STS.own=stOwn()}catch(e){}b.style.padding="0 0 calc(var(--sab,0px) + 34px)";var gr=mk("div","stpg"),t0=Date.now();
     STS.own.slice(0,90).forEach(function(f){var bt=mk("button","stpi");bt.type="button";bt.setAttribute("aria-label","Photo");bt.style.backgroundImage='url("'+(f.src||pool()[f.pi])+'")';
       bt.onclick=function(){if(Date.now()-t0<700)return;var s=STS.sel[STS.lay];s.forEach(function(t,j){if(t===f.t&&j!==slot)s[j]=null});s[slot]=f.t;STS.tr[STS.lay][slot]={z:1,fx:.5,fy:.35};evPop()};gr.appendChild(bt)});
     if(!STS.own.length)gr.appendChild(mk("p","evnote","No photos yet. Take one first."));
@@ -7228,7 +7228,10 @@ function soRestoreMe(){var r=upRec();if(!r||SORM)return;SORM=1;
             while(i<fs.frames.length&&fs.frames[i].t>o.t)i++;fs.frames.splice(i,0,{src:d,t:o.t,me:1,num:nextNum()});mark(o)});
           var num=nextNum();vput({t:o.t,blob:b,num:num,tab:"friends"});ownVideo(b,o.t,num,"friends");mark(o)}).catch(function(){})})});
       chain.then(function(){SORM=0;if(!got)return;OWNV.sort(function(a,b){return b.t-a.t});save();
+        RCACHE={};
         if((pull<3||!strip.querySelector(".fr"))&&!eventView&&!searching&&!camOpen&&!drag){RCACHE={};pull=0;render();pull=0;apply(false);delete edges[curKey()];savedPull[curKey()]=0;updateNew()}
+        else if(eventView&&eventView.roll&&!pvdP&&!searching&&!drag){try{stash();RCACHE={};pull=0;render();restorePull();apply(false);var I2=rollInfo(MEP);$("rmo").textContent=fmtN(I2.mo)}catch(e){}}
+        try{if(STS&&STS.el){STS.own=stOwn()}}catch(e){}
         soCounts(r.uid,null);setTimeout(function(){soRxLoad(1)},600)})})}).catch(function(){SORM=0})}
 /* ---- reactions on other people's moments ---- */
 function soReact(rid,i){var r=upRec();if(!r||!rid)return;
