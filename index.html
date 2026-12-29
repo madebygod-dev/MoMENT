@@ -234,6 +234,12 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .evtab.addok #row>#addev{visibility:visible;pointer-events:auto;opacity:1;transform:none;transition:transform .8s cubic-bezier(.34,1.7,.55,1) .22s,opacity .3s ease .22s,visibility 0s,background .5s,color .5s,border-color .5s}
 #addev:active{transform:scale(.9)!important;transition-duration:.12s!important;transition-delay:0s!important}
 @media (prefers-reduced-motion:reduce){#addev,.evtab.addok #row>#addev{transition-duration:.01s;transition-delay:0s}}
+/* quick-jump arrows beside the shutter: up/down 5 moments, double tap = newest / oldest end */
+#row>#bup,#row>#bdn{position:absolute;top:50%;margin-top:-23px;width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;opacity:0;pointer-events:none;visibility:hidden;color:#fff;transition:opacity .3s ease,transform .15s ease,background-color .3s ease,color .3s ease,border-color .3s ease}
+#row>#bup{left:calc(50% - 108px)}#row>#bdn{left:calc(50% + 62px)}
+.light #row>#bup,.light #row>#bdn{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.14);color:var(--ink);box-shadow:none}
+#stage.navon:not(.camon) #row>#bup,#stage.navon:not(.camon) #row>#bdn{opacity:1;pointer-events:auto;visibility:visible}
+#row>#bup:active,#row>#bdn:active{transform:scale(.9)}
 #row{visibility:visible;transition:visibility 0s}
 #row>button{transition:transform .75s cubic-bezier(.34,1.7,.55,1),opacity .3s ease,background .5s,color .5s,border-color .5s;transform:none;opacity:1}
 #row>#shutter{transition-delay:0s,0s,0s,0s,0s}
@@ -896,7 +902,7 @@ li:first-child>.nrow{border-top:0}
     <div id="note" class="glass"></div>
     <div id="toast" role="status"></div><span id="probe"></span>
     <div id="dock">
-      <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><span class="tm" aria-hidden="true"><svg class="tmi" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.6 2.9h4.8M18.3 6.3l1.3-1.3"/></svg><b class="tmn"></b></span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><div id="tcd" aria-live="assertive"></div><div id="mpill" role="button" tabindex="0" data-m="photo" aria-label="Photo mode. Tap for video"><span class="mw">PHOTO</span><span class="mw">VIDEO</span></div><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button><button id="cfs" type="button" aria-label="Switch to vertical frame" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+      <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><span class="tm" aria-hidden="true"><svg class="tmi" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.6 2.9h4.8M18.3 6.3l1.3-1.3"/></svg><b class="tmn"></b></span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><div id="tcd" aria-live="assertive"></div><div id="mpill" role="button" tabindex="0" data-m="photo" aria-label="Photo mode. Tap for video"><span class="mw">PHOTO</span><span class="mw">VIDEO</span></div><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button><button id="cfs" type="button" aria-label="Switch to vertical frame" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="bup" class="glass" type="button" aria-label="Up 5 moments. Double tap for the newest" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button id="bdn" class="glass" type="button" aria-label="Down 5 moments. Double tap for the oldest" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
       <div id="tabs" class="glass"></div>
       <div id="ftabs" class="glass" aria-label="Filters"><div id="fhl"></div><div id="fsc" role="listbox"></div></div>
     </div>
@@ -1397,6 +1403,37 @@ function rollTo(target,out){
   glideRaf=requestAnimationFrame(step);
 }
 function stopGlide(){if(glideRaf){cancelAnimationFrame(glideRaf);glideRaf=0}}
+/* ---- quick-jump arrows: up = 5 moments toward the newest, down = 5 toward the oldest; double tap = all the way ---- */
+var navT=0,navLast={up:0,dn:0};
+function navFr(){return [].slice.call(strip.querySelectorAll(".fr"))}
+function navTopEdge(){return heldN()?edgeNow():maxPull()}
+function navBottomEdge(fr){var H=maxPull();return Math.max(1,Math.min(H,H-fr[fr.length-1].offsetTop))}
+function navGo(dir,dbl){
+  if(editing||evOn||searching||camOpen)return;
+  var fr=navFr();if(!fr.length)return;
+  var H=maxPull(),base=rolling?navT:pull,tgt;
+  if(dbl){tgt=dir<0?navTopEdge():navBottomEdge(fr)}
+  else{
+    var i=fr.length-1;
+    if(base>=40){for(var k=0;k<fr.length;k++){var top=base-H+fr[k].offsetTop;if(top+fr[k].offsetHeight>60){i=k;break}}}
+    var j=Math.max(0,Math.min(fr.length-1,i+(dir>0?5:-5)));
+    if(dir<0&&j===0)tgt=navTopEdge();
+    else if(dir>0&&j===fr.length-1)tgt=navBottomEdge(fr);
+    else tgt=H-fr[j].offsetTop;
+  }
+  if(dir<0)tgt=Math.min(tgt,navTopEdge());
+  tgt=Math.max(1,Math.min(H,tgt));
+  navT=tgt;rollTo(tgt,false);
+}
+function navTap(dir){var key=dir<0?"up":"dn",n=Date.now(),dbl=n-navLast[key]<380;navLast[key]=dbl?0:n;navGo(dir,dbl)}
+function navSync(){
+  var on=!!(strip.querySelectorAll(".fr").length>1&&!camOpen&&!searching&&!editing&&!evOn&&!(eventView&&eventView.roll&&eventView.sub));
+  if(stage.classList.contains("navon")!==on)stage.classList.toggle("navon",on);
+}
+$("bup").onclick=function(e){e.stopPropagation();navTap(-1)};
+$("bdn").onclick=function(e){e.stopPropagation();navTap(1)};
+setInterval(navSync,300);
+
 function glide(v){
   var last=performance.now();
   (function step(now){
