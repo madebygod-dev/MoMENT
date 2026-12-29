@@ -7283,8 +7283,9 @@ function rmHash(){var h=location.hash||"";if(h.indexOf("access_token=")<0&&h.ind
 function rmEnter(sess,fresh){
   var u=sess.user||{},md=u.user_metadata||{};
   return rmProfile(sess.access_token,u.id).then(function(p){
-    var uname=(p&&p.username)||md.username||"",dn=(p&&p.display_name)||md.display_name||uname;
-    var rec=AUTH.users.filter(function(x){return x.uid===u.id})[0];
+    var rec=AUTH.users.filter(function(x){return x.uid===u.id})[0],mine=rec&&rec.a===AREG.active&&state.prof;
+    var uname=(p&&p.username)||(rec&&rec.u)||md.username||"",dn=(p&&p.display_name)||(mine&&state.prof.n)||md.display_name||uname;
+    if(!p&&mine&&state.prof.h)uname=state.prof.h;
     if(!rec){var oldA=AREG.list.filter(function(x){return x.id!=="main"&&x.h===uname&&!AUTH.users.some(function(a){return a.a===x.id})})[0];var ownsMain=AUTH.mainUid===u.id,mainFree=DEMO&&!fresh&&!wAdd&&!AUTH.mainUid&&!AUTH.users.some(function(x){return x.a==="main"}),target=oldA?oldA.id:(ownsMain||mainFree)?"main":"a"+Date.now().toString(36);if(target==="main")AUTH.mainUid=u.id;rec={a:target,u:uname,uid:u.id};AUTH.users.push(rec)}
     rec.u=uname;rec.email=(u.email||"").toLowerCase();rec.phone=String(md.phone||"").replace(/\D/g,"");rec.sess=rmSess(sess);AUTH.session=rec.a;saveAuth();
     var info={n:dn,h:uname,email:u.email||"",phone:md.phone||"",bday:md.birthday||""};
