@@ -6792,7 +6792,7 @@ function closeStrip(now){var el=STS.el;if(!el)return;STS.el=null;STS.tok++;if(no
 function openStrip(){
   closeStrip(true);STS.own=stOwn();STS.lay="s3";STS.sel={s3:[null,null,null],s1:[null]};STS.bg=0;
   var el=mk("div");el.id="stp";STS.el=el;
-  var bgE=mk("div","stbg"),bk=ih("button","stbk stgl",ico("back",22)),sg=mk("div","stsg stgl"),th=mk("span","th"),pv=mk("div","stpv"),cv=document.createElement("canvas"),wh=mk("div","stwh"),go=ih("button","stgo stgl","<span>Share</span>");
+  var bgE=mk("div","stbg"),bk=ih("button","stbk stgl",ico("back",22)),sg=mk("div","stsg stgl"),th=mk("span","th"),pv=mk("div","stpv"),cv=document.createElement("canvas"),wh=mk("div","stwh"),go=ih("button","stgo stgl","<span>Save photo strip</span>");
   bk.type="button";bk.setAttribute("aria-label","Back");bk.onclick=function(e){e.stopPropagation();closeStrip()};
   sg.appendChild(th);
   [["s3","3 photos"],["s1","1 photo"]].forEach(function(o,i){var b=mk("button","",o[1]);b.type="button";b.onclick=function(e){e.stopPropagation();if(STS.lay===o[0])return;STS.lay=o[0];th.style.transform=i?"translateX(100%)":"none";stPaint();setTimeout(stFit,0)};sg.appendChild(b)});
