@@ -6469,7 +6469,7 @@ function pgReactors(fr,i,shown){
     function none(){w.innerHTML="";w.appendChild(mk("div","evempty","No one has reacted "+nm+" yet."))}
     function add(P){
       var row=person(P.me?ME:P.h,"",[]);row.style.cursor="pointer";
-      if(!P.me)row.onclick=function(){if(Date.now()-t0<700)return;evCloseAll();setTimeout(function(){enterRoll(P)},420)};
+      row.onclick=function(){if(Date.now()-t0<700)return;evCloseAll();setTimeout(function(){enterRoll(P.me?MEP:P)},420)};
       w.appendChild(row)}
     if(!rid){
       w.innerHTML="";var any=0;
@@ -7480,7 +7480,7 @@ function updateList(){
     rhx.style.display="";rcount.textContent=raw?items.length+(items.length===1?" result":" results"):label+" \u00b7 "+all.length;
     items.forEach(function(o,i){var x=o.P,li=el("li"),ed=el("div");ed.className="edge";
       ed.appendChild(el("span","Moment 400"));ed.appendChild(el("span",String(i+1)));ed.appendChild(el("span",o.t?fmt(o.t):""));
-      var cv=el("img");cv.className="cv pav";cv.alt="";var cvd={src:(x.me?(rollInfo(x).av||monoAv(x)):(x.real?(x.av||monoAv(x)):SAMPLES[x.k]))};cv.src=cvd.src;if(!x.real&&!x.me)styleMedia(cv,cvd);
+      var cv=el("img");cv.className="cv pav";cv.alt="";var cvd={src:(x.me?avOf(x):(x.real?(x.av||monoAv(x)):SAMPLES[x.k]))};cv.src=cvd.src;if(!x.real&&!x.me)styleMedia(cv,cvd);
       var tx=el("span"),nm=el("span",x.n),sb=el("span","@"+x.h),ct=el("span",x.me?"You":x.real?"On Moment":x.c+(x.c===1?" moment":" moments"));
       if(x.vf){var vb0=el("span");vb0.className="vf";nm.appendChild(vb0)}nm.className="nm";sb.className="sub";ct.className="ct";tx.appendChild(nm);tx.appendChild(sb);tx.appendChild(ct);
       var row=el("button");row.className="row";row.type="button";row.appendChild(cv);row.appendChild(tx);
@@ -7523,7 +7523,8 @@ function exitMoment(){
 /* ---------- notification center: reuses the search sheet ---------- */
 var nmode=false,notifLast=null,nfresh={};
 var NRX=["Love","Fire","Wow","Haha","Amazed"];
-function avOf(P){return rollInfo(P).av||monoAv(P)}
+function meAv(){var a=state.prof&&state.prof.av;if(a)return a;var m=/^url\(\s*["']?(.*?)["']?\s*\)$/.exec(MY_AV||"");return m&&m[1]?m[1]:""}
+function avOf(P){return rollInfo(P).av||(P.me&&meAv())||monoAv(P)}
 /* ---- reaction totals from the server: how many of each reaction, never who ---- */
 var RXS={},RXT=0;
 function fRid(f){if(!f)return null;if(f.rid)return f.rid;if(f.me){var u=state.up&&state.up.d&&state.up.d[f.t];return u&&u.id||null}return null}
