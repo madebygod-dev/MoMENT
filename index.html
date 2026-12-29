@@ -2306,6 +2306,14 @@ function posRestoreLaunch(){
   var k=curKey();if(!posApply(k)){pull=0;return}
   var v=pull;pull=0;apply(false);void strip.offsetHeight;setPull(v,true);updateNew();
 }
+/* re-draws the strip with new moments taken in, but keeps you on the SAME moment you are looking at (never jumps) */
+function anchorRender(){
+  var an=pull>=40?posAnchor():null,p=pull;
+  RCACHE={};render();
+  var v=Math.min(p,maxPull());
+  if(an){var e2=null;[].forEach.call(strip.querySelectorAll(".fr"),function(d){if(d.dataset.key===an.a)e2=d});if(e2)v=Math.min(maxPull(),maxPull()-e2.offsetTop+an.o)}
+  pull=v;apply(false);updateNew();
+}
 setInterval(function(){posSave()},4000);
 document.addEventListener("visibilitychange",function(){if(document.hidden)posSave(1)});
 window.addEventListener("pagehide",function(){posSave(1)});
@@ -6742,12 +6750,16 @@ function onArriveReal(f,kind){
   save();tabs();updateNew();
   if(state.cur==="friends"&&!eventView&&!searching)insertNow();
 }
+var SOBOOT=Date.now();
+function seenHas(id){return !!(state.sseen&&state.sseen[id])}
+function seenAdd(ids){var m=state.sseen=state.sseen||{},n=Date.now();ids.forEach(function(i){if(i)m[i]=n});var k=Object.keys(m);if(k.length>500){k.sort(function(a,b){return m[a]-m[b]});for(var i=0;i<k.length-400;i++)delete m[k[i]]}}
 function soLive(){var r=upRec();if(!r||document.hidden||SOF.busy)return;
+  if(!SOF.t&&Date.now()-SOBOOT<20000)return;
   if(!state.socur){state.socur=new Date().toISOString();save();return}
   soCall("/rest/v1/rpc/roll_new",{method:"POST",body:{p_after:state.socur}}).then(function(x){
     if(!x.ok||!x.j||!x.j.map||!x.j.length)return;
-    var mx=Date.parse(state.socur)||0;x.j.forEach(function(m){var t=soTime(m.created_at)||0;if(t>mx)mx=t});state.socur=new Date(mx).toISOString();
-    var rows=x.j.filter(function(m){return !SOF.ids[m.id]&&!SOF.pend[m.id]&&!state.blocked[m.username]});save();
+    var mx=Date.parse(state.socur)||0,mt=0;x.j.forEach(function(m){var t=soTime(m.created_at)||0;if(t>mt)mt=t});if(mt>=mx)mx=mt+1;state.socur=new Date(mx).toISOString();
+    var rows=x.j.filter(function(m){return !SOF.ids[m.id]&&!SOF.pend[m.id]&&!seenHas(m.id)&&!state.blocked[m.username]});seenAdd(rows.map(function(m){return m.id}));save();
     if(!rows.length)return;rows.forEach(function(m){SOF.pend[m.id]=1});
     soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(frs){
       rows.forEach(function(m){delete SOF.pend[m.id]});frs.forEach(function(f){var kind=f.k!=null?"video":"photo";if(SOF.ids[f.rid])return;SOF.ids[f.rid]=1;SOF.live[kind].unshift(f);state.unseen[kind]=(state.unseen[kind]||0)+1;RCACHE={};onArriveReal(f,kind)})})})}
@@ -6818,14 +6830,14 @@ function soFeedLoad(ms){
     if(!x.ok||!x.j||!x.j.map)return;
     var rows=x.j;
     return soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(fr){
-      fr.forEach(function(f){SOF.ids[f.rid]=1});if(t0&&(!state.socur||Date.parse(state.socur)<t0)){state.socur=new Date(t0).toISOString()}
+      fr.forEach(function(f){SOF.ids[f.rid]=1});seenAdd(fr.map(function(f){return f.rid}));if(t0&&(!state.socur||Date.parse(state.socur)<t0)){state.socur=new Date(t0).toISOString()}
       SOF.fresh={photo:fr.filter(function(f){return f.k==null}),video:fr.filter(function(f){return f.k!=null})};SOF.t=Date.now()})
   }).then(function(){SOF.busy=null},function(){SOF.busy=null});
   SOF.busy=p;
   return Promise.race([p,new Promise(function(res){setTimeout(res,ms||8000)})])}
 function soTake(){if(SOF.fresh){SOF.live=SOF.fresh;SOF.fresh=null}if(SOD.fresh){SOD.live=SOD.fresh;SOD.fresh=null}}
 /* Discover opens on the newest moments (the strip glides out to the newest end) and quietly checks for new ones about once a minute. New ones are added at the newest end without moving what you are looking at: you pull down to reach them. No pill here. */
-function discGlide(){setTimeout(function(){if(state.cur!=="world"||eventView||searching||camOpen||drag)return;var m=maxPull();if(m>40)rollTo(m,true)},120)}
+function discGlide(){setTimeout(function(){if(state.cur!=="world"||eventView||searching||camOpen||drag||pull>=40)return;var m=maxPull();if(m>40)rollTo(m,true)},120)}
 function discIds(){var o={};["photo","video"].forEach(function(k){SOD.live[k].forEach(function(f){if(f.rid)o[f.rid]=1})});return o}
 function discMerge(n){
   if(!SOD.fresh)return;
@@ -6835,7 +6847,7 @@ function discMerge(n){
   if(!add)return;
   SOD.live=fresh;
   if(state.cur!=="world"||eventView||searching||camOpen||drag)return;
-  var p=pull;RCACHE={};render();pull=Math.min(p,maxPull());apply(false);updateNew()}
+  anchorRender()}
 function discRefresh(){if(!upRec()||SOD.busy)return;soDiscLoad(9000).then(function(){discMerge(0)},function(){})}
 function discOpen(){discGlide();discRefresh()}
 setInterval(function(){if(document.hidden||state.cur!=="world"||eventView||searching||camOpen||drag||rolling)return;discRefresh()},60000);
@@ -6854,7 +6866,8 @@ setTimeout(function(){evPull(1);evPushAll()},3500);
 setTimeout(function(){Promise.all([soFeedLoad(),soDiscLoad()]).then(function(){setTimeout(function(){soRxLoad(1)},800);
   if(!SOF.fresh&&!SOD.fresh){posRestoreLaunch();return}soTake();
   if((pull<3||!strip.querySelector(".fr"))&&!eventView&&!searching&&!camOpen&&!drag){RCACHE={};pull=0;render();pull=0;apply(false);delete edges[curKey()];savedPull[curKey()]=0;updateNew()}
-  posRestoreLaunch()})},(state.pos&&Object.keys(state.pos).length)?2500:7500);
+  else if(!eventView&&!searching&&!camOpen&&(state.cur==="friends"||state.cur==="world")){var gw=0;(function tryM(){if(drag||rolling||glideRaf){if(++gw<8)setTimeout(tryM,600);return}anchorRender()})()}
+  posRestoreLaunch()})},2500);
 
 
 /* ---------- log in ---------- */
