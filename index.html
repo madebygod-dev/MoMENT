@@ -1284,7 +1284,7 @@ function rperson(key){
   if(!eventView&&state.cur==="world"&&((hh>>>17)%10)<4)return DEMOS[(hh>>>9)%DEMOS.length];
   return PEOPLE[(hh>>>7)%PEOPLE.length];
 }
-function ruser(f,key){return f.me?"@you":f.by?"@"+f.by:"@"+rperson(key).h}
+function ruser(f,key){return f.me?"@"+((MEP&&MEP.h)||"you"):f.by?"@"+f.by:"@"+rperson(key).h}
 /* the middle number is the author's own running moment count when they took it, not the strip order */
 function rnum(f,key){return f.me?(f.num||state.myCount||1):f.by?f.num:1+((rhash(key)>>>13)%rperson(key).c)}
 function nextNum(){var n=Math.max(myTotal()+1,(state.lastNum||0)+1);state.lastNum=n;state.myCount=n;return n}
