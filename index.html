@@ -1410,7 +1410,7 @@ function navFr(){return [].slice.call(strip.querySelectorAll(".fr"))}
 function navTopEdge(){return heldN()?edgeNow():maxPull()}
 function navBottomEdge(fr){var H=maxPull();return Math.max(1,Math.min(H,H-fr[fr.length-1].offsetTop))}
 function navGo(dir,dbl){
-  if(editing||evOn||searching||camOpen)return;
+  if(editing||evOn||searching||camOpen||(eventView&&eventView.roll&&!eventView.sub))return;
   var fr=navFr();if(!fr.length)return;
   var H=maxPull(),base=rolling?navT:pull,tgt;
   if(dbl){tgt=dir<0?navTopEdge():navBottomEdge(fr)}
@@ -1428,7 +1428,7 @@ function navGo(dir,dbl){
 }
 function navTap(dir){var key=dir<0?"up":"dn",n=Date.now(),dbl=n-navLast[key]<380;navLast[key]=dbl?0:n;navGo(dir,dbl)}
 function navSync(){
-  var on=!!(strip.querySelectorAll(".fr").length>1&&!camOpen&&!searching&&!editing&&!evOn&&!(eventView&&eventView.roll&&eventView.sub));
+  var on=!!(strip.querySelectorAll(".fr").length>1&&!camOpen&&!searching&&!editing&&!evOn&&!(eventView&&eventView.roll&&!eventView.sub));/* on a profile page itself: no arrows; they appear once you open one strip inside it (a moment, a Docket month, an event) */
   if(stage.classList.contains("navon")!==on)stage.classList.toggle("navon",on);
 }
 $("bup").onclick=function(e){e.stopPropagation();navTap(-1)};
