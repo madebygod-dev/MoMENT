@@ -6629,7 +6629,10 @@ function upSync(){
       fetch(RM.url+"/storage/v1/object/moments/"+path,{method:"POST",headers:hh,body:b}).then(function(x){
         if(x.ok||x.status===409){addRow();return}
         if(x.status===0||x.status>=500||x.status===401||x.status===429||x.status===408){done(true);return}
-        x.text().then(function(m){var q=null;try{q=JSON.parse(m)}catch(e){}upFail(j,x.status,(q&&(q.message||q.error))||m);done(!j.dead)})
+        x.text().then(function(m){var q=null;try{q=JSON.parse(m)}catch(e){}
+          /* the server says "already exists" as HTTP 400 (409 inside): that photo is already backed up, so carry on */
+          if(q&&(String(q.statusCode)==="409"||/already exists|duplicate/i.test(String(q.message||q.error||m)))){addRow();return}
+          upFail(j,x.status,(q&&(q.message||q.error))||m);done(!j.dead)})
       },function(){done(true)})})
   },function(){done(true)})}
 /* anything of yours that is not on the server yet (older moments, or ones that failed before) is queued again */
