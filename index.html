@@ -1160,7 +1160,7 @@ setTimeout(function(){var x=document.getElementById('boot');if(x)x.remove()},900
     </div>
   </main>
 </div>
-<script>
+<script type="text/plain" id="appjs">
 (function(){
 var BPDEF=document.getElementById("bprofile").style.backgroundImage;
 /* DEMO is only for my tests (?noauth or ?demo). The real app has no demo people, photos, events or notifications. */
@@ -1175,7 +1175,9 @@ var state={cur:"world",strips:[
  {id:"world",name:"Discover",frames:[]},
  {id:"friends",name:"Rolls",frames:[]},
  {id:"events",name:"Events",frames:[]}]};
-try{var s=JSON.parse(localStorage.getItem(KEY)||"null",(function(){var L=[];return function(k,v){if(typeof v==="string"){if(v.length>4000&&v.indexOf("data:")===0){L.push(v)}else if(v.length<12&&v.indexOf("@@D")===0){var i=+v.slice(3);if(L[i]!==undefined)return L[i]}}return v}})());if(s&&s.strips)state=s}catch(e){}
+try{var s=JSON.parse((window.__ST!=null?window.__ST:localStorage.getItem(KEY))||"null",(function(){var L=[];return function(k,v){if(typeof v==="string"){if(v.length>4000&&v.indexOf("data:")===0){L.push(v)}else if(v.length<12&&v.indexOf("@@D")===0){var i=+v.slice(3);if(L[i]!==undefined)return L[i]}}return v}})());if(s&&s.strips)state=s}catch(e){}
+/* a picture the big storage no longer has: drop it here so it is downloaded again from the server */
+try{var PHm="data:image/gif;base64,R0lGODlhAQABAAAAACw=";(state.strips||[]).forEach(function(x){x.frames=(x.frames||[]).filter(function(f){if(f&&typeof f.src==="string"&&f.src.length>4000&&f.src.indexOf(PHm)===0){var d=state.up&&state.up.d&&state.up.d[f.t];if(d&&state.rest)delete state.rest[d.id];return false}return true})})}catch(e){}
 var AC0=AREG.list.filter(function(x){return x.id===AREG.active})[0];
 if(AC0&&AC0.id!=="main"){if(!(state.prof&&state.prof.n))state.prof={n:AC0.n,h:AC0.h,bio:"",links:{}};if(!state.nacct){state.nacct=1;state.myCount=0;state.lastNum=0}}
 state.strips.forEach(function(t){if(t.id==="world")t.name="Discover";else if(t.id==="friends")t.name="Rolls"});
@@ -1199,18 +1201,30 @@ if(DEMO&&!state.strips.some(function(s){return s.frames.length})){
 function cur(){return state.strips.filter(function(s){return s.id===state.cur})[0]}
 function stoLabel(){var n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);n+=(k.length+(localStorage.getItem(k)||"").length)*2}}catch(e){}return (n/1048576).toFixed(1)+" MB"+(SAVEERR?" · FULL":(LEANN?" · TRIMMED":" · OK"))}
 var wiped=false,SAVEERR="",SAVEN=0,LEANN=0;
+var PCONF=window.__PC||{},PHPEND={},PHC=new Map(),PHDB=null,pSaveT=0;
+function pHash(v){var id=PHC.get(v);if(id)return id;var h1=0xdeadbeef,h2=0x41c6ce57,c;for(var i=0;i<v.length;i++){c=v.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  id=(h2>>>0).toString(36)+(h1>>>0).toString(36)+v.length.toString(36);PHC.set(v,id);return id}
+function pDb(cb){if(PHDB)return cb(PHDB);try{var rq=indexedDB.open("moment-photos",1);rq.onupgradeneeded=function(){rq.result.createObjectStore("p")};rq.onsuccess=function(){PHDB=rq.result;cb(PHDB)};rq.onerror=rq.onblocked=function(){cb(null)}}catch(e){cb(null)}}
+function pPut(id,v){if(PCONF[id]||PHPEND[id])return;PHPEND[id]=1;pDb(function(db){if(!db){delete PHPEND[id];return}
+  try{var tx=db.transaction("p","readwrite");tx.objectStore("p").put({v:v,t:Date.now()},id);tx.oncomplete=function(){PCONF[id]=1;delete PHPEND[id];clearTimeout(pSaveT);pSaveT=setTimeout(function(){save()},300)};tx.onerror=tx.onabort=function(){delete PHPEND[id]}}catch(e){delete PHPEND[id]}})}
+/* pictures nobody points to any more (not for 2 days) are cleaned out of the big storage */
+function pGC(){pDb(function(db){if(!db)return;var ref={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^moment-v4/.test(k))(localStorage.getItem(k)||"").replace(/"@@P([0-9a-z]+)"/g,function(q,x){ref[x]=1;return q})}}catch(e){return}
+  try{var tx=db.transaction("p","readwrite"),cu=tx.objectStore("p").openCursor();cu.onsuccess=function(){var c=cu.result;if(!c)return;if(!ref[c.key]&&!PHPEND[c.key]&&c.value&&c.value.t<Date.now()-172800000)c.delete();c.continue()}}catch(e){}})}
+setTimeout(pGC,12000);
+setTimeout(function(){try{var t=localStorage.getItem(KEY)||"";if(t.length>150000&&t.indexOf("@@P")<0)save()}catch(e){}},4000);
 /* saved copy: a picture that appears twice is written once ("@@D<n>" points back to it); keepN>0 or 0 = also leave out my older uploaded photos */
-function stSer(st,keep){var seen=new Map(),n=0,dropT=null,dropId=null;
+function stSer(st,keep,refs){var seen=new Map(),n=0,dropT=null,dropId=null;
   if(typeof keep==="number"){var u=(st.up&&st.up.d)||{},ts={};(st.strips||[]).forEach(function(x){(x.frames||[]).forEach(function(f){if(f.me&&u[f.t])ts[f.t]=1})});
     var ks=Object.keys(ts).map(Number).sort(function(a,b){return b-a});dropT={};dropId={};ks.slice(keep).forEach(function(t){dropT[t]=1;if(u[t]&&u[t].id)dropId[u[t].id]=1})}
   return JSON.stringify(st,function(k,v){
-    if(typeof v==="string"){if(v.length>4000&&v.indexOf("data:")===0){if(seen.has(v))return"@@D"+seen.get(v);seen.set(v,n++)}return v}
+    if(typeof v==="string"){if(v.length>4000&&v.indexOf("data:")===0){if(seen.has(v))return"@@D"+seen.get(v);seen.set(v,n++);if(refs&&window.indexedDB){var pid=pHash(v);if(PCONF[pid])return"@@P"+pid;pPut(pid,v)}}return v}
     if(dropT){if(k==="frames"&&Array.isArray(v))return v.filter(function(f){return!(f&&f.me&&dropT[f.t])});
       if(k==="rest"&&v&&typeof v==="object"&&!Array.isArray(v)){var o={};Object.keys(v).forEach(function(id){if(!dropId[id])o[id]=v[id]});return o}}
     return v})}
-function save(){if(wiped)return;state.lastVisit=Date.now();try{syncAcct()}catch(e){}try{localStorage.setItem(KEY,stSer(state));SAVEERR="";LEANN=0}catch(e){SAVEERR=(e&&(e.name||e.message))||"error";SAVEN++;
+function save(){if(wiped)return;state.lastVisit=Date.now();try{syncAcct()}catch(e){}try{localStorage.setItem(KEY,stSer(state,undefined,true));SAVEERR="";LEANN=0}catch(e){SAVEERR=(e&&(e.name||e.message))||"error";SAVEN++;try{console.warn("save failed: "+(e&&e.message))}catch(x){}
     /* the phone\u2019s box is full: save a trimmed copy (old photos are on the server and come back by themselves) */
-    try{var r0=upRec();if(r0){for(var ki=0,KS=[14,8,4,0];ki<KS.length;ki++){try{localStorage.setItem(KEY,stSer(state,KS[ki]));SAVEERR="";LEANN=KS[ki]+1;break}catch(e2){}}}}catch(e3){}}if(typeof evPushSoon==="function")evPushSoon()}
+    try{var r0=upRec();if(r0){for(var ki=0,KS=[14,8,4,0];ki<KS.length;ki++){try{localStorage.setItem(KEY,stSer(state,KS[ki],true));SAVEERR="";LEANN=KS[ki]+1;break}catch(e2){}}}}catch(e3){}}if(typeof evPushSoon==="function")evPushSoon()}
 function fmt(t){return new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
 function el(tag,txt){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e}
 
@@ -8183,6 +8197,21 @@ if(!reduce)setTimeout(function(){setPull(70,true);setTimeout(function(){if(!drag
 /* first draw happens last, after every table (events, videos) exists */
 initLive();tabs();render();apply(false);updateNew();acctInit();wlGate();bootOff();
 })();
+</script>
+<script>
+/* pictures live in the phone's big storage (IndexedDB); the small saved copy only keeps short pointers ("@@P..."). They are put back here before the app starts. */
+(function(){var done=0,to;function go(){if(done)return;done=1;clearTimeout(to);try{var t=document.getElementById("appjs"),sc=document.createElement("script");sc.text=t.textContent;document.body.appendChild(sc)}catch(e){try{console.error(e)}catch(x){}}}
+ to=setTimeout(go,3000);
+ try{var ar=JSON.parse(localStorage.getItem("moment-accts")||"null"),act="main";if(ar&&ar.list&&ar.list.some(function(x){return x.id===ar.active}))act=ar.active;
+  var key=act==="main"?"moment-v4":"moment-v4-"+act,txt=localStorage.getItem(key),m=txt&&txt.match(/"@@P[0-9a-z]+"/g);
+  if(!m||!window.indexedDB){go();return}
+  var seen={},ids=[];m.forEach(function(x){var i=x.slice(4,-1);if(!seen[i]){seen[i]=1;ids.push(i)}});
+  var rq=indexedDB.open("moment-photos",1);rq.onupgradeneeded=function(){rq.result.createObjectStore("p")};rq.onerror=rq.onblocked=function(){go()};
+  rq.onsuccess=function(){var db=rq.result,map={},n=ids.length;
+   function fin(){var PH="data:image/gif;base64,R0lGODlhAQABAAAAACw="+new Array(4100).join(" ");
+    window.__ST=txt.replace(/"@@P([0-9a-z]+)"/g,function(q,i){return JSON.stringify(map[i]||PH)});var pc={};Object.keys(map).forEach(function(i){pc[i]=1});window.__PC=pc;go()}
+   try{var st=db.transaction("p").objectStore("p");ids.forEach(function(i){var g=st.get(i);g.onsuccess=function(){var r=g.result;if(r&&r.v)map[i]=r.v;if(!--n)fin()};g.onerror=function(){if(!--n)fin()}})}catch(e){go()}}
+ }catch(e){go()}})();
 </script>
 </body>
 </html>
