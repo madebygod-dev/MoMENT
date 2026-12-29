@@ -860,6 +860,9 @@ li:first-child>.nrow{border-top:0}
 #row>button.tmo{opacity:0!important;pointer-events:none!important;transform:translateY(0) scale(.2)!important;transition:transform .5s cubic-bezier(.34,1.6,.55,1),opacity .25s ease,background .3s,color .3s!important}
 .tmo.on{background:rgba(255,255,255,.92);color:#16161a}
 #row.tmopen>button.tmo{opacity:1!important;pointer-events:auto!important;transform:translateY(calc(var(--k)*-58px)) scale(1)!important}
+#row:not(.hastm)>button.tmx{display:none!important}
+#row.tmopen>button.tmx{transition-delay:.12s!important}
+.tmo.tmx{background:rgba(20,20,24,.55);color:#fff}
 #row.tmopen>button.tmo[data-s="3"]{transition-delay:0s!important}#row.tmopen>button.tmo[data-s="5"]{transition-delay:.04s!important}#row.tmopen>button.tmo[data-s="10"]{transition-delay:.08s!important}
 .camprev #row>button.tmo,.camrec #row>button.tmo{display:none!important}
 #tcd{position:absolute;left:50%;top:40%;z-index:48;transform:translate(-50%,-50%);font:700 120px/1 "Jost",system-ui,sans-serif;color:#fff;text-shadow:0 4px 34px rgba(0,0,0,.5);pointer-events:none;opacity:0}
@@ -1490,6 +1493,9 @@ $("shutter").onclick=snap;
 function noCam(){note.style.display="none"}
 noCam();
 /* ---------- camera section ---------- */
+/* the phone's volume buttons (and the Camera Control button) take the picture / start+stop the video; the iPhone app tells us through window.__momentShutter */
+function camKeys(on){try{var C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.CameraKeys;if(P&&P.setActive)P.setActive({active:!!on})}catch(e){}}
+window.__momentShutter=function(){if(!camOpen||pv||camBusy&&!rec)return false;try{snap()}catch(e){return false}return true};
 var camzT=0,cam=$("cam"),cbg=$("cbg"),cfg=$("cfg"),crect=$("crect"),chead=$("chead"),camStream=null,camFacing="environment",camOpen=false,camBusy=false,camClockT=0,camGen=0,camLast=0,camR={l:8,t:0,w:0,h:0},camZi=0,camZd=1,camUW=null,camMain=null,camUseUW=false,camHWz=false,ZSTEP=[1,.5,2,4],ZTXT=["1\u00d7","0.5\u00d7","2\u00d7","4\u00d7"];
 cam.classList.add("clear");
 var pLab=$("bphoto").getAttribute("aria-label"),vLab=$("bvideo").getAttribute("aria-label"),sLab=$("shutter").getAttribute("aria-label");
@@ -1787,12 +1793,12 @@ function startCam(){
 function camNone(){camSwapping=false;cam.classList.add("nocam");cam.classList.remove("front");if(camOpen)toast("Camera unavailable here, so shots will be demo photos.")}
 function openCam(){camEV=0;evOff();
   if(camOpen)return;if(searching)closeSearch();closeRx();
-  camOpen=true;var vm=camMode()==="video";cam.classList.toggle("vid",vm);pillSync();cam.classList.remove("rec");stage.classList.remove("camrec");stage.classList.remove("camrec");stage.classList.add("camon","camz");clearTimeout(camzT);camSyncMode();camLabels();cam.classList.add("open");cam.setAttribute("aria-hidden","false");
+  camOpen=true;camKeys(true);var vm=camMode()==="video";cam.classList.toggle("vid",vm);pillSync();cam.classList.remove("rec");stage.classList.remove("camrec");stage.classList.remove("camrec");stage.classList.add("camon","camz");clearTimeout(camzT);camSyncMode();camLabels();cam.classList.add("open");cam.setAttribute("aria-hidden","false");
   camZi=0;camZd=1;camUseUW=false;camZlabel();camLayout();fxOpen();lvStart();camClock();clearInterval(camClockT);camClockT=setInterval(camClock,15000);
   startCam();clearTimeout(openCam.t);openCam.t=setTimeout(function(){if(camOpen)stage.classList.add("camsettled")},800);
 }
 function closeCam(){
-  if(!camOpen)return;cdCancel();closeTimerMenu();evOff();clearTimeout(openCam.t);stage.classList.remove("camsettled");if(pv)pvClose();if(rec)stopRec(false);camOpen=false;stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");var bp=$("bphoto");bp.setAttribute("aria-label",pLab);bp.setAttribute("aria-pressed",mode==="photo"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");lvStop();
+  if(!camOpen)return;cdCancel();closeTimerMenu();evOff();clearTimeout(openCam.t);stage.classList.remove("camsettled");if(pv)pvClose();if(rec)stopRec(false);camOpen=false;camKeys(false);stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");var bp=$("bphoto");bp.setAttribute("aria-label",pLab);bp.setAttribute("aria-pressed",mode==="photo"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");lvStop();
   clearInterval(camClockT);var g=camGen;clearTimeout(camzT);camzT=setTimeout(function(){if(!camOpen)stage.classList.remove("camz")},720);setTimeout(function(){if(!camOpen&&g===camGen)stopCam()},700);
 }
 function flipCam(){if(rec||pv)return;evOff();camFacing=camFacing==="environment"?"user":"environment";camZset(0,true);startCam()}
@@ -2192,10 +2198,14 @@ cam.addEventListener("pointercancel",function(){swP=null});
 /* ---- timer (3 / 5 / 10 seconds) ---- */
 var camTimer=0,tmOpen=false,cdOn=false,cdT=0;
 function timerLabel(){var b=$("bphoto");b.setAttribute("aria-label",camTimer?"Timer "+camTimer+" seconds":"Timer off");b.setAttribute("aria-expanded",tmOpen?"true":"false")}
-function tmSync(){var b=$("bphoto");b.classList.toggle("tmset",camTimer>0);b.querySelector(".tmn").textContent=camTimer?camTimer+"s":"";[].forEach.call(document.querySelectorAll(".tmo"),function(o){o.classList.toggle("on",+o.dataset.s===camTimer);o.setAttribute("aria-pressed",String(+o.dataset.s===camTimer))});timerLabel()}
+function tmSync(){var b=$("bphoto");$("row").classList.toggle("hastm",camTimer>0);b.classList.toggle("tmset",camTimer>0);b.querySelector(".tmn").textContent=camTimer?camTimer+"s":"";[].forEach.call(document.querySelectorAll(".tmo"),function(o){o.classList.toggle("on",+o.dataset.s===camTimer);o.setAttribute("aria-pressed",String(+o.dataset.s===camTimer))});timerLabel()}
 (function(){var row=$("row");[3,5,10].forEach(function(n,i){var o=el("button",n+"s");o.type="button";o.className="tmo";o.dataset.s=String(n);o.style.setProperty("--k",String(i+1));o.setAttribute("aria-label",n+" second timer");
   o.addEventListener("pointerdown",function(e){e.stopPropagation()});
-  o.addEventListener("click",function(e){e.stopPropagation();camTimer=camTimer===n?0:n;closeTimerMenu();tmSync()});row.appendChild(o)})})();
+  o.addEventListener("click",function(e){e.stopPropagation();camTimer=n;closeTimerMenu();tmSync()});row.appendChild(o)});
+  var x=el("button");x.type="button";x.className="tmo tmx";x.dataset.s="0";x.style.setProperty("--k","4");x.setAttribute("aria-label","Turn the timer off");
+  x.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+  x.addEventListener("pointerdown",function(e){e.stopPropagation()});
+  x.addEventListener("click",function(e){e.stopPropagation();camTimer=0;closeTimerMenu();tmSync()});row.appendChild(x)})();
 function openTimerMenu(){if(rec||pv||cdOn)return;var b=$("bphoto");[].forEach.call(document.querySelectorAll(".tmo"),function(o){o.style.left=(b.offsetLeft+(b.offsetWidth-50)/2)+"px";o.style.top=(b.offsetTop+(b.offsetHeight-50)/2)+"px"});tmOpen=true;$("row").classList.add("tmopen");tmSync()}
 function closeTimerMenu(){tmOpen=false;$("row").classList.remove("tmopen");timerLabel()}
 function timerToggle(){if(rec||cdOn)return;if(tmOpen)closeTimerMenu();else openTimerMenu()}
@@ -6407,7 +6417,7 @@ function openAddAcct(){
 }
 (function(){var bp=$("bprofile");
   function cancel(){clearTimeout(lpT);lpT=null}
-  bp.addEventListener("pointerdown",function(e){if(editing)return;lpFired=false;lpXY=[e.clientX,e.clientY];cancel();lpT=setTimeout(function(){lpT=null;lpFired=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}openAcm()},450)});
+  bp.addEventListener("pointerdown",function(e){if(editing)return;lpFired=false;if(eventView&&eventView.roll&&!eventView.P.me)return;lpXY=[e.clientX,e.clientY];cancel();lpT=setTimeout(function(){lpT=null;lpFired=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}openAcm()},450)});
   bp.addEventListener("pointermove",function(e){if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>9)cancel()});
   ["pointerup","pointercancel","pointerleave"].forEach(function(t){bp.addEventListener(t,cancel)});
   bp.addEventListener("contextmenu",function(e){e.preventDefault()});
