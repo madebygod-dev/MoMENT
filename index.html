@@ -1059,6 +1059,10 @@ html.dk #stage #tref.push,html.dk #stage #tref:active{box-shadow:inset 0 0 0 1px
 .stpi{aspect-ratio:3/4;width:100%;border:0;padding:0;background:#ccc center/cover no-repeat;cursor:pointer}
 .stlb{position:absolute;left:50%;top:calc(var(--sat) + 12px);height:34px;max-width:230px;transform:translateX(-50%);padding:0 16px;border-radius:17px;display:flex;align-items:center;font:500 13px "Jost","Futura",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
 .stin{position:absolute;right:12px;top:calc(var(--sat) + 10px);width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+#stcapx{position:absolute;z-index:60;left:12px;top:calc(var(--sat) + 100px);height:38px;padding:0 14px 0 10px;border:0;border-radius:19px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;display:none;align-items:center;gap:6px;font:500 13px Jost,sans-serif;cursor:pointer}
+#stcapx svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#stage.stcap #stcapx{display:flex}
+#stage.stcap #mpill{display:none}
 .stga{top:calc(var(--sat) + 54px)}
 .stin svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sxw{padding:4px 16px calc(var(--sab,0px) + 34px)}
@@ -2092,7 +2096,7 @@ function openCam(){camEV=0;evOff();
   startCam();clearTimeout(openCam.t);openCam.t=setTimeout(function(){if(camOpen)stage.classList.add("camsettled")},800);
 }
 function closeCam(){
-  if(!camOpen)return;cdCancel();closeTimerMenu();evOff();clearTimeout(openCam.t);stage.classList.remove("camsettled");if(pv)pvClose();if(rec)stopRec(false);camOpen=false;camKeys(false);stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");var bp=$("bphoto");bp.setAttribute("aria-label",pLab);bp.setAttribute("aria-pressed",mode==="photo"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");lvStop();
+  if(!camOpen)return;if(stCap)stCapEnd();cdCancel();closeTimerMenu();evOff();clearTimeout(openCam.t);stage.classList.remove("camsettled");if(pv)pvClose();if(rec)stopRec(false);camOpen=false;camKeys(false);stage.classList.remove("camon","camrec","camclear");$("shutter").setAttribute("aria-label",sLab);var bv=$("bvideo");bv.setAttribute("aria-label",vLab);bv.setAttribute("aria-pressed",mode==="video"?"true":"false");var bp=$("bphoto");bp.setAttribute("aria-label",pLab);bp.setAttribute("aria-pressed",mode==="photo"?"true":"false");cam.classList.remove("open");cam.setAttribute("aria-hidden","true");lvStop();
   clearInterval(camClockT);var g=camGen;clearTimeout(camzT);camzT=setTimeout(function(){if(!camOpen)stage.classList.remove("camz")},720);setTimeout(function(){if(!camOpen&&g===camGen)stopCam()},700);
 }
 function flipCam(){if(rec||pv)return;evOff();camFacing=camFacing==="environment"?"user":"environment";camZset(0,true);startCam()}
@@ -2149,6 +2153,7 @@ function camShoot0(){
     full=fc.toDataURL("image/jpeg",.9);
   }else{url=demo(Math.random()*360|0);full=url}
   var f=$("cflash");f.style.transition="none";f.style.opacity=.85;requestAnimationFrame(function(){f.style.transition="opacity .4s";f.style.opacity=0});
+  if(stCap){var cp=stCap;stCap=null;cp.fin=1;stCap=cp;var sdone=cp.done;stCapEnd();closeCam();fetch(url).then(function(r){return r.blob()}).then(function(b){sdone(b)});return}
   pvShow({kind:"photo",crop:url,full:full,vert:camVert});
 }
 /* ---- preview after a shot: 0 white page with framed picture, 1 full picture + frame, 2 clean picture. Top button = add to moments, right button = save to phone ---- */
@@ -6791,7 +6796,7 @@ function stPick(slot){
   evPush({title:"Choose a photo",build:function(b,pg){
     try{STS.own=stOwn()}catch(e){}b.style.padding="0 0 calc(var(--sab,0px) + 34px)";var gr=mk("div","stpg"),t0=Date.now(),top=mk("div","sxpk");
     var cb=mk("button","sxcam");cb.type="button";cb.innerHTML=ico("cam",24)+"<span>Take a photo</span>";
-    cb.onclick=function(){if(Date.now()-t0<700)return;stCamera(function(blob){evPop();stSlotSet(slot,{blob:blob})})};top.appendChild(cb);
+    cb.onclick=function(){if(Date.now()-t0<700)return;stCamera(function(blob){stSlotSet(slot,{blob:blob})})};top.appendChild(cb);
     if(mine0){var rb=mk("button","sxcam red");rb.type="button";rb.innerHTML=ico("trash",22)+"<span>Remove photo</span>";rb.onclick=function(){if(Date.now()-t0<700)return;evPop();stSlotClear(slot)};top.appendChild(rb)}
     b.appendChild(top);
     STS.own.slice(0,90).forEach(function(f){var bt=mk("button","stpi");bt.type="button";bt.setAttribute("aria-label","Photo");bt.style.backgroundImage='url("'+(f.src||pool()[f.pi])+'")';
@@ -6961,29 +6966,19 @@ function stShareFlow(P){var rec=STS.strip,r=upRec();if(!rec||!P)return;if(!r){to
     return stvLoad(true)}).then(function(){STS.busy--;var s=stvOne(rec.sid||rec.id);toast("Invite sent to @"+P.h);
     if(s&&!rec.sid){closeStrip(true);openStrip(stvToRec(s))}else stvRefreshEditor()},function(e){STS.busy--;toast(String(e&&e.message||e).slice(0,100))})}
 /* ---- camera for strips (photos taken here are private to the strip) ---- */
+/* the strip's camera is the app's own camera (filters, timer, flash, zoom): the shot goes into the strip, never to the feed */
+var stCap=null;
+function stCapEnd(){var c=stCap;if(!c)return;stCap=null;stage.classList.remove("stcap");var x=$("stcapx");if(x)x.remove();cmode=c.prev;var el=STS.el;if(el){el.style.visibility="";try{stFit()}catch(e){}}}
 function stCamera(done){
-  if(document.getElementById("stcam"))return;
-  var o=mk("div");o.id="stcam";var vf=mk("div","vf"),v=document.createElement("video");v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.muted=true;v.autoplay=true;vf.appendChild(v);
-  var cl=ih("button","scx",ico("x",22)),fl=ih("button","scf",ico("flip",26)),sh=mk("button","scs"),tip=mk("p","sct","Photos you take here stay on your strip only. They don\u2019t go to your feed or profile.");
-  cl.type=fl.type=sh.type="button";cl.setAttribute("aria-label","Close");fl.setAttribute("aria-label","Flip camera");sh.setAttribute("aria-label","Take photo");
-  var st=null,facing=(typeof camFacing==="string"&&camFacing)||"environment",gen=0,ready=false;
-  function stop(){gen++;if(st){st.getTracks().forEach(function(t){try{t.stop()}catch(e){}});st=null}try{v.srcObject=null}catch(e){}}
-  function close(){stop();o.remove()}
-  function start(){var g=++gen;ready=false;if(st){st.getTracks().forEach(function(t){try{t.stop()}catch(e){}});st=null}
-    if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){toast("Camera unavailable here.");close();return}
-    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1440}},audio:false}).then(function(s){
-      if(g!==gen||!o.parentNode){s.getTracks().forEach(function(t){t.stop()});return}
-      st=s;v.srcObject=s;v.classList.toggle("mir",facing==="user");var p=v.play();if(p&&p.catch)p.catch(function(){});ready=true},function(){if(g===gen){toast("Couldn\u2019t open the camera.");close()}})}
-  cl.onclick=function(e){e.stopPropagation();close()};
-  fl.onclick=function(e){e.stopPropagation();facing=facing==="user"?"environment":"user";start()};
-  sh.onclick=function(e){e.stopPropagation();if(!ready||!v.videoWidth)return;
-    var w=v.videoWidth,h=v.videoHeight,s=Math.min(w,h),size=Math.min(s,1440),c=document.createElement("canvas");c.width=c.height=size;var x=c.getContext("2d");
-    if(facing==="user"){x.translate(size,0);x.scale(-1,1)}
-    x.drawImage(v,(w-s)/2,(h-s)/2,s,s,0,0,size,size);
-    try{evApply(x,size,size);fxApply(x,size,size,fxPh(FX[fxIdx]))}catch(er){}
-    c.toBlob(function(b){if(!b){toast("Couldn\u2019t take the photo.");return}close();done(b)},"image/jpeg",.9)};
-  ["pointerdown","pointermove","pointerup","touchstart","wheel","click"].forEach(function(t){o.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
-  [vf,tip,cl,fl,sh].forEach(function(n){o.appendChild(n)});stage.appendChild(o);start()}
+  if(stCap)return;
+  stCap={done:done,prev:cmode};evCloseAll();
+  var el=STS.el;if(el)el.style.visibility="hidden";
+  stage.classList.add("stcap");cmode="photo";
+  var x=ih("button","",ico("x",20)+"<span>Photo for your strip</span>");x.id="stcapx";x.type="button";x.setAttribute("aria-label","Cancel");
+  x.onclick=function(e){e.stopPropagation();closeCam()};
+  ["pointerdown","touchstart"].forEach(function(t){x.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
+  stage.appendChild(x);
+  if(camOpen){startCam();pillSync();cam.classList.remove("vid")}else openCam()}
 /* ---- the Strips home ---- */
 var STH={solo:[],pg:null,q:null,sig:""};
 function stHubSig(){return JSON.stringify([STV.list.map(function(s){return s.id+s.updated_at+s.me_status}),STH.solo.map(function(s){return s.id+s.u})])}
