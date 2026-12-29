@@ -945,7 +945,8 @@ if(DEMO&&!state.strips.some(function(s){return s.frames.length})){
   state.strips.forEach(function(s,si){order[si].forEach(function(k,i){s.frames.push({src:SAMPLES[k],t:now-(i+1)*47*60000-si*3600000})})});
 }
 function cur(){return state.strips.filter(function(s){return s.id===state.cur})[0]}
-var wiped=false;function save(){if(wiped)return;state.lastVisit=Date.now();try{syncAcct()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(typeof evPushSoon==="function")evPushSoon()}
+function stoLabel(){var n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);n+=(k.length+(localStorage.getItem(k)||"").length)*2}}catch(e){}return (n/1048576).toFixed(1)+" MB"+(SAVEERR?" · FULL":" · OK")}
+var wiped=false,SAVEERR="",SAVEN=0;function save(){if(wiped)return;state.lastVisit=Date.now();try{syncAcct()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(state));SAVEERR=""}catch(e){SAVEERR=(e&&(e.name||e.message))||"error";SAVEN++}if(typeof evPushSoon==="function")evPushSoon()}
 function fmt(t){return new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
 function el(tag,txt){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e}
 
@@ -1829,7 +1830,7 @@ function startCam(){
 }
 function camNone(){camSwapping=false;cam.classList.add("nocam");cam.classList.remove("front");if(camOpen)toast("Camera unavailable here, so shots will be demo photos.")}
 function openCam(){camEV=0;evOff();
-  if(camOpen)return;if(searching)closeSearch();closeRx();
+  if(camOpen)return;fxIdx=0;/* the camera always opens on ORIGINAL (no filter) */if(searching)closeSearch();closeRx();
   camOpen=true;camKeys(true);var vm=camMode()==="video";cam.classList.toggle("vid",vm);pillSync();cam.classList.remove("rec");stage.classList.remove("camrec");stage.classList.remove("camrec");stage.classList.add("camon","camz");clearTimeout(camzT);camSyncMode();camLabels();cam.classList.add("open");cam.setAttribute("aria-hidden","false");
   camZi=0;camZd=1;camUseUW=false;camZlabel();camLayout();fxOpen();lvStart();camClock();clearInterval(camClockT);camClockT=setInterval(camClock,15000);
   startCam();clearTimeout(openCam.t);openCam.t=setTimeout(function(){if(camOpen)stage.classList.add("camsettled")},800);
@@ -6012,7 +6013,7 @@ function openSettings(){
       stRow("lock","Private Roll",{right:S.priv?"On":"Off",fn:pgPrivate}),
       stRow("user","Roll requests",{fn:pgRollRequests}),
       stRow("block","Blocked accounts",{right:String(Object.keys(state.blocked||{}).length),fn:openBlocked})]);
-    stGroup(w,"Backup",[stRow("doc","Moments backup",{noChev:1,right:upLabel(),sub:upSub()||null}),stRow("doc","Live updates",{noChev:1,right:rtLabel(),sub:upRec()?(RT.st==="on"?null:(RT.msg?"Live connection problem: "+RT.msg+". ":"")+"Updates still arrive every few seconds."):"Log in to get live updates."})]);     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
+    stGroup(w,"Backup",[stRow("doc","Phone storage",{noChev:1,right:stoLabel(),sub:SAVEERR?"Your phone could not save everything ("+SAVEERR+"). Recent changes may not be remembered.":null}),stRow("doc","Moments backup",{noChev:1,right:upLabel(),sub:upSub()||null}),stRow("doc","Live updates",{noChev:1,right:rtLabel(),sub:upRec()?(RT.st==="on"?null:(RT.msg?"Live connection problem: "+RT.msg+". ":"")+"Updates still arrive every few seconds."):"Log in to get live updates."})]);     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
     stGroup(w,"Login",[stRow("out","Log out",{red:1,noChev:1,fn:function(){
       evConfirm("Log out?","You\u2019ll need to log in again to use MoMENT.","Log out",function(){var lr=myRec();if(lr&&lr.sess){rmCall("/auth/v1/logout",{method:"POST",tok:lr.sess.at,keep:true});delete lr.sess}AUTH.session=null;saveAuth();location.reload()},true)}})]);
     w.appendChild(mk("div","stv","MoMENT v0.9 (prototype)"));
