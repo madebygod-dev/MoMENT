@@ -6915,6 +6915,10 @@ function upSync(){
         fetch(RM.url+"/storage/v1/object/moments/"+x.p,{method:"DELETE",headers:H}).then(function(){u.x.shift();done(false)},function(){done(true)})});
       return}
     var j=u.q[t];
+    /* never trust only this phone's memory (it can be rolled back): if the server already has my moment of this kind and time, adopt it instead of uploading a copy */
+    rmCall("/rest/v1/moments?owner=eq."+r.uid+"&kind=eq."+j.k+"&taken_at=eq."+encodeURIComponent(new Date(+t).toISOString())+"&select=id,path&order=created_at.asc&limit=1",{tok:tok}).then(function(ck){
+      if(ck.ok&&ck.j&&ck.j.length){var ex=ck.j[0];u.d[t]={id:ex.id,p:ex.path};delete u.q[t];delete UPB[t];delete u.err;done(false);return}
+      if(ck.status===0||ck.status>=500||ck.status===401||ck.status===429){done(true);return}
     upBlob(t,j).then(function(b){
       if(!b){delete u.q[t];delete UPB[t];done(false);return}
       var path=r.uid+"/"+j.id+(state.vert&&state.vert[t]?"v":"")+"."+upExt(b,j.k),hh={apikey:H.apikey,Authorization:H.Authorization,"Content-Type":upMime(b,j.k)};
@@ -6932,6 +6936,7 @@ function upSync(){
           if(q&&(String(q.statusCode)==="409"||/already exists|duplicate/i.test(String(q.message||q.error||m)))){addRow();return}
           upFail(j,x.status,(q&&(q.message||q.error))||m);done(!j.dead)})
       },function(){done(true)})})
+    })
   },function(){done(true)})}
 /* anything of yours that is not on the server yet (older moments, or ones that failed before) is queued again */
 function upBackfill(){
