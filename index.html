@@ -6657,8 +6657,8 @@ function soCall(path,o){var r=upRec();if(!r)return Promise.resolve({ok:false,sta
   return rmToken(r).then(function(tok){if(!tok)return{ok:false,status:401,j:null};o=o||{};o.tok=tok;return rmCall(path,o)})}
 function soPerson(row){var h=row.username;if(!h)return null;
   var P=REAL[h]||(REAL[h]={});P.n=row.display_name||h;P.h=h;P.uid=row.id;P.real=1;P.priv=!!row.is_private;if(row.avatar_url)P.av=row.avatar_url;P.c=0;P.vw=0;P.rl=0;
-  state.realp=state.realp||{};state.realp[h]={n:P.n,uid:P.uid,priv:P.priv};return P}
-function soLoad(){var m=state.realp||{};Object.keys(m).forEach(function(h){REAL[h]={n:m[h].n,h:h,uid:m[h].uid,real:1,priv:m[h].priv,c:0,vw:0,rl:0}})}
+  state.realp=state.realp||{};state.realp[h]={n:P.n,uid:P.uid,priv:P.priv,av:P.av||(state.realp[h]&&state.realp[h].av)||null};if(!P.av&&state.realp[h].av)P.av=state.realp[h].av;return P}
+function soLoad(){var m=state.realp||{};Object.keys(m).forEach(function(h){REAL[h]={n:m[h].n,h:h,uid:m[h].uid,real:1,priv:m[h].priv,av:m[h].av||undefined,c:0,vw:0,rl:0}})}
 function soSearch(q){clearTimeout(SO.tm);
   if(q.length<2){SO.res=[];SO.q="";return}
   if(SO.q===q)return;
@@ -6700,6 +6700,15 @@ function soPull(){var r=upRec();if(!r)return;
       if(y.ok&&y.j&&y.j.map)y.j.forEach(function(row){var P=soPerson(row);if(P){if(st[row.id]==="active")state.added[P.h]=1;else{state.pend=state.pend||{};state.pend[P.h]=1}}});
       save();RCACHE={};if(searching&&!nmode&&!lmode)updateSearch()})})}
 soLoad();
+/* profile pictures: remember them on the phone, and fetch any that are missing (notifications, search, lists), so they show without opening each profile */
+var AVT=0,AVBUSY=0;
+function avFill(force){var r=upRec();if(!r||AVBUSY||DEMO)return;if(!force&&Date.now()-AVT<60000)return;
+  var miss=[],by={};Object.keys(REAL).forEach(function(h){var P=REAL[h];if(P&&P.uid&&!P.av&&!state.blocked[h]&&miss.length<100){miss.push(P.uid);by[P.uid]=h}});
+  if(!miss.length)return;AVT=Date.now();AVBUSY=1;
+  soCall("/rest/v1/profiles?id=in.("+miss.join(",")+")&select=id,avatar_url",{}).then(function(x){AVBUSY=0;if(!x.ok||!x.j||!x.j.map)return;var ch=0;
+    x.j.forEach(function(o){var h=by[o.id],P=h&&REAL[h];if(P&&o.avatar_url){P.av=o.avatar_url;state.realp=state.realp||{};if(state.realp[h])state.realp[h].av=o.avatar_url;ch=1}});
+    if(ch){save();RCACHE={};try{if(searching&&nmode)updateNotif();else if(searching&&!lmode)updateSearch()}catch(e){}}},function(){AVBUSY=0})}
+setTimeout(function(){avFill(1)},2500);setInterval(function(){if(!document.hidden)avFill()},30000);
 window.addEventListener("online",soFlush);setTimeout(function(){soFlush();soPull();soPullMe();soRestoreMe()},3500);
 /* real moments (stage 2C-b): other people's approved moments, read from the server */
 var SOR={},SOF={live:{photo:[],video:[]},fresh:null,t:0,busy:null},SOD={live:{photo:[],video:[]},fresh:null,busy:null};
@@ -7187,6 +7196,7 @@ function updateSearch(){
   layoutR();
 }
 function openSearch(){
+  try{avFill()}catch(e){}
   searching=true;
   rsheet.style.transition="height 0s";rsheet.style.height="0px";rsheet.style.visibility="visible";void rsheet.offsetHeight;
   stage.classList.add("searching");
@@ -7386,6 +7396,7 @@ function updateNotif(){
   layoutR();
 }
 function openNotif(){
+  try{avFill()}catch(e){}
   nmode=true;stage.classList.add("nmode");seedNotifs();
   var bn=$("bnotif");bn.setAttribute("aria-expanded","true");bn.setAttribute("aria-label","Close notifications");
   nfresh={};(state.notifs||[]).forEach(function(n){if(n.unread){nfresh[n.id]=1;n.unread=false}});save();updateBell();
