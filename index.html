@@ -7708,6 +7708,8 @@ function soFeedLoad(ms){
     if(!x.ok||!x.j||!x.j.map)return;
     var rows=x.j;
     return soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(fr){
+      /* moments that came in while the app was closed: friends' moments I have never seen. They are held behind the pill, not dropped into the strip */
+      var had=state.sseen&&Object.keys(state.sseen).length>0;SOF.news=had?fr.filter(function(f){return !f.me&&f.rid&&!SOF.ids[f.rid]&&!seenHas(f.rid)}):[];
       fr.forEach(function(f){SOF.ids[f.rid]=1});seenAdd(fr.map(function(f){return f.rid}));if(t0&&(!state.socur||Date.parse(state.socur)<t0)){state.socur=new Date(t0).toISOString()}
       SOF.fresh={photo:fr.filter(function(f){return f.k==null}),video:fr.filter(function(f){return f.k!=null})};SOF.t=Date.now()})
   }).then(function(){SOF.busy=null},function(){SOF.busy=null});
@@ -7742,7 +7744,9 @@ function soDiscLoad(ms){
   return Promise.race([p,new Promise(function(res){setTimeout(res,ms||8000)})])}
 setTimeout(function(){evPull(1);evPushAll()},3500);
 setTimeout(function(){Promise.all([soFeedLoad(),soDiscLoad()]).then(function(){setTimeout(function(){soRxLoad(1)},800);
-  if(!SOF.fresh&&!SOD.fresh){posRestoreLaunch();return}soTake();
+  if(!SOF.fresh&&!SOD.fresh){posRestoreLaunch();return}
+  (function(){var nw=(SOF.news||[]).slice().sort(function(a,b){return a.t-b.t});SOF.news=null;nw.forEach(function(f){var kind=f.k!=null?"video":"photo";held[f.t]={tab:"friends",k:kind};state.unseen[kind]=(state.unseen[kind]||0)+1});if(nw.length){seenN["photo|friends"]=0;seenN["video|friends"]=0;save()}})();
+  soTake();
   if((pull<3||!strip.querySelector(".fr"))&&!eventView&&!searching&&!camOpen&&!drag){RCACHE={};pull=0;render();pull=0;apply(false);delete edges[curKey()];savedPull[curKey()]=0;updateNew()}
   else if(!eventView&&!searching&&!camOpen&&(state.cur==="friends"||state.cur==="world")){var gw=0;(function tryM(){if(drag||rolling||glideRaf){if(++gw<8)setTimeout(tryM,600);return}anchorRender()})()}
   posRestoreLaunch()})},2500);
