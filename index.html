@@ -6901,10 +6901,10 @@ function stShs(bl){
   item(r1,"Email","mail","#5bbcf0",send);
   item(r1,"More","more","",send);r1.lastChild.querySelector(".ci").classList.add("g");
   void shsEl.offsetWidth;shsEl.classList.add("show")}
-/* a strip with videos is saved as a video: the paper, the photos and every clip playing together (silent, up to 15 seconds, shorter clips loop) */
+/* a strip with videos is saved as a video: the paper, the photos and every clip playing together (silent, always 15 seconds so it fits a story; shorter clips loop) */
 function stExportVideo(cv,bg,items,lay,wm,ink,nm){return new Promise(function(res){
   var mime=recMime();if(!mime&&mime!==""||!window.MediaRecorder||!cv.captureStream){res(null);return}
-  var vids=items.filter(function(it){return it&&it.v}),D=Math.min(15,Math.max.apply(null,vids.map(function(it){return it.dur||3})));if(!isFinite(D)||D<2)D=3;
+  var vids=items.filter(function(it){return it&&it.v}),D=15;
   stVidStop();vids.forEach(function(it){it.live=1;try{it.v.currentTime=0}catch(e){}});
   stDraw(cv,bg,items,lay,wm,ink,nm);
   var stream=cv.captureStream(24),mr,ch=[];
