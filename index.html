@@ -2546,7 +2546,7 @@ function openTimerMenu(){if(rec||pv||cdOn)return;var b=$("bphoto");[].forEach.ca
 function closeTimerMenu(){tmOpen=false;$("row").classList.remove("tmopen");timerLabel()}
 function timerToggle(){if(rec||cdOn)return;if(tmOpen)closeTimerMenu();else openTimerMenu()}
 document.addEventListener("pointerdown",function(e){if(tmOpen&&!e.target.closest("#bphoto,.tmo"))closeTimerMenu()},true);
-function cdShow(n){var t=$("tcd"),r=crect.getBoundingClientRect(),c=cam.getBoundingClientRect();t.style.left=(r.left-c.left+r.width/2)+"px";t.style.top=(r.top-c.top+r.height/2)+"px";t.textContent=String(n);t.classList.remove("pop");void t.offsetWidth;t.classList.add("pop")}
+function cdShow(n){var t=$("tcd"),r=crect.getBoundingClientRect(),c=(t.offsetParent||cam).getBoundingClientRect();t.style.left=(r.left-c.left+r.width/2)+"px";t.style.top=(r.top-c.top+r.height/2)+"px";t.textContent=String(n);t.classList.remove("pop");void t.offsetWidth;t.classList.add("pop")}
 function cdCancel(){clearInterval(cdT);cdT=0;if(!cdOn)return;cdOn=false;stage.classList.remove("cdon");var t=$("tcd");t.classList.remove("pop");t.style.opacity="0"}
 function cdRun(fn){var n=camTimer;cdOn=true;stage.classList.add("cdon");$("tcd").style.opacity="";cdShow(n);cdT=setInterval(function(){n--;if(n<=0){cdCancel();fn()}else cdShow(n)},1000)}
 /* pinch to zoom (works while recording too): fingers apart = zoom in, fingers together = zoom out, smooth between 1x and 4x */
