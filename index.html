@@ -6826,10 +6826,14 @@ function stPaint(){
   el.style.setProperty("--sti",ink);
   Promise.all([stItems(lay),wmImg(),stPaperLoad()]).then(function(r){if(tok!==STS.tok||!STS.el)return;STS.cur=r[0];STS.wmI=r[1];stDraw(cv,null,r[0],lay,r[1],ink,stNames(STS.strip));stFit();stVidSync()})}
 var stRaf=0;function stRedraw(){if(stRaf||!STS.el||!STS.cur)return;stRaf=requestAnimationFrame(function(){stRaf=0;if(!STS.el||!STS.cur)return;stDraw(STS.el.querySelector(".stcv"),null,STS.cur,STS.lay,STS.wmI,stInk(STB[STS.bg].c),stNames(STS.strip))})}
+/* iPhone Safari keeps the old blurred colour behind the glass buttons after the background changes (and fixes itself while screen-recording): switch the blur off and on again to make it repaint */
+function stGlassKick(){var el=STS.el;if(!el)return;var g=el.querySelectorAll(".stgl,.stsg,.stbk");
+  [].forEach.call(g,function(n){n.style.webkitBackdropFilter="none";n.style.backdropFilter="none"});void el.offsetHeight;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){[].forEach.call(g,function(n){n.style.webkitBackdropFilter="";n.style.backdropFilter=""})})})}
 function stSetBg(i){
   var chg=STS.bg!==i;STS.bg=i;var el=STS.el;if(!el)return;if(chg&&STS.strip)stBgSave(i);var bgE=el.querySelector(".stbg");
-  bgE.style.backgroundImage='url("'+STB[i].t+'")';
-  stBgLoad(i).then(function(im){if(STS.bg===i&&STS.el)bgE.style.backgroundImage='url("'+im.src+'")'},function(){});
+  bgE.style.backgroundImage='url("'+STB[i].t+'")';stGlassKick();setTimeout(stGlassKick,260);
+  stBgLoad(i).then(function(im){if(STS.bg===i&&STS.el){bgE.style.backgroundImage='url("'+im.src+'")';stGlassKick();setTimeout(stGlassKick,200)}},function(){});
   stPaint()}
 function stPick(slot){
   var cur0=STS.sel[STS.lay][slot],mine0=stMine(cur0);
