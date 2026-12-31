@@ -881,8 +881,8 @@ li:first-child>.nrow{border-top:0}
 #mpill[data-m="wiggle"] span:nth-of-type(1){transform:rotateY(90deg) translateZ(14px);opacity:0}
 #mpill[data-m="wiggle"] span:nth-of-type(2){transform:rotateY(-90deg) translateZ(14px);opacity:0}
 #mpill[data-m="wiggle"] span:nth-of-type(3){transform:rotateY(0) translateZ(14px);opacity:1}
-#wigc{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:800 26px/1 "Jost",system-ui,sans-serif;color:#355794;pointer-events:none;z-index:2}
-.camprev #wigc{display:none!important}
+#wigc{position:absolute;inset:0;display:none!important;align-items:center;justify-content:center;font:800 26px/1 "Jost",system-ui,sans-serif;color:#355794;pointer-events:none;z-index:2}
+.camon:not(.camprev) #wigc.on{display:flex!important}
 #wigh{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translate(-50%,-8px);z-index:12;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:700 13px/1 "Jost",system-ui,sans-serif;letter-spacing:.4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s ease}
 #wigh.show{opacity:1;transform:translate(-50%,0)}
 .camon.cvid:not(.camprev) #shutter i{background:#ff3b30;box-shadow:0 0 14px rgba(255,59,48,.55)}
@@ -2588,7 +2588,7 @@ function wigOff(g0,g,W,H,R,cx,cy){
   var ex=function(x,y){var v=E[x+","+y];return v===undefined?best:v};
   return{x:bx+sub(ex(bx-1,by),best,ex(bx+1,by)),y:by+sub(ex(bx,by-1),best,ex(bx,by+1)),e:best}}
 var wigS={shots:[],t:0,tor:false};
-function wigCount(){var c=$("wigc");if(!c){c=document.createElement("span");c.id="wigc";$("shutter").appendChild(c)}var on=camMode()==="wiggle"&&!pv;c.style.display=on?"flex":"none";c.textContent=String(4-wigS.shots.length)}
+function wigCount(){var c=$("wigc");if(!c){c=document.createElement("span");c.id="wigc";$("shutter").appendChild(c)}var on=camMode()==="wiggle"&&!pv&&camOpen;c.classList.toggle("on",on);c.textContent=String(4-wigS.shots.length)}
 function wigReset(){wigS.shots=[];if(wigS.tor){torchSet(false);wigS.tor=false}wigCount()}
 function wigShoot(){
   if(!camOpen||camBusy||pv||wigOn||rec)return;
@@ -2641,7 +2641,7 @@ function wigShoot(){
       function draw(u){frame(cv,"a","fa",u);frame(cvF,"b","fb",u)}
       draw(0);
       var poster=cvF.toDataURL("image/jpeg",.85),posterC=cv.toDataURL("image/jpeg",.85);
-      var mime=recMime(),CYC=2600,CYCLES=2,DUR=CYC*CYCLES;
+      var mime=recMime(),STEP=95,SEQ=[0,1,2,3,2,1],CYCLES=8,DUR=STEP*SEQ.length*CYCLES;
       function mk(c,bps){var ch=[],m;try{m=new MediaRecorder(c.captureStream(),mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps})}catch(e){m=new MediaRecorder(c.captureStream())}m.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};return{m:m,ch:ch,done:false}}
       var R1=mk(cv,3500000),R2=mk(cvF,1800000),fired=false;
       function fin(){if(!(R1.done&&R2.done)||fired)return;fired=true;
@@ -2655,7 +2655,7 @@ function wigShoot(){
       R1.m.start(100);R2.m.start(100);
       var t0=performance.now(),tk=setInterval(function(){var t=performance.now()-t0;
         if(t>=DUR){clearInterval(tk);draw(0);setTimeout(function(){try{R1.m.stop();R2.m.stop()}catch(e){R1.done=R2.done=true;fin()}},250);return}
-        draw(1.5-1.5*Math.cos(2*Math.PI*t/CYC))},33);
+        var n=Math.floor(t/STEP);if(n!==tk.n){tk.n=n;draw(SEQ[n%SEQ.length])}},16);tk.n=-1;
     }catch(e){fail("Wiggle didn\u2019t work. Try again.")}
   }
   }
