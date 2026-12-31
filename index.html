@@ -876,6 +876,13 @@ li:first-child>.nrow{border-top:0}
 #mpill span:nth-of-type(2){transform:rotateY(90deg) translateZ(14px);opacity:0}
 #mpill[data-m="video"] span:nth-of-type(1){transform:rotateY(-90deg) translateZ(14px);opacity:0}
 #mpill[data-m="video"] span:nth-of-type(2){transform:rotateY(0) translateZ(14px);opacity:1}
+#mpill span:nth-of-type(3){transform:rotateY(-90deg) translateZ(14px);opacity:0}
+#mpill[data-m="video"] span:nth-of-type(3){transform:rotateY(90deg) translateZ(14px);opacity:0}
+#mpill[data-m="wiggle"] span:nth-of-type(1){transform:rotateY(90deg) translateZ(14px);opacity:0}
+#mpill[data-m="wiggle"] span:nth-of-type(2){transform:rotateY(-90deg) translateZ(14px);opacity:0}
+#mpill[data-m="wiggle"] span:nth-of-type(3){transform:rotateY(0) translateZ(14px);opacity:1}
+#wigh{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translate(-50%,-8px);z-index:12;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:700 13px/1 "Jost",system-ui,sans-serif;letter-spacing:.4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s ease}
+#wigh.show{opacity:1;transform:translate(-50%,0)}
 .camon.cvid:not(.camprev) #shutter i{background:#ff3b30;box-shadow:0 0 14px rgba(255,59,48,.55)}
 @media (prefers-reduced-motion:reduce){#mpill,#mpill span{transition-duration:.01s}}
 
@@ -1165,7 +1172,7 @@ setTimeout(function(){var x=document.getElementById('boot');if(x)x.remove()},900
     <div id="note" class="glass"></div>
     <div id="toast" role="status"></div><span id="probe"></span>
     <div id="dock">
-      <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><span class="tm" aria-hidden="true"><svg class="tmi" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.6 2.9h4.8M18.3 6.3l1.3-1.3"/></svg><b class="tmn"></b></span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><div id="tcd" aria-live="assertive"></div><div id="mpill" role="button" tabindex="0" data-m="photo" aria-label="Photo mode. Tap for video"><span class="mw">PHOTO</span><span class="mw">VIDEO</span></div><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button><button id="cfs" type="button" aria-label="Switch to vertical frame" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+      <div id="row"><button id="addev" class="glass" type="button" aria-label="Add an event" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bphoto" class="ibtn glass" aria-label="Photos" aria-pressed="true"><span class="tm" aria-hidden="true"><svg class="tmi" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.6 2.9h4.8M18.3 6.3l1.3-1.3"/></svg><b class="tmn"></b></span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button><button id="shutter" class="glass" aria-label="Take a moment"><i></i></button><div id="tcd" aria-live="assertive"></div><div id="mpill" role="button" tabindex="0" data-m="photo" aria-label="Photo mode. Tap for video"><span class="mw">PHOTO</span><span class="mw">VIDEO</span><span class="mw">WIGGLE</span></div><button id="bvideo" class="ibtn glass" aria-label="Videos" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></svg></button><button id="cfl" type="button" aria-label="Flash off" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><defs><mask id="flm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M2.6 2.6 21.4 21.4" stroke="#000" stroke-width="4.6" stroke-linecap="round"/></mask></defs><path mask="url(#flm)" fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/><path d="M3.4 3.4 20.6 20.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="fn" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 1.8 5 13.4h5.5L9.3 22.2 19 10.2h-5.7z"/></svg></button><button id="cfs" type="button" aria-label="Switch to vertical frame" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
       <div id="tabs" class="glass"></div>
       <div id="ftabs" class="glass" aria-label="Filters"><div id="fhl"></div><div id="fsc" role="listbox"></div></div>
     </div>
@@ -1822,8 +1829,8 @@ function snap(){
   if(tmOpen)closeTimerMenu();
   var vm=cam.classList.contains("vid");
   if(vm&&rec){stopRec(true);return}
-  if(camTimer>0&&!camBusy){cdRun(function(){if(!camOpen||pv)return;if(vm)startRec();else camShoot()});return}
-  if(vm)startRec();else camShoot();
+  if(camTimer>0&&!camBusy){cdRun(function(){if(!camOpen||pv)return;if(vm)startRec();else if(camMode()==="wiggle")wigShoot();else camShoot()});return}
+  if(vm)startRec();else if(camMode()==="wiggle")wigShoot();else camShoot();
 }
 /* a moment shot in Discover also lands in Rolls as a held new moment, and the "new moment" pill is shown in Rolls only (never in Discover) */
 function mirrorRolls(kind,tn,fr){
@@ -1853,7 +1860,7 @@ noCam();
 /* ---------- camera section ---------- */
 /* the phone's volume buttons (and the Camera Control button) take the picture / start+stop the video; the iPhone app tells us through window.__momentShutter */
 function camKeys(on){try{var C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.CameraKeys;if(P&&P.setActive)P.setActive({active:!!on})}catch(e){}}
-window.__momentShutter=function(){if(!camOpen||pv||camBusy&&!rec)return false;if(cam.classList.contains("vid")&&!rec&&(!camStream||!cfg.videoWidth||!window.MediaRecorder))return false;try{snap()}catch(e){return false}return true};
+window.__momentShutter=function(){if(!camOpen||pv||camBusy&&!rec)return false;if(wigOn)return false;if((cam.classList.contains("vid")||camMode()==="wiggle")&&!rec&&(!camStream||!cfg.videoWidth||!window.MediaRecorder))return false;try{snap()}catch(e){return false}return true};
 var camzT=0,cam=$("cam"),cbg=$("cbg"),cfg=$("cfg"),crect=$("crect"),chead=$("chead"),camStream=null,camFacing="environment",camOpen=false,camBusy=false,camClockT=0,camGen=0,camLast=0,camR={l:8,t:0,w:0,h:0},camZi=0,camZd=1,camUW=null,camMain=null,camUseUW=false,camHWz=false,ZSTEP=[1,.5,2,4],ZTXT=["1\u00d7","0.5\u00d7","2\u00d7","4\u00d7"];
 cam.classList.add("clear");
 var pLab=$("bphoto").getAttribute("aria-label"),vLab=$("bvideo").getAttribute("aria-label"),sLab=$("shutter").getAttribute("aria-label");
@@ -2119,7 +2126,7 @@ function fxOpen(){
   fxIdx=Math.max(0,Math.min(FX.length-1,fxIdx));fxSet(fxIdx,false);
 }
 function camSyncMode(){var c=cam.classList.contains("clear");stage.classList.toggle("camclear",c);if(camOpen){$("bvideo").setAttribute("aria-label","Flip camera");$("bvideo").setAttribute("aria-pressed","false")}}
-function camLabels(){var vm=cam.classList.contains("vid");$("shutter").setAttribute("aria-label",rec?"Stop recording":(vm?"Record video":"Take photo"))}
+function camLabels(){var vm=cam.classList.contains("vid");$("shutter").setAttribute("aria-label",rec?"Stop recording":(vm?"Record video":(camMode()==="wiggle"?"Take wiggle":"Take photo")))}
 var camVert=!!state.camVert;
 function camLayout(){
   var W=cam.clientWidth,H=cam.clientHeight;if(!W||!H)return;
@@ -2541,26 +2548,87 @@ cam.addEventListener("pointermove",function(e){
 });
 /* camera mode (photo / video): chosen with the pill above the shutter, or by sliding left (video) / right (photo) on the camera. Events use their own choice and their media rule. */
 function camMode(){return evCapOn()?evCap:cmode}
-function pillSync(){var p=$("mpill");if(!p)return;var v=camMode()==="video";p.setAttribute("data-m",v?"video":"photo");p.setAttribute("aria-label",v?"Video mode. Tap for photo":"Photo mode. Tap for video");stage.classList.toggle("cvid",v)}
+function camModes(){return(evCapOn()||stCap)?["photo","video"]:["photo","video","wiggle"]}
+function camStep(dir,wrap){var l=camModes(),i=l.indexOf(camMode());if(i<0)i=0;i+=dir;if(wrap)i=(i+l.length)%l.length;return l[Math.max(0,Math.min(l.length-1,i))]}
+function pillSync(){var p=$("mpill");if(!p)return;var m=camMode(),v=m==="video";p.setAttribute("data-m",m==="video"||m==="wiggle"?m:"photo");p.setAttribute("aria-label",m==="video"?"Video mode. Tap for wiggle":m==="wiggle"?"Wiggle mode. Tap for photo":"Photo mode. Tap for video");stage.classList.toggle("cvid",v)}
 function camSetMode(m){
   if(!camOpen||rec||pv||cdOn)return;
   var was=camMode();
   if(evCapOn())evSetCap(m);else cmode=m;
   pillSync();
   if(camMode()===was)return;
-  var v=camMode()==="video";cam.classList.add("cmswap");camSetMode.t0=Date.now();clearTimeout(camSetMode.t);camSetMode.t=setTimeout(function(){cam.classList.remove("cmswap")},3000);cam.classList.toggle("vid",v);camLabels();lvSize();startCam();
+  var v=camMode()==="video";cam.classList.add("cmswap");camSetMode.t0=Date.now();clearTimeout(camSetMode.t);camSetMode.t=setTimeout(function(){cam.classList.remove("cmswap")},3000);cam.classList.toggle("vid",v);camLabels();lvSize();startCam();if(camMode()==="wiggle")wigHint("Press the button and sway gently",2200);else{var wh=$("wigh");if(wh)wh.classList.remove("show")}
 }
 $("mpill").addEventListener("pointerdown",function(e){e.stopPropagation()});
-$("mpill").addEventListener("click",function(e){e.stopPropagation();camSetMode(camMode()==="video"?"photo":"video")});
-$("mpill").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();camSetMode(camMode()==="video"?"photo":"video")}});
+$("mpill").addEventListener("click",function(e){e.stopPropagation();camSetMode(camStep(1,true))});
+$("mpill").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();camSetMode(camStep(1,true))}});
 var swP=null;
 cam.addEventListener("pointerdown",function(e){if(!camOpen||pv||rec||e.target.closest("button,#fev,#ftabs,#mpill"))return;if(swP&&swP.id!==e.pointerId){swP.bad=true;return}swP={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),bad:false}});
 cam.addEventListener("pointermove",function(e){if(swP&&swP.id===e.pointerId){var ax=Math.abs(e.clientX-swP.x),ay=Math.abs(e.clientY-swP.y);if(ay>28&&ay>ax*.8)swP.bad=true}});
 cam.addEventListener("pointerup",function(e){var d=swP;if(!d||d.id!==e.pointerId)return;swP=null;var dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(d.bad||pv||rec||!camOpen||Date.now()-camPinchT<600||Date.now()-d.t>900)return;
   if(Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.7)return;
-  camPinchT=Date.now();camLast=0;camSetMode(dx<0?"video":"photo")});
+  camPinchT=Date.now();camLast=0;camSetMode(camStep(dx<0?1:-1,false))});
 cam.addEventListener("pointercancel",function(){swP=null});
+/* ---- wiggle: 4 quick shots while you sway, lined up on the middle, played back and forth as a short silent loop (an ordinary video moment) ---- */
+var wigOn=false;
+function wigHint(t,ms){var h=$("wigh");if(!h){h=document.createElement("div");h.id="wigh";h.setAttribute("aria-live","polite");cam.appendChild(h)}h.textContent=t;h.classList.add("show");clearTimeout(wigHint.t);if(ms)wigHint.t=setTimeout(function(){h.classList.remove("show")},ms)}
+function wigGray(c,W,H){var t=document.createElement("canvas");t.width=W;t.height=H;var x=t.getContext("2d");x.drawImage(c,0,0,W,H);var d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(var i=0;i<W*H;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;return g}
+function wigOff(g0,g,W,H){/* where does the middle of frame 0 sit in frame g? small search, in the small picture */
+  var R=7,mx=Math.round(W*.2),my=Math.round(H*.2),best=1e18,bx=0,by=0;
+  for(var dy=-R;dy<=R;dy++)for(var dx=-R;dx<=R;dx++){var e=0,n=0;
+    for(var y=my;y<H-my;y+=2){var r0=y*W,r1=(y+dy)*W;for(var xx=mx;xx<W-mx;xx+=2){var d=g0[r0+xx]-g[r1+xx+dx];e+=d*d;n++}}
+    e/=n;if(e<best){best=e;bx=dx;by=dy}}
+  return[bx,by]}
+function wigShoot(){
+  if(!camOpen||camBusy||pv||wigOn||rec)return;
+  if(!camStream||!cfg.videoWidth||!window.MediaRecorder){toast("Wiggle isn't available here yet.");return}
+  wigOn=true;camBusy=true;
+  var front=cam.classList.contains("front"),CVH=Math.round(800*camR.h/camR.w),FW=480,FH=2*Math.round(480*camR.H/camR.W/2),shots=[],N=4,GAP=330;
+  function grab(){var v=cfg;csDraw(v,front);fxApply(CSx,CS.width,CS.height,fxPh(FX[fxIdx]));var rc=csRect();
+    var a=document.createElement("canvas");a.width=800;a.height=CVH;a.getContext("2d").drawImage(CS,rc[0],rc[1],rc[2],rc[3],0,0,800,CVH);
+    var b=document.createElement("canvas");b.width=FW;b.height=FH;b.getContext("2d").drawImage(CS,0,0,CS.width,CS.height,0,0,FW,FH);
+    shots.push({a:a,b:b});
+    var f=$("cflash");f.style.transition="none";f.style.opacity=.28;requestAnimationFrame(function(){f.style.transition="opacity .25s";f.style.opacity=0})}
+  function fail(m){wigOn=false;camBusy=false;wigHint("",0);$("wigh").classList.remove("show");if(m)toast(m)}
+  var k=0;wigHint("Sway your phone gently",0);
+  grab();k=1;
+  var iv=setInterval(function(){
+    if(!camOpen||pv){clearInterval(iv);fail();return}
+    try{grab()}catch(e){clearInterval(iv);fail("Wiggle didn\u2019t work. Try again.");return}
+    k++;if(k>=N){clearInterval(iv);wigHint("Making your wiggle\u2026",0);setTimeout(build,30)}
+  },GAP);
+  function build(){
+    try{
+      /* line the 4 shots up on the middle of the first one */
+      var SW=96,SH=Math.max(24,Math.round(96*CVH/800)),g0=wigGray(shots[0].a,SW,SH),offs=[[0,0]];
+      for(var i=1;i<N;i++){var o=wigOff(g0,wigGray(shots[i].a,SW,SH),SW,SH);offs.push(o)}
+      var Z=1.1;/* a little zoom hides the edges after sliding */
+      function place(cv,src,o,sc){var W=cv.width,H=cv.height,x=cv.getContext("2d"),ox=o[0]/SW*W,oy=o[1]/SH*H,dw=W*Z,dh=H*Z;x.drawImage(src,-(dw-W)/2+ox,-(dh-H)/2+oy,dw,dh)}
+      var cv=document.createElement("canvas");cv.width=800;cv.height=CVH;var cvF=document.createElement("canvas");cvF.width=FW;cvF.height=FH;
+      var x=cv.getContext("2d"),xF=cvF.getContext("2d");
+      [cv,cvF].forEach(function(c){c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c)});
+      function draw(i){place(cv,shots[i].a,offs[i]);place(cvF,shots[i].b,offs[i])}
+      draw(0);
+      var poster=cvF.toDataURL("image/jpeg",.85),posterC=cv.toDataURL("image/jpeg",.85);
+      var mime=recMime(),seq=[0,1,2,3,2,1],STEP=130,LOOPS=3,total=seq.length*LOOPS;
+      function mk(c,bps){var ch=[],m;try{m=new MediaRecorder(c.captureStream(),mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps})}catch(e){m=new MediaRecorder(c.captureStream())}m.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};return{m:m,ch:ch,done:false}}
+      var R1=mk(cv,2500000),R2=mk(cvF,1500000),fired=false;
+      function fin(){if(!(R1.done&&R2.done)||fired)return;fired=true;
+        [cv,cvF].forEach(function(c){if(c.parentNode)c.parentNode.removeChild(c)});
+        var type=(R1.m.mimeType||mime||"video/mp4").split(";")[0],blob=new Blob(R1.ch,{type:type}),fb=new Blob(R2.ch,{type:type});if(fb.size<2000)fb=null;
+        wigOn=false;camBusy=false;$("wigh").classList.remove("show");
+        if(blob.size<2000){toast("Wiggle didn\u2019t save. Try again.");return}
+        if(!camOpen){return}
+        pvShow({kind:"video",blob:blob,fullBlob:fb,poster:poster,posterC:posterC,vout:[null,null,null],vert:camVert,wig:1})}
+      R1.m.onstop=function(){R1.done=true;fin()};R2.m.onstop=function(){R2.done=true;fin()};
+      R1.m.start(100);R2.m.start(100);
+      var n=0;var iv2=setInterval(function(){
+        if(n>=total){clearInterval(iv2);setTimeout(function(){try{R1.m.stop();R2.m.stop()}catch(e){R1.done=R2.done=true;fin()}},STEP);return}
+        draw(seq[n%seq.length]);n++},STEP);
+    }catch(e){fail("Wiggle didn\u2019t work. Try again.")}
+  }
+}
 /* ---- timer (3 / 5 / 10 seconds) ---- */
 var camTimer=0,tmOpen=false,cdOn=false,cdT=0;
 function timerLabel(){var b=$("bphoto");b.setAttribute("aria-label",camTimer?"Timer "+camTimer+" seconds":"Timer off");b.setAttribute("aria-expanded",tmOpen?"true":"false")}
