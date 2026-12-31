@@ -883,6 +883,27 @@ li:first-child>.nrow{border-top:0}
 #mpill[data-m="wiggle"] span:nth-of-type(3){transform:rotateY(0) translateZ(14px);opacity:1}
 #wigc{position:absolute;inset:0;display:none!important;align-items:center;justify-content:center;font:800 26px/1 "Jost",system-ui,sans-serif;color:#355794;pointer-events:none;z-index:2}
 .camon:not(.camprev) #wigc.on{display:flex!important}
+#wigA{position:absolute;inset:0;z-index:9000;background:#0b0b0d;color:#fff;display:flex;flex-direction:column;align-items:center;font-family:"Jost",system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 calc(env(safe-area-inset-bottom,0px) + 14px)}
+#wigA .wa-top{width:100%;display:flex;align-items:center;padding:4px 12px;box-sizing:border-box}
+#wigA .wa-x{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer}
+#wigA .wa-t{flex:1;text-align:center;font-weight:700;font-size:12px;letter-spacing:1.4px;padding-right:38px}
+#wigA .wa-mid{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:8px 14px;box-sizing:border-box}
+#wigA .wa-img{position:relative;max-width:100%;max-height:100%;height:100%;border-radius:10px;overflow:hidden;background:#000;touch-action:manipulation}
+#wigA .wa-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+#wigA .wa-r,#wigA .wa-g{position:absolute;display:none;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:none;box-sizing:border-box}
+#wigA .wa-r{border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.4)}
+#wigA .wa-r:after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#ff3b30}
+#wigA .wa-g{border:2px dashed rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#wigA .wa-cap{font-size:13px;opacity:.85;padding:4px 18px;text-align:center}
+#wigA .wa-th{display:flex;gap:7px;padding:8px 12px;max-width:100%;box-sizing:border-box;overflow-x:auto}
+#wigA .wa-tb{position:relative;flex:0 0 auto;width:50px;height:66px;border-radius:8px;border:2px solid transparent;padding:0;background:#222;overflow:hidden;cursor:pointer;opacity:.6}
+#wigA .wa-tb.on{border-color:#fff;opacity:1}
+#wigA .wa-tb img{width:100%;height:100%;object-fit:cover;display:block}
+#wigA .wa-tb i{display:none;position:absolute;right:2px;bottom:2px;width:17px;height:17px;border-radius:50%;background:#2ecc71;color:#fff;font:700 11px/17px system-ui;text-align:center;font-style:normal}
+#wigA .wa-tb.ok i{display:block}
+#wigA .wa-go{width:calc(100% - 40px);max-width:340px;height:48px;border-radius:999px;border:0;background:#fff;color:#111;font:800 14px "Jost",system-ui,sans-serif;letter-spacing:1.4px;cursor:pointer}
+#wigA .wa-go:disabled{opacity:.35}
+#wigA .wa-sk{margin-top:8px;border:0;background:none;color:#fff;opacity:.7;font:600 12px "Jost",system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 #wigh{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translate(-50%,-8px);z-index:12;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:700 13px/1 "Jost",system-ui,sans-serif;letter-spacing:.4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s ease}
 #wigh.show{opacity:1;transform:translate(-50%,0)}
 .camon.cvid:not(.camprev) #shutter i{background:#ff3b30;box-shadow:0 0 14px rgba(255,59,48,.55)}
@@ -2575,21 +2596,49 @@ cam.addEventListener("pointercancel",function(){swP=null});
 /* ---- wiggle: 4 quick shots while you sway, lined up on the middle, played back and forth as a short silent loop (an ordinary video moment) ---- */
 var wigOn=false;
 function wigHint(t,ms){var h=$("wigh");if(!h){h=document.createElement("div");h.id="wigh";h.setAttribute("aria-live","polite");cam.appendChild(h)}h.textContent=t;h.classList.add("show");clearTimeout(wigHint.t);if(ms)wigHint.t=setTimeout(function(){h.classList.remove("show")},ms)}
-function wigGray(c,W,H,ang){var t=document.createElement("canvas");t.width=W;t.height=H;var x=t.getContext("2d");if(ang){x.translate(W/2,H/2);x.rotate(ang);x.translate(-W/2,-H/2)}x.drawImage(c,0,0,W,H);var d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(var i=0;i<W*H;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;return g}
+function wigGray(c,W,H,ang,px,py){var t=document.createElement("canvas");t.width=W;t.height=H;var x=t.getContext("2d");if(ang){x.translate(px*W,py*H);x.rotate(ang);x.translate(-px*W,-py*H)}x.drawImage(c,0,0,W,H);var d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(var i=0;i<W*H;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;return g}
 /* where does the middle of picture 0 sit in picture g? (brightness-normalised so the flash or exposure changes don't fool it); returns whole-pixel + fraction */
-function wigOff(g0,g,W,H,R,cx,cy){
-  var mx=Math.round(W*.18),my=Math.round(H*.18),best=1e18,bx=0,by=0,E={};
-  var m0=0,n0=0;for(var y=my;y<H-my;y+=2)for(var xx=mx;xx<W-mx;xx+=2){m0+=g0[y*W+xx];n0++}m0/=n0;
+function wigOff(g0,g,W,H,R,cx,cy,px,py){
+  var best=1e18,bx=0,by=0,E={},rw=Math.round(W*.2),rh=Math.round(H*.16),ax=Math.abs(cx)+R+3,ay=Math.abs(cy)+R+3,X0=Math.max(ax,Math.round(px*W)-rw),X1=Math.min(W-ax,Math.round(px*W)+rw),Y0=Math.max(ay,Math.round(py*H)-rh),Y1=Math.min(H-ay,Math.round(py*H)+rh);
+  var m0=0,n0=0;for(var y=Y0;y<Y1;y+=2)for(var xx=X0;xx<X1;xx+=2){m0+=g0[y*W+xx];n0++}m0/=n0;
   for(var dy=cy-R;dy<=cy+R;dy++)for(var dx=cx-R;dx<=cx+R;dx++){
-    var m1=0,n=0;for(var y=my;y<H-my;y+=2){var r1=(y+dy)*W;for(var xx=mx;xx<W-mx;xx+=2){m1+=g[r1+xx+dx];n++}}m1/=n;
-    var e=0;for(var y2=my;y2<H-my;y2+=2){var a0=y2*W,a1=(y2+dy)*W;for(var x2=mx;x2<W-mx;x2+=2){var d=(g0[a0+x2]-m0)-(g[a1+x2+dx]-m1);e+=d*d}}
+    var m1=0,n=0;for(var y=Y0;y<Y1;y+=2){var r1=(y+dy)*W;for(var xx=X0;xx<X1;xx+=2){m1+=g[r1+xx+dx];n++}}m1/=n;
+    var e=0;for(var y2=Y0;y2<Y1;y2+=2){var a0=y2*W,a1=(y2+dy)*W;for(var x2=X0;x2<X1;x2+=2){var d=(g0[a0+x2]-m0)-(g[a1+x2+dx]-m1);e+=d*d}}
     e/=n;E[dx+","+dy]=e;if(e<best){best=e;bx=dx;by=dy}}
   function sub(a,b,c){var dn=a-2*b+c;return dn>1e-9?.5*(a-c)/dn:0}
   var ex=function(x,y){var v=E[x+","+y];return v===undefined?best:v};
   return{x:bx+sub(ex(bx-1,by),best,ex(bx+1,by)),y:by+sub(ex(bx,by-1),best,ex(bx,by+1)),e:best}}
 var wigS={shots:[],t:0,tor:false};
 function wigCount(){var c=$("wigc");if(!c){c=document.createElement("span");c.id="wigc";$("shutter").appendChild(c)}var on=camMode()==="wiggle"&&!pv&&camOpen;c.classList.toggle("on",on);c.textContent=String(6-wigS.shots.length)}
-function wigReset(){wigS.shots=[];if(wigS.tor){torchSet(false);wigS.tor=false}wigCount()}
+function wigReset(){var ao=$("wigA");if(ao&&ao.parentNode)ao.parentNode.removeChild(ao);wigS.shots=[];wigS.anch=null;if(wigS.tor){torchSet(false);wigS.tor=false}wigCount()}
+/* after the last photo: pick the focus object (anchor) in every photo, so each one is lined up on the exact same spot */
+function wigAnchorOpen(shots,onGo,onCancel){
+  var old=$("wigA");if(old)old.remove();
+  var N=shots.length,A=[],cur=0,urls=shots.map(function(s){return s.a.toDataURL("image/jpeg",.8)});
+  var ov=document.createElement("div");ov.id="wigA";
+  ov.innerHTML='<div class="wa-top"><button type="button" class="wa-x" aria-label="Discard these photos">\u2715</button><div class="wa-t">TAP THE OBJECT THAT STAYS STILL</div></div><div class="wa-mid"><div class="wa-img"><img alt=""><div class="wa-g"></div><div class="wa-r"></div></div></div><div class="wa-cap"></div><div class="wa-th"></div><button type="button" class="wa-go" disabled>MAKE WIGGLE</button><button type="button" class="wa-sk">Skip: use the middle of every photo</button>';
+  stage.appendChild(ov);
+  ["pointerdown","pointerup","touchstart","touchmove","click"].forEach(function(ev){ov.addEventListener(ev,function(e){e.stopPropagation()},ev.indexOf("touch")===0?{passive:true}:false)});
+  var img=ov.querySelector("img"),box=ov.querySelector(".wa-img"),ring=ov.querySelector(".wa-r"),gh=ov.querySelector(".wa-g"),cap=ov.querySelector(".wa-cap"),th=ov.querySelector(".wa-th"),go=ov.querySelector(".wa-go");
+  box.style.aspectRatio=camR.w+" / "+camR.h;
+  var tb=urls.map(function(u,i){var b=document.createElement("button");b.type="button";b.className="wa-tb";b.setAttribute("aria-label","Photo "+(i+1));b.innerHTML='<img alt=""><i>\u2713</i>';b.firstChild.src=u;b.addEventListener("click",function(){cur=i;draw()});th.appendChild(b);return b});
+  function place(el,pt){el.style.left=pt.x*100+"%";el.style.top=pt.y*100+"%";el.style.display="block"}
+  function draw(){
+    img.src=urls[cur];ring.style.display="none";gh.style.display="none";
+    if(A[cur])place(ring,A[cur]);else{var pv2=A[cur-1]||A[cur+1];if(pv2)place(gh,pv2)}
+    var done=A.filter(function(a){return a}).length;
+    cap.textContent="Photo "+(cur+1)+" of "+N+(A[cur]?" \u2713":"")+". Tap the same object in every photo.";
+    tb.forEach(function(b,i){b.classList.toggle("on",i===cur);b.classList.toggle("ok",!!A[i])});
+    go.disabled=done<N}
+  box.addEventListener("click",function(e){var r=box.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<0||x>1||y<0||y>1)return;
+    A[cur]={x:Math.min(.95,Math.max(.05,x)),y:Math.min(.95,Math.max(.05,y))};draw();
+    var nx=-1;for(var k=1;k<=N;k++){var j=(cur+k)%N;if(!A[j]){nx=j;break}}
+    if(nx>=0)setTimeout(function(){if($("wigA")===ov){cur=nx;draw()}},320)});
+  function close(){if(ov.parentNode)ov.parentNode.removeChild(ov)}
+  go.addEventListener("click",function(){if(go.disabled)return;close();onGo(A.slice())});
+  ov.querySelector(".wa-sk").addEventListener("click",function(){close();onGo(shots.map(function(){return{x:.5,y:.5}}))});
+  ov.querySelector(".wa-x").addEventListener("click",function(){close();onCancel()});
+  draw()}
 function wigShoot(){
   if(!camOpen||camBusy||pv||wigOn||rec)return;
   if(!camStream||!cfg.videoWidth||!window.MediaRecorder){toast("Wiggle isn't available here yet.");return}
@@ -2613,23 +2662,26 @@ function wigShoot(){
   wigCount();
   function fail(m){wigOn=false;camBusy=false;wigReset();var h=$("wigh");if(h)h.classList.remove("show");if(m)toast(m)}
   if(shots.length<N){wigHint("Move a little to the side, then take photo "+(shots.length+1)+" of 6",2600);return}
-  wigOn=true;wigHint("Making your wiggle\u2026",0);setTimeout(build,40);
+  var hh=$("wigh");if(hh)hh.classList.remove("show");
+  wigAnchorOpen(shots,function(anch){wigS.anch=anch;wigOn=true;wigHint("Making your wiggle\u2026",0);setTimeout(build,40)},function(){wigReset()});
+  return;
   function build(){
-    var shots=wigS.shots.slice();wigS.shots=[];if(wigS.tor){torchSet(false);wigS.tor=false}wigCount();
+    var shots=wigS.shots.slice(),AP=(wigS.anch||[]).slice();wigS.shots=[];wigS.anch=null;if(wigS.tor){torchSet(false);wigS.tor=false}wigCount();
+    for(var q=0;q<shots.length;q++)if(!AP[q])AP[q]={x:.5,y:.5};
     try{
       /* steady the 4 photos: find how each one is shifted and tilted compared with the first, to a fraction of a pixel, and undo it */
       var AN=[-2,0,2].map(function(d){return d*Math.PI/180}),tr=[{x:0,y:0,a:0}];
       var W1=80,H1=Math.max(20,Math.round(80*CVH/800)),W2=200,H2=Math.max(50,Math.round(200*CVH/800));
-      var g1=wigGray(shots[0].a,W1,H1,0),g2=wigGray(shots[0].a,W2,H2,0);
+      var PX=AP[0].x,PY=AP[0].y,g1=wigGray(shots[0].a,W1,H1,0,PX,PY),g2=wigGray(shots[0].a,W2,H2,0,PX,PY);
       for(var i=1;i<N;i++){var best=null;
-        AN.forEach(function(an){var o=wigOff(g1,wigGray(shots[i].a,W1,H1,an),W1,H1,8,0,0);if(!best||o.e<best.o.e)best={o:o,an:an}});
-        var gg=wigGray(shots[i].a,W2,H2,best.an),o2=wigOff(g2,gg,W2,H2,2,Math.round(best.o.x*2.5),Math.round(best.o.y*2.5));
+        var gx=AP[i].x-PX,gy=AP[i].y-PY;AN.forEach(function(an){var o=wigOff(g1,wigGray(shots[i].a,W1,H1,an,PX,PY),W1,H1,5,Math.round(gx*W1),Math.round(gy*H1),PX,PY);if(!best||o.e<best.o.e)best={o:o,an:an}});
+        var gg=wigGray(shots[i].a,W2,H2,best.an,PX,PY),o2=wigOff(g2,gg,W2,H2,2,Math.round(best.o.x*2.5),Math.round(best.o.y*2.5),PX,PY);
         tr.push({x:o2.x/W2,y:o2.y/H2,a:best.an})}
       var Z=1.16;/* a little zoom hides the edges after sliding */
-      function base(src,t,W,H){var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),dw=W*Z,dh=H*Z;x.translate(W/2,H/2);x.rotate(t.a);x.translate(-t.x*W,-t.y*H);x.drawImage(src,-dw/2,-dh/2,dw,dh);return c}
+      function base(src,t,W,H){var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),dw=W*Z,dh=H*Z;x.translate(PX*W,PY*H);x.rotate(t.a);x.translate(-t.x*W,-t.y*H);x.drawImage(src,-PX*dw,-PY*dh,dw,dh);return c}
       /* the subject (a soft oval in the middle) stays still; the rest slides sideways, because a real hand sway only gives a tiny 3D shift */
       function mask(c){var W=c.width,H=c.height,f=document.createElement("canvas");f.width=W;f.height=H;var fx=f.getContext("2d");fx.drawImage(c,0,0);
-        fx.globalCompositeOperation="destination-in";fx.save();fx.translate(W/2,H*.52);fx.scale(1,1.32);
+        fx.globalCompositeOperation="destination-in";fx.save();fx.translate(PX*W,PY*H);fx.scale(1,1.32);
         var g=fx.createRadialGradient(0,0,W*.2,0,0,W*.42);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");fx.fillStyle=g;fx.fillRect(-W,-H,2*W,2*H);fx.restore();return f}
       var B=shots.map(function(sh,i){var a=base(sh.a,tr[i],800,CVH),b=base(sh.b,tr[i],FW,FH);return{a:a,b:b,fa:mask(a),fb:mask(b)}});
       var cv=document.createElement("canvas");cv.width=800;cv.height=CVH;var cvF=document.createElement("canvas");cvF.width=FW;cvF.height=FH;
