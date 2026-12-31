@@ -2575,58 +2575,75 @@ cam.addEventListener("pointercancel",function(){swP=null});
 /* ---- wiggle: 4 quick shots while you sway, lined up on the middle, played back and forth as a short silent loop (an ordinary video moment) ---- */
 var wigOn=false;
 function wigHint(t,ms){var h=$("wigh");if(!h){h=document.createElement("div");h.id="wigh";h.setAttribute("aria-live","polite");cam.appendChild(h)}h.textContent=t;h.classList.add("show");clearTimeout(wigHint.t);if(ms)wigHint.t=setTimeout(function(){h.classList.remove("show")},ms)}
-function wigGray(c,W,H){var t=document.createElement("canvas");t.width=W;t.height=H;var x=t.getContext("2d");x.drawImage(c,0,0,W,H);var d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(var i=0;i<W*H;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;return g}
-function wigOff(g0,g,W,H){/* where does the middle of frame 0 sit in frame g? small search, in the small picture */
-  var R=7,mx=Math.round(W*.2),my=Math.round(H*.2),best=1e18,bx=0,by=0;
-  for(var dy=-R;dy<=R;dy++)for(var dx=-R;dx<=R;dx++){var e=0,n=0;
-    for(var y=my;y<H-my;y+=2){var r0=y*W,r1=(y+dy)*W;for(var xx=mx;xx<W-mx;xx+=2){var d=g0[r0+xx]-g[r1+xx+dx];e+=d*d;n++}}
-    e/=n;if(e<best){best=e;bx=dx;by=dy}}
-  return[bx,by]}
-var wigS={shots:[],t:0};
+function wigGray(c,W,H,ang){var t=document.createElement("canvas");t.width=W;t.height=H;var x=t.getContext("2d");if(ang){x.translate(W/2,H/2);x.rotate(ang);x.translate(-W/2,-H/2)}x.drawImage(c,0,0,W,H);var d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(var i=0;i<W*H;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;return g}
+/* where does the middle of picture 0 sit in picture g? (brightness-normalised so the flash or exposure changes don't fool it); returns whole-pixel + fraction */
+function wigOff(g0,g,W,H,R,cx,cy){
+  var mx=Math.round(W*.18),my=Math.round(H*.18),best=1e18,bx=0,by=0,E={};
+  var m0=0,n0=0;for(var y=my;y<H-my;y+=2)for(var xx=mx;xx<W-mx;xx+=2){m0+=g0[y*W+xx];n0++}m0/=n0;
+  for(var dy=cy-R;dy<=cy+R;dy++)for(var dx=cx-R;dx<=cx+R;dx++){
+    var m1=0,n=0;for(var y=my;y<H-my;y+=2){var r1=(y+dy)*W;for(var xx=mx;xx<W-mx;xx+=2){m1+=g[r1+xx+dx];n++}}m1/=n;
+    var e=0;for(var y2=my;y2<H-my;y2+=2){var a0=y2*W,a1=(y2+dy)*W;for(var x2=mx;x2<W-mx;x2+=2){var d=(g0[a0+x2]-m0)-(g[a1+x2+dx]-m1);e+=d*d}}
+    e/=n;E[dx+","+dy]=e;if(e<best){best=e;bx=dx;by=dy}}
+  function sub(a,b,c){var dn=a-2*b+c;return dn>1e-9?.5*(a-c)/dn:0}
+  var ex=function(x,y){var v=E[x+","+y];return v===undefined?best:v};
+  return{x:bx+sub(ex(bx-1,by),best,ex(bx+1,by)),y:by+sub(ex(bx,by-1),best,ex(bx,by+1)),e:best}}
+var wigS={shots:[],t:0,tor:false};
 function wigCount(){var c=$("wigc");if(!c){c=document.createElement("span");c.id="wigc";$("shutter").appendChild(c)}var on=camMode()==="wiggle"&&!pv;c.style.display=on?"flex":"none";c.textContent=String(4-wigS.shots.length)}
-function wigReset(){wigS.shots=[];wigCount()}
+function wigReset(){wigS.shots=[];if(wigS.tor){torchSet(false);wigS.tor=false}wigCount()}
 function wigShoot(){
   if(!camOpen||camBusy||pv||wigOn||rec)return;
   if(!camStream||!cfg.videoWidth||!window.MediaRecorder){toast("Wiggle isn't available here yet.");return}
   if(wigS.shots.length&&Date.now()-wigS.t>120000)wigReset();
   var front=cam.classList.contains("front"),CVH=Math.round(800*camR.h/camR.w),FW=480,FH=2*Math.round(480*camR.H/camR.W/2),N=4;
-  camBusy=true;setTimeout(function(){camBusy=false},300);
+  camBusy=true;
+  /* flash: the phone's light stays on for the whole set of 4 so the light is the same in every photo; the front camera uses a white screen */
+  var tor=false,delay=0,ff=$("cflash");
+  if(camFlash){if(front){ff.style.transition="opacity .12s";ff.style.opacity=1;delay=240}else{var was=wigS.tor;tor=wigS.tor||torchSet(true);wigS.tor=tor;if(tor&&!was)delay=420;else if(!tor)flNote()}}
+  setTimeout(go,delay);
+  function go(){
+  if(!camOpen){camBusy=false;return}
   var shots=wigS.shots;
-  (function grab(){var v=cfg;csDraw(v,front);fxApply(CSx,CS.width,CS.height,fxPh(FX[fxIdx]));var rc=csRect();
+  try{var v=cfg;csDraw(v,front);fxApply(CSx,CS.width,CS.height,fxPh(FX[fxIdx]));var rc=csRect();
     var a=document.createElement("canvas");a.width=800;a.height=CVH;a.getContext("2d").drawImage(CS,rc[0],rc[1],rc[2],rc[3],0,0,800,CVH);
     var b=document.createElement("canvas");b.width=FW;b.height=FH;b.getContext("2d").drawImage(CS,0,0,CS.width,CS.height,0,0,FW,FH);
-    shots.push({a:a,b:b});wigS.t=Date.now();
-    var f=$("cflash");f.style.transition="none";f.style.opacity=.5;requestAnimationFrame(function(){f.style.transition="opacity .3s";f.style.opacity=0})})();
+    shots.push({a:a,b:b});wigS.t=Date.now()}catch(e){camBusy=false;toast("Wiggle didn\u2019t work. Try again.");return}
+  if(camFlash&&front){ff.style.transition="opacity .35s";ff.style.opacity=0}
+  else{ff.style.transition="none";ff.style.opacity=.5;requestAnimationFrame(function(){ff.style.transition="opacity .3s";ff.style.opacity=0})}
+  setTimeout(function(){camBusy=false},200);
   wigCount();
   function fail(m){wigOn=false;camBusy=false;wigReset();var h=$("wigh");if(h)h.classList.remove("show");if(m)toast(m)}
   if(shots.length<N){wigHint("Move a little to the side, then take photo "+(shots.length+1)+" of 4",2600);return}
   wigOn=true;wigHint("Making your wiggle\u2026",0);setTimeout(build,40);
   function build(){
-    var shots=wigS.shots.slice();wigS.shots=[];wigCount();
+    var shots=wigS.shots.slice();wigS.shots=[];if(wigS.tor){torchSet(false);wigS.tor=false}wigCount();
     try{
-      /* line the 4 shots up on the middle of the first one */
-      var SW=96,SH=Math.max(24,Math.round(96*CVH/800)),g0=wigGray(shots[0].a,SW,SH),offs=[[0,0]];
-      for(var i=1;i<N;i++){var o=wigOff(g0,wigGray(shots[i].a,SW,SH),SW,SH);offs.push(o)}
+      /* steady the 4 photos: find how each one is shifted and tilted compared with the first, to a fraction of a pixel, and undo it */
+      var AN=[-3,-1.5,0,1.5,3].map(function(d){return d*Math.PI/180}),tr=[{x:0,y:0,a:0}];
+      var W1=120,H1=Math.max(30,Math.round(120*CVH/800)),W2=240,H2=Math.max(60,Math.round(240*CVH/800));
+      var g1=wigGray(shots[0].a,W1,H1,0),g2=wigGray(shots[0].a,W2,H2,0);
+      for(var i=1;i<N;i++){var best=null;
+        AN.forEach(function(an){var o=wigOff(g1,wigGray(shots[i].a,W1,H1,an),W1,H1,10,0,0);if(!best||o.e<best.o.e)best={o:o,an:an}});
+        var gg=wigGray(shots[i].a,W2,H2,best.an),o2=wigOff(g2,gg,W2,H2,2,Math.round(best.o.x*2),Math.round(best.o.y*2));
+        tr.push({x:o2.x/W2,y:o2.y/H2,a:best.an})}
       var Z=1.16;/* a little zoom hides the edges after sliding */
-      function place(cv,src,o,sc){var W=cv.width,H=cv.height,x=cv.getContext("2d"),ox=o[0]/SW*W,oy=o[1]/SH*H,dw=W*Z,dh=H*Z;x.drawImage(src,-(dw-W)/2+ox,-(dh-H)/2+oy,dw,dh)}
-      var cv=document.createElement("canvas");cv.width=800;cv.height=CVH;var cvF=document.createElement("canvas");cvF.width=FW;cvF.height=FH;
-      var x=cv.getContext("2d"),xF=cvF.getContext("2d");
-      [cv,cvF].forEach(function(c){c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c)});
-      /* real hand-sway gives only a tiny 3D shift, so the middle (the subject) stays still while everything around it slides a bit more, frame by frame */
-      var SP=[-1,-.34,.34,1];
-      function layered(c,src,o,sp){var W=c.width,H=c.height,x=c.getContext("2d");
-        var t=document.createElement("canvas");t.width=W;t.height=H;place(t,src,o);
-        x.drawImage(t,-W*.03+sp*W*.03,-H*.015,W*1.06,H*1.03);
-        var f=document.createElement("canvas");f.width=W;f.height=H;var fx=f.getContext("2d");fx.drawImage(t,0,0);
+      function base(src,t,W,H){var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),dw=W*Z,dh=H*Z;x.translate(W/2,H/2);x.rotate(t.a);x.translate(-t.x*W,-t.y*H);x.drawImage(src,-dw/2,-dh/2,dw,dh);return c}
+      /* the subject (a soft oval in the middle) stays still; the rest slides sideways, because a real hand sway only gives a tiny 3D shift */
+      function mask(c){var W=c.width,H=c.height,f=document.createElement("canvas");f.width=W;f.height=H;var fx=f.getContext("2d");fx.drawImage(c,0,0);
         fx.globalCompositeOperation="destination-in";fx.save();fx.translate(W/2,H*.52);fx.scale(1,1.32);
-        var g=fx.createRadialGradient(0,0,W*.2,0,0,W*.42);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");fx.fillStyle=g;fx.fillRect(-W,-H,2*W,2*H);fx.restore();
-        x.drawImage(f,0,0)}
-      function draw(i){layered(cv,shots[i].a,offs[i],SP[i]);layered(cvF,shots[i].b,offs[i],SP[i])}
+        var g=fx.createRadialGradient(0,0,W*.2,0,0,W*.42);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");fx.fillStyle=g;fx.fillRect(-W,-H,2*W,2*H);fx.restore();return f}
+      var B=shots.map(function(sh,i){var a=base(sh.a,tr[i],800,CVH),b=base(sh.b,tr[i],FW,FH);return{a:a,b:b,fa:mask(a),fb:mask(b)}});
+      var cv=document.createElement("canvas");cv.width=800;cv.height=CVH;var cvF=document.createElement("canvas");cvF.width=FW;cvF.height=FH;
+      [cv,cvF].forEach(function(c){c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c)});
+      function frame(c,key,fkey,u){var W=c.width,H=c.height,x=c.getContext("2d"),k=Math.min(2,Math.floor(u)),f=u-k,sp=-1+2*u/3,dx=-W*.03+sp*W*.03;
+        x.globalAlpha=1;x.clearRect(0,0,W,H);
+        x.drawImage(B[k][key],dx,-H*.015,W*1.06,H*1.03);if(f>.001){x.globalAlpha=f;x.drawImage(B[k+1][key],dx,-H*.015,W*1.06,H*1.03)}
+        x.globalAlpha=1;x.drawImage(B[k][fkey],0,0);if(f>.001){x.globalAlpha=f;x.drawImage(B[k+1][fkey],0,0)}x.globalAlpha=1}
+      function draw(u){frame(cv,"a","fa",u);frame(cvF,"b","fb",u)}
       draw(0);
       var poster=cvF.toDataURL("image/jpeg",.85),posterC=cv.toDataURL("image/jpeg",.85);
-      var mime=recMime(),seq=[0,1,2,3,2,1],STEP=120,LOOPS=3,total=seq.length*LOOPS;
-      function mk(c,bps){var ch=[],m;try{m=new MediaRecorder(c.captureStream(),mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps})}catch(e){m=new MediaRecorder(c.captureStream())}m.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};return{m:m,ch:ch,done:false}}
-      var R1=mk(cv,2500000),R2=mk(cvF,1500000),fired=false;
+      var mime=recMime(),CYC=2600,CYCLES=2,DUR=CYC*CYCLES;
+      function mk(c,bps){var ch=[],m;try{m=new MediaRecorder(c.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps})}catch(e){m=new MediaRecorder(c.captureStream())}m.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};return{m:m,ch:ch,done:false}}
+      var R1=mk(cv,3500000),R2=mk(cvF,1800000),fired=false;
       function fin(){if(!(R1.done&&R2.done)||fired)return;fired=true;
         [cv,cvF].forEach(function(c){if(c.parentNode)c.parentNode.removeChild(c)});
         var type=(R1.m.mimeType||mime||"video/mp4").split(";")[0],blob=new Blob(R1.ch,{type:type}),fb=new Blob(R2.ch,{type:type});if(fb.size<2000)fb=null;
@@ -2636,10 +2653,11 @@ function wigShoot(){
         pvShow({kind:"video",blob:blob,fullBlob:fb,poster:poster,posterC:posterC,vout:[null,null,null],vert:camVert,wig:1})}
       R1.m.onstop=function(){R1.done=true;fin()};R2.m.onstop=function(){R2.done=true;fin()};
       R1.m.start(100);R2.m.start(100);
-      var n=0;var iv2=setInterval(function(){
-        if(n>=total){clearInterval(iv2);setTimeout(function(){try{R1.m.stop();R2.m.stop()}catch(e){R1.done=R2.done=true;fin()}},STEP);return}
-        draw(seq[n%seq.length]);n++},STEP);
+      var t0=performance.now();(function tick(){var t=performance.now()-t0;
+        if(t>=DUR){draw(0);setTimeout(function(){try{R1.m.stop();R2.m.stop()}catch(e){R1.done=R2.done=true;fin()}},120);return}
+        draw(1.5-1.5*Math.cos(2*Math.PI*t/CYC));requestAnimationFrame(tick)})();
     }catch(e){fail("Wiggle didn\u2019t work. Try again.")}
+  }
   }
 }
 /* ---- timer (3 / 5 / 10 seconds) ---- */
