@@ -2588,7 +2588,7 @@ function camSetMode(m){
   if(evCapOn())evSetCap(m);else cmode=m;
   pillSync();
   if(camMode()===was)return;
-  var v=camMode()==="video";cam.classList.add("cmswap");camSetMode.t0=Date.now();clearTimeout(camSetMode.t);camSetMode.t=setTimeout(function(){cam.classList.remove("cmswap")},3000);cam.classList.toggle("vid",v);camLabels();lvSize();startCam();wigReset();if(camMode()==="wiggle")wigHint("Take 6 photos, moving a little between each",2600);else{var wh=$("wigh");if(wh)wh.classList.remove("show")}
+  var v=camMode()==="video";cam.classList.add("cmswap");camSetMode.t0=Date.now();clearTimeout(camSetMode.t);camSetMode.t=setTimeout(function(){cam.classList.remove("cmswap")},3000);cam.classList.toggle("vid",v);camLabels();lvSize();startCam();wigReset();if(camMode()==="wiggle")wigHint("Press the button, then sway your phone gently side to side. Keep your object in the middle.",3500);else{var wh=$("wigh");if(wh)wh.classList.remove("show")}
 }
 $("mpill").addEventListener("pointerdown",function(e){e.stopPropagation()});
 $("mpill").addEventListener("click",function(e){e.stopPropagation();camSetMode(camStep(1,true))});
@@ -2659,19 +2659,26 @@ function wigShoot(){
   setTimeout(go,delay);
   function go(){
   if(!camOpen){camBusy=false;return}
-  var shots=wigS.shots;
-  try{var v=cfg;csDraw(v,front);fxApply(CSx,CS.width,CS.height,fxPh(FX[fxIdx]));var rc=csRect();
-    var a=document.createElement("canvas");a.width=800;a.height=CVH;a.getContext("2d").drawImage(CS,rc[0],rc[1],rc[2],rc[3],0,0,800,CVH);
-    var b=document.createElement("canvas");b.width=FW;b.height=FH;b.getContext("2d").drawImage(CS,0,0,CS.width,CS.height,0,0,FW,FH);
-    shots.push({a:a,b:b});wigS.t=Date.now()}catch(e){camBusy=false;toast("Sway didn\u2019t work. Try again.");return}
-  if(camFlash&&front){ff.style.transition="opacity .35s";ff.style.opacity=0}
-  else{ff.style.transition="none";ff.style.opacity=.5;requestAnimationFrame(function(){ff.style.transition="opacity .3s";ff.style.opacity=0})}
-  setTimeout(function(){camBusy=false},200);
-  wigCount();
-  function fail(m){wigOn=false;camBusy=false;wigReset();var h=$("wigh");if(h)h.classList.remove("show");if(m)toast(m)}
-  if(shots.length<N){wigHint("Move a little to the side, then take photo "+(shots.length+1)+" of 6",2600);return}
-  var hh=$("wigh");if(hh)hh.classList.remove("show");
-  wigAnchorOpen(shots,function(anch){wigS.anch=anch;wigOn=true;wigHint("Making your sway\u2026",0);setTimeout(build,40)},function(){wigReset()});
+  var shots=wigS.shots=[],GAP=230,k=0,t0=Date.now();
+  wigOn=true;camBusy=true;wigCount();
+  wigHint("Sway your phone gently side to side\u2026",0);
+  function fail(m){wigOn=false;camBusy=false;wigReset();var h=$("wigh");if(h)h.classList.remove("show");if(camFlash&&front){ff.style.transition="opacity .35s";ff.style.opacity=0}if(m)toast(m)}
+  /* one press = 6 photos in about 1.15 seconds (one every 0.23 s) while the person sways */
+  function tick(){
+    if(!camOpen||pv){fail();return}
+    try{var v=cfg;csDraw(v,front);fxApply(CSx,CS.width,CS.height,fxPh(FX[fxIdx]));var rc=csRect();
+      var a=document.createElement("canvas");a.width=800;a.height=CVH;a.getContext("2d").drawImage(CS,rc[0],rc[1],rc[2],rc[3],0,0,800,CVH);
+      var b=document.createElement("canvas");b.width=FW;b.height=FH;b.getContext("2d").drawImage(CS,0,0,CS.width,CS.height,0,0,FW,FH);
+      shots.push({a:a,b:b});wigS.t=Date.now()}catch(e){fail("Sway didn\u2019t work. Try again.");return}
+    if(!(camFlash&&front)){ff.style.transition="none";ff.style.opacity=.25;requestAnimationFrame(function(){ff.style.transition="opacity .2s";ff.style.opacity=0})}
+    k++;wigCount();
+    if(k<N){setTimeout(tick,Math.max(0,t0+k*GAP-Date.now()));return}
+    if(wigS.tor){torchSet(false);wigS.tor=false}
+    if(camFlash&&front){ff.style.transition="opacity .35s";ff.style.opacity=0}
+    wigOn=false;camBusy=false;
+    var hh=$("wigh");if(hh)hh.classList.remove("show");
+    wigAnchorOpen(shots,function(anch){wigS.anch=anch;wigOn=true;wigHint("Making your sway\u2026",0);setTimeout(build,40)},function(){wigReset()})}
+  tick();
   return;
   function build(){
     var shots=wigS.shots.slice(),AP=(wigS.anch||[]).slice();wigS.shots=[];wigS.anch=null;if(wigS.tor){torchSet(false);wigS.tor=false}wigCount();
