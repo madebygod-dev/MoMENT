@@ -2707,7 +2707,9 @@ function wigShoot(){
       R1.m.start(100);R2.m.start(100);
       var t0=performance.now(),tk=setInterval(function(){var t=performance.now()-t0;
         if(t>=DUR){clearInterval(tk);draw(0);setTimeout(function(){try{R1.m.stop();R2.m.stop()}catch(e){R1.done=R2.done=true;fin()}},250);return}
-        var n=Math.floor(t/STEP);if(n!==tk.n){tk.n=n;draw(SEQ[n%SEQ.length])}},16);tk.n=-1;
+        var n=Math.floor(t/STEP);if(n!==tk.n){tk.n=n;draw(SEQ[n%SEQ.length])}else{
+          /* the recorder only writes a frame when the picture changes, so touch one corner pixel every tick: a steady 30 frames a second (otherwise the iPhone plays it frozen) */
+          tk.f=!tk.f;[cv,cvF].forEach(function(c){var q=c.getContext("2d");q.fillStyle=tk.f?"#020202":"#000";q.fillRect(c.width-1,c.height-1,1,1)})}},33);tk.n=-1;
     }catch(e){fail("Wiggle didn\u2019t work. Try again.")}
   }
   }
