@@ -1378,7 +1378,7 @@ function frameBlob(f){
   var bin=atob(m[3]),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
   return Promise.resolve({b:new Blob([a],{type:m[1]}),name:"MoMENT-"+f.t+(/png/.test(m[1])?".png":".jpg")});
 }
-/* Save a moment WITH its frame: paper page, header (username, moment number, date and time), picture in the 5:4 window */
+/* Save a moment WITH its frame: paper page, header (username, moment number, date and time), picture in the window: 5:4 wide, or 4:5 tall for vertical moments */
 function fcHead(f){return{u:ruser(f,rkey(f)),n:String(rnum(f,rkey(f))),d:fmt(f.t).toUpperCase()}}
 var WMP=null;
 function wmImg(){
@@ -1412,7 +1412,7 @@ function frameCard(f,blob){
     var u=URL.createObjectURL(blob),im=new Image();
     im.onerror=function(){URL.revokeObjectURL(u);rej()};
     im.onload=function(){try{
-      var W=1080,k=W/390,P=Math.round(12*k),HH=Math.round(26*k),BW=W-2*P,BH=Math.round(BW*4/5),Hh=HH+BH+P+Math.round(6*k);
+      var W=1080,k=W/390,P=Math.round(12*k),HH=Math.round(26*k),BW=W-2*P,BH=Math.round(BW*(isVert(f)?5/4:4/5)),Hh=HH+BH+P+Math.round(6*k);
       var c=document.createElement("canvas");c.width=W;c.height=Hh;var x=c.getContext("2d");
       fcPaint(x,W,Hh,P,HH,BW,BH,fcHead(f),k,wm);
       fcDraw(x,im,im.naturalWidth,im.naturalHeight,P,HH,BW,BH,f);
@@ -1421,7 +1421,7 @@ function frameCard(f,blob){
 var fvBusy=false;
 function frameVideo(f,blob){
   return wmImg().then(function(wm){return new Promise(function(res){
-    var OW=720,k=OW/390,P=Math.round(12*k),HH=Math.round(26*k),BW=OW-2*P,BH=Math.round(BW*4/5),OH=HH+BH+P+Math.round(6*k);if(OH%2)OH++;
+    var OW=720,k=OW/390,P=Math.round(12*k),HH=Math.round(26*k),BW=OW-2*P,BH=Math.round(BW*(isVert(f)?5/4:4/5)),OH=HH+BH+P+Math.round(6*k);if(OH%2)OH++;
     var hidden="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1",url=URL.createObjectURL(blob);
     var cv=document.createElement("canvas");cv.width=OW;cv.height=OH;cv.style.cssText=hidden;var x=cv.getContext("2d");
     var rv=document.createElement("video");rv.muted=true;rv.playsInline=true;rv.setAttribute("playsinline","");rv.setAttribute("muted","");rv.preload="auto";rv.style.cssText=hidden;
