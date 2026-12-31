@@ -881,6 +881,8 @@ li:first-child>.nrow{border-top:0}
 #mpill[data-m="wiggle"] span:nth-of-type(1){transform:rotateY(90deg) translateZ(14px);opacity:0}
 #mpill[data-m="wiggle"] span:nth-of-type(2){transform:rotateY(-90deg) translateZ(14px);opacity:0}
 #mpill[data-m="wiggle"] span:nth-of-type(3){transform:rotateY(0) translateZ(14px);opacity:1}
+#wigc{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:800 26px/1 "Jost",system-ui,sans-serif;color:#355794;pointer-events:none;z-index:2}
+.camprev #wigc{display:none!important}
 #wigh{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translate(-50%,-8px);z-index:12;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:700 13px/1 "Jost",system-ui,sans-serif;letter-spacing:.4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s ease}
 #wigh.show{opacity:1;transform:translate(-50%,0)}
 .camon.cvid:not(.camprev) #shutter i{background:#ff3b30;box-shadow:0 0 14px rgba(255,59,48,.55)}
@@ -2550,14 +2552,14 @@ cam.addEventListener("pointermove",function(e){
 function camMode(){return evCapOn()?evCap:cmode}
 function camModes(){return(evCapOn()||stCap)?["photo","video"]:["photo","video","wiggle"]}
 function camStep(dir,wrap){var l=camModes(),i=l.indexOf(camMode());if(i<0)i=0;i+=dir;if(wrap)i=(i+l.length)%l.length;return l[Math.max(0,Math.min(l.length-1,i))]}
-function pillSync(){var p=$("mpill");if(!p)return;var m=camMode(),v=m==="video";p.setAttribute("data-m",m==="video"||m==="wiggle"?m:"photo");p.setAttribute("aria-label",m==="video"?"Video mode. Tap for wiggle":m==="wiggle"?"Wiggle mode. Tap for photo":"Photo mode. Tap for video");stage.classList.toggle("cvid",v)}
+function pillSync(){var p=$("mpill");if(!p)return;var m=camMode(),v=m==="video";p.setAttribute("data-m",m==="video"||m==="wiggle"?m:"photo");p.setAttribute("aria-label",m==="video"?"Video mode. Tap for wiggle":m==="wiggle"?"Wiggle mode. Tap for photo":"Photo mode. Tap for video");stage.classList.toggle("cvid",v);if(typeof wigCount==="function")wigCount()}
 function camSetMode(m){
   if(!camOpen||rec||pv||cdOn)return;
   var was=camMode();
   if(evCapOn())evSetCap(m);else cmode=m;
   pillSync();
   if(camMode()===was)return;
-  var v=camMode()==="video";cam.classList.add("cmswap");camSetMode.t0=Date.now();clearTimeout(camSetMode.t);camSetMode.t=setTimeout(function(){cam.classList.remove("cmswap")},3000);cam.classList.toggle("vid",v);camLabels();lvSize();startCam();if(camMode()==="wiggle")wigHint("Press the button and sway gently",2200);else{var wh=$("wigh");if(wh)wh.classList.remove("show")}
+  var v=camMode()==="video";cam.classList.add("cmswap");camSetMode.t0=Date.now();clearTimeout(camSetMode.t);camSetMode.t=setTimeout(function(){cam.classList.remove("cmswap")},3000);cam.classList.toggle("vid",v);camLabels();lvSize();startCam();wigReset();if(camMode()==="wiggle")wigHint("Take 4 photos, moving a little between each",2600);else{var wh=$("wigh");if(wh)wh.classList.remove("show")}
 }
 $("mpill").addEventListener("pointerdown",function(e){e.stopPropagation()});
 $("mpill").addEventListener("click",function(e){e.stopPropagation();camSetMode(camStep(1,true))});
@@ -2580,25 +2582,27 @@ function wigOff(g0,g,W,H){/* where does the middle of frame 0 sit in frame g? sm
     for(var y=my;y<H-my;y+=2){var r0=y*W,r1=(y+dy)*W;for(var xx=mx;xx<W-mx;xx+=2){var d=g0[r0+xx]-g[r1+xx+dx];e+=d*d;n++}}
     e/=n;if(e<best){best=e;bx=dx;by=dy}}
   return[bx,by]}
+var wigS={shots:[],t:0};
+function wigCount(){var c=$("wigc");if(!c){c=document.createElement("span");c.id="wigc";$("shutter").appendChild(c)}var on=camMode()==="wiggle"&&!pv;c.style.display=on?"flex":"none";c.textContent=String(4-wigS.shots.length)}
+function wigReset(){wigS.shots=[];wigCount()}
 function wigShoot(){
   if(!camOpen||camBusy||pv||wigOn||rec)return;
   if(!camStream||!cfg.videoWidth||!window.MediaRecorder){toast("Wiggle isn't available here yet.");return}
-  wigOn=true;camBusy=true;
-  var front=cam.classList.contains("front"),CVH=Math.round(800*camR.h/camR.w),FW=480,FH=2*Math.round(480*camR.H/camR.W/2),shots=[],N=4,GAP=330;
-  function grab(){var v=cfg;csDraw(v,front);fxApply(CSx,CS.width,CS.height,fxPh(FX[fxIdx]));var rc=csRect();
+  if(wigS.shots.length&&Date.now()-wigS.t>120000)wigReset();
+  var front=cam.classList.contains("front"),CVH=Math.round(800*camR.h/camR.w),FW=480,FH=2*Math.round(480*camR.H/camR.W/2),N=4;
+  camBusy=true;setTimeout(function(){camBusy=false},300);
+  var shots=wigS.shots;
+  (function grab(){var v=cfg;csDraw(v,front);fxApply(CSx,CS.width,CS.height,fxPh(FX[fxIdx]));var rc=csRect();
     var a=document.createElement("canvas");a.width=800;a.height=CVH;a.getContext("2d").drawImage(CS,rc[0],rc[1],rc[2],rc[3],0,0,800,CVH);
     var b=document.createElement("canvas");b.width=FW;b.height=FH;b.getContext("2d").drawImage(CS,0,0,CS.width,CS.height,0,0,FW,FH);
-    shots.push({a:a,b:b});
-    var f=$("cflash");f.style.transition="none";f.style.opacity=.28;requestAnimationFrame(function(){f.style.transition="opacity .25s";f.style.opacity=0})}
-  function fail(m){wigOn=false;camBusy=false;wigHint("",0);$("wigh").classList.remove("show");if(m)toast(m)}
-  var k=0;wigHint("Sway your phone gently",0);
-  grab();k=1;
-  var iv=setInterval(function(){
-    if(!camOpen||pv){clearInterval(iv);fail();return}
-    try{grab()}catch(e){clearInterval(iv);fail("Wiggle didn\u2019t work. Try again.");return}
-    k++;if(k>=N){clearInterval(iv);wigHint("Making your wiggle\u2026",0);setTimeout(build,30)}
-  },GAP);
+    shots.push({a:a,b:b});wigS.t=Date.now();
+    var f=$("cflash");f.style.transition="none";f.style.opacity=.5;requestAnimationFrame(function(){f.style.transition="opacity .3s";f.style.opacity=0})})();
+  wigCount();
+  function fail(m){wigOn=false;camBusy=false;wigReset();var h=$("wigh");if(h)h.classList.remove("show");if(m)toast(m)}
+  if(shots.length<N){wigHint("Move a little to the side, then take photo "+(shots.length+1)+" of 4",2600);return}
+  wigOn=true;wigHint("Making your wiggle\u2026",0);setTimeout(build,40);
   function build(){
+    var shots=wigS.shots.slice();wigS.shots=[];wigCount();
     try{
       /* line the 4 shots up on the middle of the first one */
       var SW=96,SH=Math.max(24,Math.round(96*CVH/800)),g0=wigGray(shots[0].a,SW,SH),offs=[[0,0]];
