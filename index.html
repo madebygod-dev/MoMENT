@@ -2618,12 +2618,12 @@ function wigShoot(){
     var shots=wigS.shots.slice();wigS.shots=[];if(wigS.tor){torchSet(false);wigS.tor=false}wigCount();
     try{
       /* steady the 4 photos: find how each one is shifted and tilted compared with the first, to a fraction of a pixel, and undo it */
-      var AN=[-3,-1.5,0,1.5,3].map(function(d){return d*Math.PI/180}),tr=[{x:0,y:0,a:0}];
-      var W1=120,H1=Math.max(30,Math.round(120*CVH/800)),W2=240,H2=Math.max(60,Math.round(240*CVH/800));
+      var AN=[-2,0,2].map(function(d){return d*Math.PI/180}),tr=[{x:0,y:0,a:0}];
+      var W1=80,H1=Math.max(20,Math.round(80*CVH/800)),W2=200,H2=Math.max(50,Math.round(200*CVH/800));
       var g1=wigGray(shots[0].a,W1,H1,0),g2=wigGray(shots[0].a,W2,H2,0);
       for(var i=1;i<N;i++){var best=null;
-        AN.forEach(function(an){var o=wigOff(g1,wigGray(shots[i].a,W1,H1,an),W1,H1,10,0,0);if(!best||o.e<best.o.e)best={o:o,an:an}});
-        var gg=wigGray(shots[i].a,W2,H2,best.an),o2=wigOff(g2,gg,W2,H2,2,Math.round(best.o.x*2),Math.round(best.o.y*2));
+        AN.forEach(function(an){var o=wigOff(g1,wigGray(shots[i].a,W1,H1,an),W1,H1,8,0,0);if(!best||o.e<best.o.e)best={o:o,an:an}});
+        var gg=wigGray(shots[i].a,W2,H2,best.an),o2=wigOff(g2,gg,W2,H2,2,Math.round(best.o.x*2.5),Math.round(best.o.y*2.5));
         tr.push({x:o2.x/W2,y:o2.y/H2,a:best.an})}
       var Z=1.16;/* a little zoom hides the edges after sliding */
       function base(src,t,W,H){var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),dw=W*Z,dh=H*Z;x.translate(W/2,H/2);x.rotate(t.a);x.translate(-t.x*W,-t.y*H);x.drawImage(src,-dw/2,-dh/2,dw,dh);return c}
@@ -2642,7 +2642,7 @@ function wigShoot(){
       draw(0);
       var poster=cvF.toDataURL("image/jpeg",.85),posterC=cv.toDataURL("image/jpeg",.85);
       var mime=recMime(),CYC=2600,CYCLES=2,DUR=CYC*CYCLES;
-      function mk(c,bps){var ch=[],m;try{m=new MediaRecorder(c.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps})}catch(e){m=new MediaRecorder(c.captureStream())}m.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};return{m:m,ch:ch,done:false}}
+      function mk(c,bps){var ch=[],m;try{m=new MediaRecorder(c.captureStream(),mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps})}catch(e){m=new MediaRecorder(c.captureStream())}m.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};return{m:m,ch:ch,done:false}}
       var R1=mk(cv,3500000),R2=mk(cvF,1800000),fired=false;
       function fin(){if(!(R1.done&&R2.done)||fired)return;fired=true;
         [cv,cvF].forEach(function(c){if(c.parentNode)c.parentNode.removeChild(c)});
@@ -2653,9 +2653,9 @@ function wigShoot(){
         pvShow({kind:"video",blob:blob,fullBlob:fb,poster:poster,posterC:posterC,vout:[null,null,null],vert:camVert,wig:1})}
       R1.m.onstop=function(){R1.done=true;fin()};R2.m.onstop=function(){R2.done=true;fin()};
       R1.m.start(100);R2.m.start(100);
-      var t0=performance.now();(function tick(){var t=performance.now()-t0;
-        if(t>=DUR){draw(0);setTimeout(function(){try{R1.m.stop();R2.m.stop()}catch(e){R1.done=R2.done=true;fin()}},120);return}
-        draw(1.5-1.5*Math.cos(2*Math.PI*t/CYC));requestAnimationFrame(tick)})();
+      var t0=performance.now(),tk=setInterval(function(){var t=performance.now()-t0;
+        if(t>=DUR){clearInterval(tk);draw(0);setTimeout(function(){try{R1.m.stop();R2.m.stop()}catch(e){R1.done=R2.done=true;fin()}},250);return}
+        draw(1.5-1.5*Math.cos(2*Math.PI*t/CYC))},33);
     }catch(e){fail("Wiggle didn\u2019t work. Try again.")}
   }
   }
