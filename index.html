@@ -2603,15 +2603,24 @@ function wigShoot(){
       /* line the 4 shots up on the middle of the first one */
       var SW=96,SH=Math.max(24,Math.round(96*CVH/800)),g0=wigGray(shots[0].a,SW,SH),offs=[[0,0]];
       for(var i=1;i<N;i++){var o=wigOff(g0,wigGray(shots[i].a,SW,SH),SW,SH);offs.push(o)}
-      var Z=1.1;/* a little zoom hides the edges after sliding */
+      var Z=1.16;/* a little zoom hides the edges after sliding */
       function place(cv,src,o,sc){var W=cv.width,H=cv.height,x=cv.getContext("2d"),ox=o[0]/SW*W,oy=o[1]/SH*H,dw=W*Z,dh=H*Z;x.drawImage(src,-(dw-W)/2+ox,-(dh-H)/2+oy,dw,dh)}
       var cv=document.createElement("canvas");cv.width=800;cv.height=CVH;var cvF=document.createElement("canvas");cvF.width=FW;cvF.height=FH;
       var x=cv.getContext("2d"),xF=cvF.getContext("2d");
       [cv,cvF].forEach(function(c){c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c)});
-      function draw(i){place(cv,shots[i].a,offs[i]);place(cvF,shots[i].b,offs[i])}
+      /* real hand-sway gives only a tiny 3D shift, so the middle (the subject) stays still while everything around it slides a bit more, frame by frame */
+      var SP=[-1,-.34,.34,1];
+      function layered(c,src,o,sp){var W=c.width,H=c.height,x=c.getContext("2d");
+        var t=document.createElement("canvas");t.width=W;t.height=H;place(t,src,o);
+        x.drawImage(t,-W*.03+sp*W*.03,-H*.015,W*1.06,H*1.03);
+        var f=document.createElement("canvas");f.width=W;f.height=H;var fx=f.getContext("2d");fx.drawImage(t,0,0);
+        fx.globalCompositeOperation="destination-in";fx.save();fx.translate(W/2,H*.52);fx.scale(1,1.32);
+        var g=fx.createRadialGradient(0,0,W*.2,0,0,W*.42);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");fx.fillStyle=g;fx.fillRect(-W,-H,2*W,2*H);fx.restore();
+        x.drawImage(f,0,0)}
+      function draw(i){layered(cv,shots[i].a,offs[i],SP[i]);layered(cvF,shots[i].b,offs[i],SP[i])}
       draw(0);
       var poster=cvF.toDataURL("image/jpeg",.85),posterC=cv.toDataURL("image/jpeg",.85);
-      var mime=recMime(),seq=[0,1,2,3,2,1],STEP=130,LOOPS=3,total=seq.length*LOOPS;
+      var mime=recMime(),seq=[0,1,2,3,2,1],STEP=120,LOOPS=3,total=seq.length*LOOPS;
       function mk(c,bps){var ch=[],m;try{m=new MediaRecorder(c.captureStream(),mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps})}catch(e){m=new MediaRecorder(c.captureStream())}m.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};return{m:m,ch:ch,done:false}}
       var R1=mk(cv,2500000),R2=mk(cvF,1500000),fired=false;
       function fin(){if(!(R1.done&&R2.done)||fired)return;fired=true;
