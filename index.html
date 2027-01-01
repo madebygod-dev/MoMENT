@@ -14,7 +14,7 @@
 --sat:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 html{height:100%;background:var(--hbg);scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Archivo Black","Arial Black",Impact,sans-serif;overflow:hidden}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;font-weight:500;overflow:hidden}
 #app{height:100%;display:flex;flex-direction:column}
 
 
@@ -115,7 +115,7 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 #cam.nocam{background:radial-gradient(120% 80% at 50% 40%,#6c6a66,#2a2927 70%,#141414)}
 #crect{position:absolute;overflow:hidden;background:rgba(0,0,0,.001)}
 #crect::after{content:"";position:absolute;inset:0;border:1.5px solid #fff;pointer-events:none}
-#chead{position:absolute;left:8px;right:8px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;height:16px;font:400 11px/1 "Archivo Black",Arial Black,Arial,sans-serif;letter-spacing:.2px;color:#355794;pointer-events:none;white-space:nowrap}
+#chead{position:absolute;left:8px;right:8px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;height:16px;font:600 11px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.2px;color:#355794;pointer-events:none;white-space:nowrap}
 #cclose{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 6px);width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer}
 #crec{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 84px);transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 14px/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
 #cam.rec #crec{display:flex}
@@ -130,7 +130,7 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 #bvideo svg,#bvideo img{transition:opacity .3s ease}
 .camon #bvideo svg,.camon #bvideo img{opacity:0}
 .camon #row>#bphoto{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);color:#fff}
-.camon #row>#bphoto::after{content:attr(data-z);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 15px/1 "Jost",system-ui,sans-serif;letter-spacing:.2px;transition:transform .25s ease}
+.camon #row>#bphoto::after{content:attr(data-z);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 15px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.2px;transition:transform .25s ease}
 .camon #row>#bphoto:active::after{transform:scale(.88)}
 .camon.camprev #row>#bphoto::after{display:none}
 .camon.camrec #row>#bphoto{opacity:.4;pointer-events:none}
@@ -196,7 +196,7 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arc
 .pvl.mv{transition:transform .36s cubic-bezier(.2,.8,.25,1)}
 #pvW i{position:absolute;background:#fff}
 #pvo{position:absolute;border:2px solid #fff;box-sizing:border-box;pointer-events:none}
-.pvh{position:absolute;left:8px;right:8px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;height:16px;font:400 11px/1 "Archivo Black",Arial Black,Arial,sans-serif;letter-spacing:.2px;white-space:nowrap}
+.pvh{position:absolute;left:8px;right:8px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;height:16px;font:600 11px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.2px;white-space:nowrap}
 #chead>:last-child,.pvh>:last-child{text-align:right}#chead>:first-child,.pvh>:first-child{text-align:left}
 #pvW .pvh{color:#355794}#pvF .pvh{color:#8ea8ea}
 #cam.pv #chead{opacity:0;transition:none}
@@ -280,14 +280,14 @@ html.dk #avz{background:rgba(0,0,0,.5)}
 html.dk #avz .avzi{background-color:#111;box-shadow:0 0 0 4px #000,0 0 0 5.5px var(--rb),0 18px 60px rgba(0,0,0,.6)}
 #crp{position:absolute;left:0;top:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(0,0,0,.94);opacity:0;transition:opacity .22s ease;color:#fff;touch-action:none}
 #crp.on{opacity:1}
-#crp .crpt{font:600 17px/1 "Jost","Futura",system-ui,sans-serif;letter-spacing:.02em}
+#crp .crpt{font:600 17px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.02em}
 #crp .crpb{position:relative;overflow:hidden;border-radius:50%;background:#111;cursor:grab}
 #crp .crpb img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;-webkit-user-drag:none;user-select:none;pointer-events:none}
 #crp .crpb img{transform-origin:center center}
 #crp .crpr{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);pointer-events:none}
 #crp .crps{width:min(70vw,280px);accent-color:#4a8fc7}
 #crp .crpa{display:flex;gap:14px}
-#crp .crpa button{min-width:110px;height:46px;padding:0 20px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:600 16px/1 "Jost","Futura",system-ui,sans-serif;cursor:pointer}
+#crp .crpa button{min-width:110px;height:46px;padding:0 20px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:600 16px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer}
 #crp .crpa button.go{background:#fff;color:#111}
 #stage{--sx:0px}
 #stage.searching{--sx:52px}
@@ -314,7 +314,7 @@ html.dk #avz .avzi{background-color:#111;box-shadow:0 0 0 4px #000,0 0 0 5.5px v
 .video.inroll #bprofile{box-shadow:0 0 0 5px #000,0 0 0 6px var(--rb)}
 :root{--rb:#4a8fc7}
 @font-face{font-family:"Jost";font-weight:500;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2")}
-#rollhead{position:absolute;left:117px;right:0;top:calc(var(--sat) + 0px);height:210px;color:var(--hink);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .2s,transform .3s;z-index:1;font-family:"Jost","Futura","Avenir Next",system-ui,sans-serif;font-weight:500}
+#rollhead{position:absolute;left:117px;right:0;top:calc(var(--sat) + 0px);height:210px;color:var(--hink);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .2s,transform .3s;z-index:1;font-family:-apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;font-weight:500}
 .inroll #rollhead{opacity:1;transform:none;pointer-events:auto;transition:opacity .4s .25s,transform .55s .25s cubic-bezier(.3,.9,.3,1)}
 #rollhead>*{position:absolute;margin:0;white-space:nowrap}
 #rname{left:0;top:30px;font-size:29.5px;line-height:1.1;font-weight:500;letter-spacing:0}
@@ -335,7 +335,7 @@ html.dk #avz .avzi{background-color:#111;box-shadow:0 0 0 4px #000,0 0 0 5.5px v
 #rstats b{position:absolute;left:0;top:142px;font-size:21.6px;line-height:1.1;font-weight:500;white-space:nowrap;font-variant-numeric:lining-nums}
 #rstats>div:nth-child(3) span{left:0}#rstats>div:nth-child(3) b{left:6px}
 #ract{left:0;top:0;right:0;bottom:0;display:block;pointer-events:none}
-#ract button{position:absolute;top:184px;border:0;background:transparent;padding:0;color:var(--rb);font:500 17.6px/1.1 "Jost","Futura","Avenir Next",system-ui,sans-serif;letter-spacing:0;cursor:pointer;transition:color .3s;white-space:nowrap;pointer-events:auto}
+#ract button{position:absolute;top:184px;border:0;background:transparent;padding:0;color:var(--rb);font:500 17.6px/1.1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:0;cursor:pointer;transition:color .3s;white-space:nowrap;pointer-events:auto}
 #rbtn{left:-17px}#rlinks{left:142px}
 #rstats button{display:none;position:absolute;top:108px;height:64px;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:1}
 #rstats button:active{background:rgba(0,0,0,.05);border-radius:10px}
@@ -353,7 +353,7 @@ html.dk #avz .avzi{background-color:#111;box-shadow:0 0 0 4px #000,0 0 0 5.5px v
 #ract button.done{color:#a3a29e;pointer-events:none}
 #ract button:focus-visible{outline:2px solid var(--rb);outline-offset:2px;border-radius:6px}
 .fr.addev .iw{display:flex;align-items:center;justify-content:center;aspect-ratio:3.4/1;background:#f4f4f2;border:1.5px dashed rgba(42,90,156,.5);box-sizing:border-box}
-.fr.addev button{border:0;background:transparent;color:var(--rb);font:500 18px/1 "Jost","Futura",system-ui,sans-serif;letter-spacing:.02em;padding:18px 24px;cursor:pointer}
+.fr.addev button{border:0;background:transparent;color:var(--rb);font:500 18px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.02em;padding:18px 24px;cursor:pointer}
 .fr.mo{padding:7px 12px}
 .fr.gd{padding:2px 0}
 .gd .gr{display:grid;grid-template-columns:1fr 1fr;gap:4px}
@@ -370,10 +370,10 @@ html.dk #avz .avzi{background-color:#111;box-shadow:0 0 0 4px #000,0 0 0 5.5px v
 .mob::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.14);pointer-events:none;z-index:1}
 .mob .mosh{display:none}
 .mob .mot{position:absolute;left:30px;right:30px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;color:#fff;pointer-events:none;z-index:2}
-.mob .mot b{display:block;font:500 36px/1 "Jost","Futura","Avenir Next",system-ui,sans-serif;letter-spacing:-.005em;color:#fff}
+.mob .mot b{display:block;font:500 36px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:-.005em;color:#fff}
 .mob .mot i{display:block;margin-top:8px;font:normal 600 13px/1 system-ui,-apple-system,sans-serif;letter-spacing:.01em;color:#6db0f0}
 .fr.mo{padding:7px 8px;background:transparent;box-shadow:none}
-.fr.nt{padding:26px 12px;text-align:center;color:#8a8a86;font:500 14px/1.4 "Jost","Futura",system-ui,sans-serif}
+.fr.nt{padding:26px 12px;text-align:center;color:#8a8a86;font:500 14px/1.4 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
 #tabs.swap{animation:tswap .45s ease}
 @keyframes tswap{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
 .video #rollhead{color:#fff}
@@ -514,14 +514,14 @@ li:first-child>.nrow{border-top:0}
 #stage.editing #dock>*{pointer-events:none}
 #eclip{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:4}
 #stage.eopen #eclip{pointer-events:auto}
-#eform{position:relative;width:var(--sw);margin:0 auto;max-height:calc(100% - 8px);overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;background:var(--paper);color:var(--ink);padding:0 22px 26px;border-radius:0 0 8px 8px;box-shadow:0 10px 22px rgba(0,0,0,.22);transform:translateY(-104%);visibility:hidden;transition:transform .5s cubic-bezier(.6,0,.8,.35),visibility 0s .5s;font-family:"Jost","Futura","Avenir Next",system-ui,sans-serif;font-weight:500}
+#eform{position:relative;width:var(--sw);margin:0 auto;max-height:calc(100% - 8px);overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;background:var(--paper);color:var(--ink);padding:0 22px 26px;border-radius:0 0 8px 8px;box-shadow:0 10px 22px rgba(0,0,0,.22);transform:translateY(-104%);visibility:hidden;transition:transform .5s cubic-bezier(.6,0,.8,.35),visibility 0s .5s;font-family:-apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;font-weight:500}
 #stage.eopen #eform{transform:none;visibility:visible;transition:transform .85s cubic-bezier(.22,.9,.28,1),visibility 0s}
 #eform input,#eform textarea{-webkit-user-select:text;user-select:text}
 .esec{margin:0 -22px;padding:14px 22px 9px;background:#f3f3f0;color:#8e8d88;font-size:14px;line-height:1}
 .erow{display:flex;align-items:center;gap:14px;min-height:58px;margin:0;border-bottom:1px solid rgba(0,0,0,.07);cursor:text}
 .erow>span{flex:none;width:104px;display:flex;align-items:center;gap:8px;color:#5d5c58;font-size:17px;line-height:1.1}
 .erow>span svg{flex:none;color:#7b7a76}
-.erow input,.erow textarea{flex:1;min-width:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;color:var(--ink);font:600 17px/1.25 "Jost","Futura","Avenir Next",system-ui,sans-serif;-webkit-appearance:none;appearance:none;resize:none}
+.erow input,.erow textarea{flex:1;min-width:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;color:var(--ink);font:600 17px/1.25 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;-webkit-appearance:none;appearance:none;resize:none}
 .erow input::placeholder,.erow textarea::placeholder{color:#b3b2ad;font-weight:500}
 .erow.tall{align-items:flex-start;padding:17px 0 4px;border-bottom:0}
 .erow.tall textarea{height:24px;overflow:hidden}
@@ -535,7 +535,7 @@ li:first-child>.nrow{border-top:0}
 .enote{margin:14px 0 0;color:#a3a29e;font:500 12.5px/1.4 system-ui,-apple-system,sans-serif}
 @media (prefers-reduced-motion:reduce){#eform,#stage.eopen #eform{transition-duration:.01s}}
 
-#echg{position:absolute;z-index:3;left:50%;top:calc(var(--sat) + 168px);transform:translateX(-50%) translateY(-6px);padding:6px 14px;border:0;border-radius:14px;background:transparent;color:var(--rb);font:500 17px/1.1 "Jost","Futura","Avenir Next",system-ui,sans-serif;white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .3s ease,visibility 0s .3s}
+#echg{position:absolute;z-index:3;left:50%;top:calc(var(--sat) + 168px);transform:translateX(-50%) translateY(-6px);padding:6px 14px;border:0;border-radius:14px;background:transparent;color:var(--rb);font:500 17px/1.1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .3s ease,visibility 0s .3s}
 #stage.editing #echg{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%);transition:opacity .35s .5s,transform .5s cubic-bezier(.3,.9,.3,1) .5s,visibility 0s}
 #echg:active{opacity:.5!important;transition-duration:.1s!important;transition-delay:0s!important}
 #echg:focus-visible{outline:2px solid var(--rb);outline-offset:2px}
@@ -545,7 +545,7 @@ li:first-child>.nrow{border-top:0}
 #rlk{position:absolute;z-index:1;left:0;right:0;top:calc(var(--sat) + 211px);display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;padding:4px 12px 0;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);transition:opacity .2s,transform .3s,visibility 0s .3s}
 #stage.inroll.linksopen #rlk{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .4s .15s,transform .5s cubic-bezier(.3,.9,.3,1) .1s,visibility 0s}
 #stage.editing #rlk{opacity:0;visibility:hidden;pointer-events:none}
-#rlk a,#rlk .lkn{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:30px;padding:0 9px;color:var(--rb);font:500 16px/30px "Jost","Futura","Avenir Next",system-ui,sans-serif;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#rlk a,#rlk .lkn{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:30px;padding:0 9px;color:var(--rb);font:500 16px/30px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 #rlk a svg{flex:none}
 #rlk a b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #rlk .lkn{color:#a3a29e}
@@ -561,7 +561,7 @@ li:first-child>.nrow{border-top:0}
 #fmenu{position:absolute;z-index:7;width:198px;padding:6px;border-radius:18px;background:rgba(255,255,255,.64);-webkit-backdrop-filter:blur(26px) saturate(125%);backdrop-filter:blur(26px) saturate(125%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 12px 30px rgba(0,0,0,.2);opacity:0;transform:scale(.92);transform-origin:100% 100%;pointer-events:none;transition:opacity .18s,transform .28s cubic-bezier(.3,1.3,.5,1)}
 #fmenu.below{transform-origin:100% 0}
 #fmenu.show{opacity:1;transform:none;pointer-events:auto}
-#fmenu button{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#1a1a1c;font:500 17px/1 "Jost","Futura","Avenir Next",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#fmenu button{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#1a1a1c;font:500 17px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #fmenu button+button{margin-top:2px}
 #fmenu button:active{background:rgba(0,0,0,.07)}
 #fmenu button:focus-visible{outline:2px solid #0a84ff;outline-offset:-2px}
@@ -570,26 +570,26 @@ li:first-child>.nrow{border-top:0}
 #fmenu .del.sure{background:rgba(255,59,48,.13);font-weight:600}
 .fr.gone{overflow:hidden;opacity:0;transition:max-height .35s ease,opacity .25s,margin .35s,padding .35s}
 /* ===== EVENT SYSTEM ===== */
-#evo{position:absolute;inset:0;z-index:45;pointer-events:none;visibility:hidden;--eb:#fbfbf9;--ef:#15171a;--em:#76746f;--el:rgba(0,0,0,.09);--ec:#fff;--ef2:rgba(0,0,0,.05);--ea:#0a84ff;--eg:#1f9d55;--er:#e5352b;font-family:"Jost","Futura","Avenir Next",system-ui,sans-serif;color:var(--ef);-webkit-tap-highlight-color:transparent}
+#evo{position:absolute;inset:0;z-index:45;pointer-events:none;visibility:hidden;--eb:#fbfbf9;--ef:#15171a;--em:#76746f;--el:rgba(0,0,0,.09);--ec:#fff;--ef2:rgba(0,0,0,.05);--ea:#0a84ff;--eg:#1f9d55;--er:#e5352b;font-family:-apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--ef);-webkit-tap-highlight-color:transparent}
 #stage.video #evo{--eb:#0d0d10;--ef:#f3f3f1;--em:#9b9ba3;--el:rgba(255,255,255,.13);--ec:#1a1a1f;--ef2:rgba(255,255,255,.08)}
 #evo.show{visibility:visible;pointer-events:auto}
 .evp{position:absolute;inset:0;background:var(--eb);display:flex;flex-direction:column;padding-top:var(--sat);transform:translateY(26px);opacity:0;transition:transform .34s cubic-bezier(.3,.9,.3,1),opacity .26s ease}
 .evp.in{transform:none;opacity:1}
 .evp.under{opacity:0;pointer-events:none;transform:scale(.98)}
 .evh{flex:none;height:54px;display:grid;grid-template-columns:56px 1fr 56px;align-items:center}
-.evh h2{margin:0;text-align:center;font:500 19px/1 "Jost","Futura",system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evh h2{margin:0;text-align:center;font:500 19px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .evbk,.evx{width:44px;height:44px;margin-left:6px;border:0;border-radius:50%;background:transparent;color:var(--ef);display:grid;place-items:center;cursor:pointer}
 .evr{justify-self:end;margin-right:12px;display:flex}
 .evb{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:4px 0 44px;-webkit-user-select:text;user-select:text}
 .evb>div,.evb>section{width:min(100% - 36px,540px);margin-left:auto;margin-right:auto}
 #evo input,#evo textarea,#evo select{-webkit-user-select:text;user-select:text;font-family:inherit}
-.evl{display:block;margin:20px 0 8px;font:600 13px/1 "Jost",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--em)}
+.evl{display:block;margin:20px 0 8px;font:600 13px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--em)}
 .evl small{text-transform:none;letter-spacing:.02em;font-weight:500;font-size:13px}
-.evin{width:100%;box-sizing:border-box;min-height:50px;padding:13px 15px;border:1px solid var(--el);border-radius:14px;background:var(--ef2);color:var(--ef);font:500 17px/1.3 "Jost","Futura",system-ui,sans-serif;outline:0;-webkit-appearance:none;appearance:none;resize:none}
+.evin{width:100%;box-sizing:border-box;min-height:50px;padding:13px 15px;border:1px solid var(--el);border-radius:14px;background:var(--ef2);color:var(--ef);font:500 17px/1.3 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;outline:0;-webkit-appearance:none;appearance:none;resize:none}
 .evin::placeholder{color:var(--em);opacity:.8}
 .evin:focus{border-color:var(--ea)}
 .evtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.evtwo>*{min-width:0}.evin[type=datetime-local]{min-width:0;font-size:16px;padding:12px 10px;min-height:50px}
-.evcv{display:grid;place-items:center;gap:8px;height:150px;border:1.5px dashed var(--el);border-radius:16px;background:var(--ef2) center/cover no-repeat;color:var(--em);font:500 16px/1.2 "Jost",system-ui,sans-serif;cursor:pointer;text-align:center;position:relative;overflow:hidden}
+.evcv{display:grid;place-items:center;gap:8px;height:150px;border:1.5px dashed var(--el);border-radius:16px;background:var(--ef2) center/cover no-repeat;color:var(--em);font:500 16px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer;text-align:center;position:relative;overflow:hidden}
 .evcv.has span,.evcv.has svg{display:none}
 .evcv .chg{position:absolute;right:10px;bottom:10px;display:none;padding:7px 12px;border-radius:14px;background:rgba(20,20,22,.6);color:#fff;font-size:14px}
 .evcv.has .chg{display:block}
@@ -598,8 +598,8 @@ li:first-child>.nrow{border-top:0}
 .evrow.evdel,.evrow.evdel .evic{color:#ff3b30}.evrow.evdel{border-color:rgba(255,59,48,.45);margin-top:14px}
 .evrow .evic{flex:none;width:24px;display:grid;place-items:center;color:var(--ef)}
 .evrow .rt{flex:1;min-width:0}
-.evrow b{display:block;font:600 17px/1.2 "Jost",system-ui,sans-serif}
-.evrow small{display:block;margin-top:3px;font:500 14.5px/1.3 "Jost",system-ui,sans-serif;color:var(--em)}
+.evrow b{display:block;font:600 17px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
+.evrow small{display:block;margin-top:3px;font:500 14.5px/1.3 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}
 .evrow .rc{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--el);position:relative}
 .evrow.on .rc{border-color:var(--ef)}
 .evrow.on .rc::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ef)}
@@ -607,48 +607,48 @@ li:first-child>.nrow{border-top:0}
 .evrow .ch{flex:none;color:var(--em)}
 .evrow .bd{flex:none;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--ea);color:#fff;font:700 13px/22px system-ui,sans-serif;text-align:center}
 .evbox{margin:0 0 12px;padding:14px 15px;border:1px solid var(--el);border-radius:16px;background:var(--ef2)}
-.evbox label{display:block;font:600 16px/1.2 "Jost",system-ui,sans-serif;margin-bottom:8px}
-.evbox p,.evnote{margin:8px 0 0;font:500 14.5px/1.4 "Jost",system-ui,sans-serif;color:var(--em)}
+.evbox label{display:block;font:600 16px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;margin-bottom:8px}
+.evbox p,.evnote{margin:8px 0 0;font:500 14.5px/1.4 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}
 .evsel{position:relative}
 .evsel::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--em);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 .evsel select{padding-right:38px}
-.evadv{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:22px 0 0;padding:15px 4px;border:0;border-top:1px solid var(--el);border-bottom:1px solid var(--el);background:transparent;color:var(--ef);font:600 17px/1 "Jost",system-ui,sans-serif;text-align:left;cursor:pointer}
+.evadv{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:22px 0 0;padding:15px 4px;border:0;border-top:1px solid var(--el);border-bottom:1px solid var(--el);background:transparent;color:var(--ef);font:600 17px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;text-align:left;cursor:pointer}
 .evadv .ch{margin-left:auto;transition:transform .25s}
 .evadv.open .ch{transform:rotate(90deg)}
 .evap{display:none;padding-top:6px}
 .evap.open{display:block}
 .evsw{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--el);cursor:pointer}
 .evsw .tx{flex:1}
-.evsw b{display:block;font:600 16.5px/1.2 "Jost",system-ui,sans-serif}
-.evsw small{display:block;margin-top:3px;color:var(--em);font:500 14px/1.3 "Jost",system-ui,sans-serif}
+.evsw b{display:block;font:600 16.5px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
+.evsw small{display:block;margin-top:3px;color:var(--em);font:500 14px/1.3 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
 .evsw i{flex:none;width:50px;height:30px;border-radius:15px;background:var(--el);position:relative;transition:background .2s}
 .evsw i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .22s}
 .evsw.on i{background:var(--eg)}
 .evsw.on i::after{transform:translateX(20px)}
 .evseg{display:flex;gap:6px;padding:4px;border-radius:14px;background:var(--ef2);border:1px solid var(--el)}
-.evseg button{flex:1;height:40px;border:0;border-radius:10px;background:transparent;color:var(--em);font:600 15px/1 "Jost",system-ui,sans-serif;cursor:pointer}
+.evseg button{flex:1;height:40px;border:0;border-radius:10px;background:transparent;color:var(--em);font:600 15px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer}
 .evseg button.on{background:var(--ef);color:var(--eb)}
-.evbtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;box-sizing:border-box;height:56px;margin:20px 0 0;padding:0 20px;border:0;border-radius:28px;background:var(--ef);color:var(--eb);font:600 18px/1 "Jost","Futura",system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;transition:opacity .2s,transform .12s}
+.evbtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;box-sizing:border-box;height:56px;margin:20px 0 0;padding:0 20px;border:0;border-radius:28px;background:var(--ef);color:var(--eb);font:600 18px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;transition:opacity .2s,transform .12s}
 .evbtn:active{transform:scale(.98)}
 .evbtn:disabled{opacity:.3;cursor:default;transform:none}
 .evbtn.sec{background:transparent;color:var(--ef);border:1.5px solid var(--el)}
 .evbtn.blue{background:var(--ea);color:#fff}
 .evbtn.red{background:var(--er);color:#fff}
 .evbtn.sm{height:38px;width:auto;margin:0;padding:0 15px;border-radius:19px;font-size:15px}
-.evhint{margin:10px 2px 0;text-align:center;font:500 14.5px/1.4 "Jost",system-ui,sans-serif;color:var(--em)}
+.evhint{margin:10px 2px 0;text-align:center;font:500 14.5px/1.4 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}
 .evhint.bad{color:var(--er)}
 .evres{margin-top:6px;border:1px solid var(--el);border-radius:14px;overflow:hidden}
-.evres button{display:flex;align-items:center;gap:10px;width:100%;padding:13px 15px;border:0;border-bottom:1px solid var(--el);background:var(--ec);color:var(--ef);font:500 16px/1.25 "Jost",system-ui,sans-serif;text-align:left;cursor:pointer}
+.evres button{display:flex;align-items:center;gap:10px;width:100%;padding:13px 15px;border:0;border-bottom:1px solid var(--el);background:var(--ec);color:var(--ef);font:500 16px/1.25 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;text-align:left;cursor:pointer}
 .evres button:last-child{border-bottom:0}
 .evchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
-.evchip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 6px 0 13px;border-radius:17px;background:var(--ef2);border:1px solid var(--el);font:600 14.5px/1 "Jost",system-ui,sans-serif}
+.evchip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 6px 0 13px;border-radius:17px;background:var(--ef2);border:1px solid var(--el);font:600 14.5px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
 .evchip button{width:22px;height:22px;border:0;border-radius:50%;background:var(--el);color:var(--ef);cursor:pointer;font-size:14px;line-height:1;padding:0}
 .pcv{position:relative;height:330px;margin:0!important;width:100%!important;background:#222 center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 20px}
 .pcv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,.78) 100%)}
 .pcv>*{position:relative;z-index:1;margin-left:auto;margin-right:auto;width:min(100% - 36px,540px);color:#fff}
-.pcv h1{margin:0 auto;font:600 34px/1.05 "Jost","Futura",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase}
-.pcv .sub{margin:9px auto 0;font:500 15px/1.2 "Jost",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
-.pbadge{position:absolute!important;z-index:2;left:18px!important;top:14px;width:auto!important;margin:0!important;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:15px;background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:700 13px/1 "Jost",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.pcv h1{margin:0 auto;font:600 34px/1.05 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.pcv .sub{margin:9px auto 0;font:500 15px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.pbadge{position:absolute!important;z-index:2;left:18px!important;top:14px;width:auto!important;margin:0!important;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:15px;background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:700 13px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .pbadge i{width:8px;height:8px;border-radius:50%;background:#aaa}
 .pbadge.live i{background:#34c759;box-shadow:0 0 0 3px rgba(52,199,89,.3);animation:evpulse 1.6s infinite}
 .pbadge.up i{background:#ffb020}
@@ -656,41 +656,41 @@ li:first-child>.nrow{border-top:0}
 @keyframes evpulse{50%{box-shadow:0 0 0 6px rgba(52,199,89,0)}}
 .pstats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;text-align:center}
 .pstats div{padding:6px 0}
-.pstats b{display:block;font:600 26px/1.1 "Jost",system-ui,sans-serif}
-.pstats small{display:block;margin-top:4px;font:600 12.5px/1 "Jost",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--em)}
+.pstats b{display:block;font:600 26px/1.1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
+.pstats small{display:block;margin-top:4px;font:600 12.5px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--em)}
 .phost{display:flex;align-items:center;gap:10px;margin-top:18px}
 .phost img{width:34px;height:34px;border-radius:50%;object-fit:cover}
-.phost span{font:500 16px/1.2 "Jost",system-ui,sans-serif;color:var(--em)}
+.phost span{font:500 16px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}
 .phost b{color:var(--ef);font-weight:600}
 .pinfo{margin-top:6px}
-.pinfo div{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--el);font:500 16.5px/1.3 "Jost",system-ui,sans-serif}
+.pinfo div{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--el);font:500 16.5px/1.3 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
 .pinfo em{flex:none;width:92px;font-style:normal;color:var(--em)}
-.pdesc{margin:16px 0 0;font:500 17px/1.45 "Jost",system-ui,sans-serif}
-.pcap{margin:12px 6px 0;text-align:center;font:500 15px/1.4 "Jost",system-ui,sans-serif;color:var(--em)}
+.pdesc{margin:16px 0 0;font:500 17px/1.45 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
+.pcap{margin:12px 6px 0;text-align:center;font:500 15px/1.4 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}
 .pcap.ok{color:var(--eg)}
 .ptool{margin-top:26px;border:1.5px dashed var(--el);border-radius:16px;padding:4px 14px 14px}
-.ptool summary{padding:14px 0;font:600 15px/1 "Jost",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--em);cursor:pointer;list-style:none}
+.ptool summary{padding:14px 0;font:600 15px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--em);cursor:pointer;list-style:none}
 .ptool summary::-webkit-details-marker{display:none}
-.ptool h4{margin:16px 0 8px;font:600 13px/1 "Jost",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--em)}
+.ptool h4{margin:16px 0 8px;font:600 13px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--em)}
 .ptool .btns{display:flex;flex-wrap:wrap;gap:8px}
-.ptool .btns button{height:38px;padding:0 13px;border:1px solid var(--el);border-radius:19px;background:var(--ec);color:var(--ef);font:600 14.5px/1 "Jost",system-ui,sans-serif;cursor:pointer}
+.ptool .btns button{height:38px;padding:0 13px;border:1px solid var(--el);border-radius:19px;background:var(--ec);color:var(--ef);font:600 14.5px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer}
 .ptool .btns button.on{background:var(--ef);color:var(--eb)}
-.psim{margin-top:10px;font:500 13.5px/1.4 "Jost",system-ui,sans-serif;color:var(--em)}
+.psim{margin-top:10px;font:500 13.5px/1.4 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}
 .evper{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--el)}
 .evper img{flex:none;width:42px;height:42px;border-radius:50%;object-fit:cover}
 .evper .tx{flex:1;min-width:0}
-.evper b{display:block;font:600 16.5px/1.2 "Jost",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.evper small{display:block;margin-top:3px;color:var(--em);font:500 14px/1.2 "Jost",system-ui,sans-serif}
+.evper b{display:block;font:600 16.5px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evper small{display:block;margin-top:3px;color:var(--em);font:500 14px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
 .evper .acts{flex:none;display:flex;gap:7px}
-.evst{display:inline-block;padding:3px 9px;border-radius:10px;background:var(--ef2);font:700 12px/1.2 "Jost",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--em)}
+.evst{display:inline-block;padding:3px 9px;border-radius:10px;background:var(--ef2);font:700 12px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--em)}
 .evst.g{color:var(--eg)}.evst.r{color:var(--er)}.evst.b{color:var(--ea)}
-.evempty{padding:30px 10px;text-align:center;color:var(--em);font:500 16px/1.4 "Jost",system-ui,sans-serif}
+.evempty{padding:30px 10px;text-align:center;color:var(--em);font:500 16px/1.4 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
 .evlock{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 34px 80px}
 .evlock .lk{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:var(--ef2);border:1px solid var(--el);margin-bottom:24px}
-.evlock h1{margin:0 0 12px;font:600 28px/1.1 "Jost","Futura",system-ui,sans-serif;letter-spacing:.04em}
-.evlock p{margin:0;max-width:300px;font:500 17px/1.45 "Jost",system-ui,sans-serif;color:var(--em)}
+.evlock h1{margin:0 0 12px;font:600 28px/1.1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.04em}
+.evlock p{margin:0;max-width:300px;font:500 17px/1.45 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}
 .evlock .evbtn{width:auto;min-width:160px}
-.vstep{display:flex;align-items:center;gap:13px;padding:14px 2px;border-bottom:1px solid var(--el);font:500 17px/1.25 "Jost",system-ui,sans-serif}
+.vstep{display:flex;align-items:center;gap:13px;padding:14px 2px;border-bottom:1px solid var(--el);font:500 17px/1.25 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
 .vstep .vi{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--el);display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff}
 .vstep.run .vi{border-color:var(--ea);border-top-color:transparent;animation:evspin .8s linear infinite}
 .vstep.ok .vi{background:var(--eg);border-color:var(--eg)}
@@ -704,8 +704,8 @@ li:first-child>.nrow{border-top:0}
 .qrbar i{display:block;height:100%;background:var(--ea);transition:width .5s linear}
 .evdlg{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .evdlg>div{width:min(100%,340px);padding:22px 20px 16px;border-radius:22px;background:var(--ec);color:var(--ef);box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.evdlg h3{margin:0 0 9px;font:600 21px/1.2 "Jost",system-ui,sans-serif}
-.evdlg p{margin:0;font:500 16px/1.45 "Jost",system-ui,sans-serif;color:var(--em)}
+.evdlg h3{margin:0 0 9px;font:600 21px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
+.evdlg p{margin:0;font:500 16px/1.45 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}
 .evdlg .evbtn{margin-top:12px;height:50px;font-size:17px}
 .mthumb{flex:none;width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--ef2)}
 #bevi{position:absolute;right:10px;top:calc(var(--sat) + 6px);width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hink);display:none;place-items:center;cursor:pointer;z-index:1;transition:color .5s}
@@ -726,12 +726,12 @@ li:first-child>.nrow{border-top:0}
 #stage.backok #bevi,.inevent.inroll.backok #bevi{right:10px}
 .inevent:not(.inroll) #tabs,#stage.backok #tabs{visibility:hidden;pointer-events:none}
 .evvid #shutter i,.camon.evvid:not(.camprev) #shutter i{background:#ff3b30;box-shadow:0 0 14px rgba(255,59,48,.55)}
-#svpill{position:absolute;left:50%;top:44%;z-index:60;transform:translate(-50%,-50%) scale(.92);padding:11px 20px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(5px) saturate(190%) brightness(1.08);backdrop-filter:blur(5px) saturate(190%) brightness(1.08);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.28),0 8px 24px rgba(0,0,0,.14);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);font:600 16px/1.2 system-ui,-apple-system,"Jost",sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.3,1.4,.5,1)}
+#svpill{position:absolute;left:50%;top:44%;z-index:60;transform:translate(-50%,-50%) scale(.92);padding:11px 20px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(5px) saturate(190%) brightness(1.08);backdrop-filter:blur(5px) saturate(190%) brightness(1.08);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.28),0 8px 24px rgba(0,0,0,.14);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);font:600 16px/1.2 system-ui,-apple-system,-apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.3,1.4,.5,1)}
 #svpill.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #pmenu{position:absolute;z-index:8;width:222px;padding:6px;border-radius:18px;background:rgba(255,255,255,.64);-webkit-backdrop-filter:blur(26px) saturate(125%);backdrop-filter:blur(26px) saturate(125%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 12px 30px rgba(0,0,0,.2);opacity:0;transform:scale(.9);transform-origin:100% 100%;pointer-events:none;transition:opacity .18s,transform .22s cubic-bezier(.3,1.4,.5,1)}
 #pmenu.below{transform-origin:100% 0}
 #pmenu.show{opacity:1;transform:none;pointer-events:auto}
-#pmenu button{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#1a1a1c;font:500 17px/1 "Jost","Futura",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pmenu button{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#1a1a1c;font:500 17px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #pmenu button:active{background:rgba(0,0,0,.07)}
 #pmenu .del{color:#ff3b30}
 #stgb{position:absolute;z-index:3;right:10px;top:calc(var(--sat) + 52px);width:40px;height:40px;border:0;background:transparent;display:none;place-items:center;color:var(--hink);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -739,7 +739,7 @@ li:first-child>.nrow{border-top:0}
 #stgb:active{opacity:.45}
 #stage.inroll:not(.backok):not(.editing) #stgb.on{display:grid}
 .stw{padding:2px 0 30px}
-.stg{margin:22px 4px 8px;font:600 14px/1 "Jost",system-ui,sans-serif;color:var(--em);letter-spacing:.02em}
+.stg{margin:22px 4px 8px;font:600 14px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em);letter-spacing:.02em}
 .stw>.stc:first-child{margin-top:8px}
 .stc{border-radius:16px;background:var(--ec);box-shadow:inset 0 0 0 1.5px var(--el);overflow:hidden}
 
@@ -757,7 +757,7 @@ li:first-child>.nrow{border-top:0}
 #stage.wlfade #slit{animation:wlf .01s linear .8s backwards}
 #stage.wlfade #shutter{animation:wlf .6s ease .35s backwards}
 @keyframes wlf{from{opacity:0}}
-#wl{position:absolute;inset:0;z-index:44;overflow:hidden;color:#fff;font-family:"Montserrat","Avenir Next","Helvetica Neue",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;background:#241e52}
+#wl{position:absolute;inset:0;z-index:44;overflow:hidden;color:#fff;font-family:-apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;background:#241e52}
 #wl.leaving{background:transparent}
 #wl .wbg{position:absolute;inset:0;background:center/cover no-repeat #241e52;opacity:0;transition:opacity 1s ease}
 #wl .wbg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -768,7 +768,7 @@ li:first-child>.nrow{border-top:0}
 #wl .wbrand,#wl .wtag{transition-delay:.55s}
 #wl.in .wicon,#wl.in .wbrand,#wl.in .wtag{opacity:1;transform:none}
 #wl.leaving .wicon,#wl.leaving .wbrand,#wl.leaving .wtag{opacity:0;transform:translateY(-8px);transition:opacity .5s ease,transform .6s ease;transition-delay:0s}
-#wl .wx{position:absolute;z-index:6;left:16px;top:calc(var(--sat,0px) + 14px);padding:8px 15px;border:0;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font:600 14px "Montserrat",system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#wl .wx{position:absolute;z-index:6;left:16px;top:calc(var(--sat,0px) + 14px);padding:8px 15px;border:0;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font:600 14px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #wl .wbar{position:absolute;background:#fff;box-shadow:0 2px 14px rgba(255,255,255,.25);transform:scaleX(0);opacity:0;transition:transform .8s cubic-bezier(.2,.85,.25,1),opacity .3s ease;z-index:3}
 #wl.bar .wbar{transform:none;opacity:1}
 #wl.flying .wbar{transform:none;opacity:1;box-shadow:none}
@@ -776,12 +776,12 @@ li:first-child>.nrow{border-top:0}
 #wl .wcont{box-sizing:border-box;max-height:100%;overflow-y:auto;overflow-x:hidden;padding:0 0 6px;transform:translateY(-104%);transition:transform .55s cubic-bezier(.55,0,.8,.3);pointer-events:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #wl .wcont::-webkit-scrollbar{display:none}
 #wl .wcont.show{transform:none;transition:transform .9s cubic-bezier(.2,.85,.22,1);pointer-events:auto}
-#wl .wh{margin:calc(26*var(--u)) 0 4px;padding:0 calc(28*var(--u));font:700 19px/1.2 "Montserrat",system-ui,sans-serif}
-#wl .wsub{margin:0 0 4px;padding:0 calc(28*var(--u));font:500 13px/1.4 "Montserrat",system-ui,sans-serif;color:rgba(255,255,255,.88)}
+#wl .wh{margin:calc(26*var(--u)) 0 4px;padding:0 calc(28*var(--u));font:700 19px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
+#wl .wsub{margin:0 0 4px;padding:0 calc(28*var(--u));font:500 13px/1.4 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:rgba(255,255,255,.88)}
 #wl .wsub b{color:#fff;font-weight:700;overflow-wrap:anywhere}
 #wl .wbk{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:calc(14*var(--u)) 0 0 calc(14*var(--u));border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
 #wl .wbk+.wh{margin-top:6px}
-#wl .wf{display:block;width:calc(100% - 56*var(--u));box-sizing:border-box;height:calc(104*var(--u));min-height:42px;margin:calc(42*var(--u)) auto 0;padding:0 2px;border:0;border-bottom:2.5px solid rgba(255,255,255,.95);border-radius:0;background:transparent;color:#fff;font:500 max(16px,calc(42*var(--u))) "Montserrat",system-ui,sans-serif;outline:0;-webkit-appearance:none;appearance:none;letter-spacing:.01em}
+#wl .wf{display:block;width:calc(100% - 56*var(--u));box-sizing:border-box;height:calc(104*var(--u));min-height:42px;margin:calc(42*var(--u)) auto 0;padding:0 2px;border:0;border-bottom:2.5px solid rgba(255,255,255,.95);border-radius:0;background:transparent;color:#fff;font:500 max(16px,calc(42*var(--u))) -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;outline:0;-webkit-appearance:none;appearance:none;letter-spacing:.01em}
 #wl .wcont>.wf:first-child{margin-top:0}
 #wl .wf::placeholder{color:#fff;opacity:1}
 #wl .wf:focus{border-bottom-color:#fff;box-shadow:0 2px 0 rgba(255,255,255,.4)}
@@ -793,47 +793,47 @@ li:first-child>.nrow{border-top:0}
 #wl .weye{position:absolute;right:0;top:0;width:40px;height:100%;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
 #wl .wfw.lg .weye{right:68px}
 #wl .wfw.lg .wlk{position:absolute;right:2px;top:50%;margin:0;transform:translateY(-50%)}
-#wl .werr{margin:0 calc(28*var(--u));min-height:calc(107*var(--u));display:flex;align-items:center;justify-content:center;text-align:center;font:600 12.5px/1.35 "Montserrat",system-ui,sans-serif;color:#ffd6d6;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+#wl .werr{margin:0 calc(28*var(--u));min-height:calc(107*var(--u));display:flex;align-items:center;justify-content:center;text-align:center;font:600 12.5px/1.35 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:#ffd6d6;text-shadow:0 1px 6px rgba(0,0,0,.4)}
 #wl .werr.ok{color:#b6f5cc}
-#wl .wlk{display:block;margin:8px calc(28*var(--u)) 0 auto;padding:4px 0;border:0;background:none;color:#fff;font:700 max(12px,calc(36*var(--u))) "Montserrat",system-ui,sans-serif;cursor:pointer}
+#wl .wlk{display:block;margin:8px calc(28*var(--u)) 0 auto;padding:4px 0;border:0;background:none;color:#fff;font:700 max(12px,calc(36*var(--u))) -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer}
 #wl .wlk.mid{margin:10px auto 0}
-#wl .wbtn{display:block;width:100%;height:calc(118*var(--u));min-height:42px;margin:0;border:0;border-radius:999px;background:#fff;color:#2c2f78;font:700 max(15px,calc(46*var(--u))) "Montserrat",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 22px rgba(10,10,50,.18)}
+#wl .wbtn{display:block;width:100%;height:calc(118*var(--u));min-height:42px;margin:0;border:0;border-radius:999px;background:#fff;color:#2c2f78;font:700 max(15px,calc(46*var(--u))) -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 22px rgba(10,10,50,.18)}
 #wl .wbtn{position:relative}#wl .wbtn.busy{color:transparent!important;pointer-events:none}#wl .wbtn.busy::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid rgba(44,47,120,.22);border-top-color:#2c2f78;border-radius:50%;animation:wspin .7s linear infinite}@keyframes wspin{to{transform:rotate(360deg)}}
 #wl .wbtn:active{transform:scale(.985);filter:brightness(.95)}
-#wl .wpill{display:block;width:100%;height:calc(116*var(--u));min-height:42px;margin:calc(53*var(--u)) 0 0;border:2px solid rgba(255,255,255,.95);border-radius:999px;background:transparent;color:#fff;font:700 max(15px,calc(46*var(--u))) "Montserrat",system-ui,sans-serif;cursor:pointer}
+#wl .wpill{display:block;width:100%;height:calc(116*var(--u));min-height:42px;margin:calc(53*var(--u)) 0 0;border:2px solid rgba(255,255,255,.95);border-radius:999px;background:transparent;color:#fff;font:700 max(15px,calc(46*var(--u))) -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer}
 #wl .wpill:active{background:rgba(255,255,255,.2)}
-#wl .wlg{margin:calc(40*var(--u)) 2px 0;text-align:center;font:500 11.5px/1.4 "Montserrat",system-ui,sans-serif;color:rgba(255,255,255,.85)}
+#wl .wlg{margin:calc(40*var(--u)) 2px 0;text-align:center;font:500 11.5px/1.4 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:rgba(255,255,255,.85)}
 #wl .wlg a{color:#fff;text-decoration:underline;cursor:pointer}
-#wl .wdemo{margin:12px calc(28*var(--u)) 0;padding:10px 12px;border:1.5px dashed rgba(255,255,255,.65);border-radius:14px;font:500 12px/1.4 "Montserrat",system-ui,sans-serif;color:#fff;text-align:center}
+#wl .wdemo{margin:12px calc(28*var(--u)) 0;padding:10px 12px;border:1.5px dashed rgba(255,255,255,.65);border-radius:14px;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:#fff;text-align:center}
 #wl .wdemo b{color:#cfe6ff}
 @media (prefers-reduced-motion:reduce){#wl *{transition-duration:.01s!important}}
 .stc+.stc{margin-top:16px}
-.vfy{display:flex;flex-direction:column;--ef:#15171a;--em:#76746f}.vfy .at2{margin:6px 0 8px;font:600 25px "Jost",system-ui,sans-serif;text-align:center}.vfy .as{text-align:center;margin:0 0 6px;font:500 16px/1.4 "Jost",system-ui,sans-serif;color:var(--em)}.vfy .as b{color:var(--ef);word-break:break-all}.vfy .aico{align-self:center;width:72px;height:72px;margin-top:10px;border-radius:50%;background:rgba(10,132,255,.1);color:#0a84ff;display:grid;place-items:center}.vfy .ademo{margin:16px 0 0;padding:12px 14px;border:1.5px dashed rgba(10,132,255,.5);border-radius:14px;background:rgba(10,132,255,.06);font:500 14.5px/1.4 "Jost",system-ui,sans-serif}.vfy .ademo b{color:#0a84ff}.vfy .aerr{margin:10px 2px 0;min-height:18px;font:500 14.5px "Jost",system-ui,sans-serif;color:#e5352b}.vfy .alnk{align-self:center;margin-top:16px;padding:8px 10px;border:0;background:transparent;color:#0a84ff;font:600 16px "Jost",system-ui,sans-serif;cursor:pointer}.vfy .alnk.dis{color:#9a9892}.vfy .acode{text-align:center;letter-spacing:.5em;font-size:24px;font-weight:600}
+.vfy{display:flex;flex-direction:column;--ef:#15171a;--em:#76746f}.vfy .at2{margin:6px 0 8px;font:600 25px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;text-align:center}.vfy .as{text-align:center;margin:0 0 6px;font:500 16px/1.4 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}.vfy .as b{color:var(--ef);word-break:break-all}.vfy .aico{align-self:center;width:72px;height:72px;margin-top:10px;border-radius:50%;background:rgba(10,132,255,.1);color:#0a84ff;display:grid;place-items:center}.vfy .ademo{margin:16px 0 0;padding:12px 14px;border:1.5px dashed rgba(10,132,255,.5);border-radius:14px;background:rgba(10,132,255,.06);font:500 14.5px/1.4 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}.vfy .ademo b{color:#0a84ff}.vfy .aerr{margin:10px 2px 0;min-height:18px;font:500 14.5px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:#e5352b}.vfy .alnk{align-self:center;margin-top:16px;padding:8px 10px;border:0;background:transparent;color:#0a84ff;font:600 16px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer}.vfy .alnk.dis{color:#9a9892}.vfy .acode{text-align:center;letter-spacing:.5em;font-size:24px;font-weight:600}
 .stc.pad{padding:6px 16px 10px}.stc.pad .evsw{border-bottom:0}
 .str{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box;min-height:56px;padding:10px 15px;border:0;border-top:1px solid var(--el);background:transparent;color:var(--ef);text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
 .str:first-child{border-top:0}
 .str:active{background:var(--ef2)}
 .str .sic{flex:none;width:24px;display:grid;place-items:center;color:var(--ef)}
 .str .stt{flex:1;min-width:0}
-.str b{display:block;font:600 17px/1.2 "Jost",system-ui,sans-serif}
-.str small{display:block;margin-top:3px;font:500 14px/1.3 "Jost",system-ui,sans-serif;color:var(--em)}
-.str em{font-style:normal;font:500 15px "Jost",system-ui,sans-serif;color:var(--em)}
+.str b{display:block;font:600 17px/1.2 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
+.str small{display:block;margin-top:3px;font:500 14px/1.3 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}
+.str em{font-style:normal;font:500 15px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}
 .str .sch{flex:none;color:var(--em);display:grid}
 .str.red b,.str.red .sic{color:#ff3b30}
-.stv{margin:26px 0 0;text-align:center;font:500 14px "Jost",system-ui,sans-serif;color:var(--em)}
+.stv{margin:26px 0 0;text-align:center;font:500 14px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--em)}
 .sthd{display:flex;align-items:center;gap:14px;padding:8px 0}
 .sthd .stav{width:54px;height:54px;border-radius:50%;object-fit:cover}
-.sthd b{display:block;font:600 19px "Jost",system-ui,sans-serif}.sthd small{color:var(--em);font:500 15px "Jost",system-ui,sans-serif}
+.sthd b{display:block;font:600 19px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}.sthd small{color:var(--em);font:500 15px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
 .stw.lg{padding:2px 2px 40px}
-.stw.lg h3{margin:24px 0 6px;font:600 18px/1.25 "Jost",system-ui,sans-serif}
-.stw.lg p{margin:0 0 10px;font:400 16px/1.5 "Jost",system-ui,sans-serif;color:var(--ef)}
+.stw.lg h3{margin:24px 0 6px;font:600 18px/1.25 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
+.stw.lg p{margin:0 0 10px;font:400 16px/1.5 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:var(--ef)}
 .stw.lg p.lgu{color:var(--em);font-size:14.5px}
 
 #pvd{position:absolute;z-index:3;right:10px;top:calc(var(--sat) + 52px);width:40px;height:40px;border:0;background:transparent;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #pvd i{display:block;width:5px;height:5px;border-radius:50%;background:#0a84ff}
 #pvd:active{opacity:.45}
 #stage.inroll:not(.backok):not(.editing) #pvd.on{display:flex}
-#shs{position:absolute;inset:0;z-index:55;visibility:hidden;pointer-events:none;font-family:"Jost","Futura","Avenir Next",system-ui,sans-serif}
+#shs{position:absolute;inset:0;z-index:55;visibility:hidden;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
 #shs.show{visibility:visible;pointer-events:auto}
 #shs .bd{position:absolute;inset:0;background:rgba(0,0,0,.34);opacity:0;transition:opacity .25s}
 #shs.show .bd{opacity:1}
@@ -843,7 +843,7 @@ li:first-child>.nrow{border-top:0}
 #shs .tt{text-align:center;font-size:15px;color:#76746f;margin:0 0 12px}
 #shs .rw{display:flex;gap:6px;padding:0 10px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #shs .rw::-webkit-scrollbar{display:none}
-#shs .it{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:transparent;padding:0;font:500 14px/1.12 "Jost","Futura",system-ui,sans-serif;color:#15171a;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:center}
+#shs .it{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:transparent;padding:0;font:500 14px/1.12 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:#15171a;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:center}
 #shs .it:active .ci{transform:scale(.92)}
 #shs .ci{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;transition:transform .12s;color:#fff}
 #shs .ci.g{background:#f0f0f0;color:#555}
@@ -852,13 +852,13 @@ li:first-child>.nrow{border-top:0}
 #shs.qr .qrb{display:block}#shs.qr .rw{display:none}
 #shs .qrb .qi{width:200px;height:200px;margin:0 auto 10px;padding:12px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 #shs .qrb svg{width:100%;height:100%;display:block}
-#shs .qrb button{border:0;background:#f0f0f0;border-radius:14px;height:40px;padding:0 20px;font:500 16px "Jost",system-ui,sans-serif;color:#15171a;cursor:pointer}
+#shs .qrb button{border:0;background:#f0f0f0;border-radius:14px;height:40px;padding:0 20px;font:500 16px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:#15171a;cursor:pointer}
 
 .pdots{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;height:26px;margin-left:10px;padding:0 8px;border:0;background:transparent;cursor:pointer;pointer-events:auto}
 .pdots i{display:block;width:5px;height:5px;border-radius:50%;background:#0a84ff}
 .pdots:active{opacity:.45}
-.evblk{display:block;width:100%;margin:18px 0 0;padding:15px 0;border:0;border-top:1px solid rgba(0,0,0,.08);background:transparent;color:#0a84ff;font:600 17px/1 "Jost","Futura",system-ui,sans-serif;text-align:left;cursor:pointer}
-.fr .lkb{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;background:rgba(20,20,22,.58);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:700 12px/1 "Jost",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+.evblk{display:block;width:100%;margin:18px 0 0;padding:15px 0;border:0;border-top:1px solid rgba(0,0,0,.08);background:transparent;color:#0a84ff;font:600 17px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;text-align:left;cursor:pointer}
+.fr .lkb{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;background:rgba(20,20,22,.58);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:700 12px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.evp{transition-duration:.01s}}
 
 /* ONE strip for photos and videos. The two buttons that used to switch strips are gone; outside the camera nothing sits beside the shutter. Inside the camera they are the zoom and flip buttons. */
@@ -871,7 +871,7 @@ li:first-child>.nrow{border-top:0}
 #mpill:active{transform:scale(.96)!important}
 #mpill:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* one word at a time: the other word waits on a turning drum, rolls into the front when you switch and the old one rolls back */
-#mpill span{position:absolute;left:0;right:0;top:0;height:28px;display:grid;place-items:center;font:700 11px/1 "Jost",system-ui,sans-serif;letter-spacing:1.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s cubic-bezier(.3,.9,.3,1),opacity .35s ease;transform-origin:50% 50%}
+#mpill span{position:absolute;left:0;right:0;top:0;height:28px;display:grid;place-items:center;font:700 11px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:1.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s cubic-bezier(.3,.9,.3,1),opacity .35s ease;transform-origin:50% 50%}
 #mpill span:nth-of-type(1){transform:rotateY(0) translateZ(14px);opacity:1}
 #mpill span:nth-of-type(2){transform:rotateY(90deg) translateZ(14px);opacity:0}
 #mpill[data-m="video"] span:nth-of-type(1){transform:rotateY(-90deg) translateZ(14px);opacity:0}
@@ -881,9 +881,9 @@ li:first-child>.nrow{border-top:0}
 #mpill[data-m="wiggle"] span:nth-of-type(1){transform:rotateY(90deg) translateZ(14px);opacity:0}
 #mpill[data-m="wiggle"] span:nth-of-type(2){transform:rotateY(-90deg) translateZ(14px);opacity:0}
 #mpill[data-m="wiggle"] span:nth-of-type(3){transform:rotateY(0) translateZ(14px);opacity:1}
-#wigc{position:absolute;inset:0;display:none!important;align-items:center;justify-content:center;font:800 26px/1 "Jost",system-ui,sans-serif;color:#355794;pointer-events:none;z-index:2}
+#wigc{position:absolute;inset:0;display:none!important;align-items:center;justify-content:center;font:800 26px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:#355794;pointer-events:none;z-index:2}
 .camon:not(.camprev) #wigc.on{display:flex!important}
-#wigA{position:absolute;inset:0;z-index:9000;background:#0b0b0d;color:#fff;display:flex;flex-direction:column;align-items:center;font-family:"Jost",system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 calc(env(safe-area-inset-bottom,0px) + 14px)}
+#wigA{position:absolute;inset:0;z-index:9000;background:#0b0b0d;color:#fff;display:flex;flex-direction:column;align-items:center;font-family:-apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 calc(env(safe-area-inset-bottom,0px) + 14px)}
 #wigA .wa-top{width:100%;display:flex;align-items:center;padding:4px 12px;box-sizing:border-box}
 #wigA .wa-x{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer}
 #wigA .wa-t{flex:1;text-align:center;font-weight:700;font-size:12px;letter-spacing:1.4px;padding-right:38px}
@@ -901,10 +901,10 @@ li:first-child>.nrow{border-top:0}
 #wigA .wa-tb img{width:100%;height:100%;object-fit:cover;display:block}
 #wigA .wa-tb i{display:none;position:absolute;right:2px;bottom:2px;width:17px;height:17px;border-radius:50%;background:#2ecc71;color:#fff;font:700 11px/17px system-ui;text-align:center;font-style:normal}
 #wigA .wa-tb.ok i{display:block}
-#wigA .wa-go{width:calc(100% - 40px);max-width:340px;height:48px;border-radius:999px;border:0;background:#fff;color:#111;font:800 14px "Jost",system-ui,sans-serif;letter-spacing:1.4px;cursor:pointer}
+#wigA .wa-go{width:calc(100% - 40px);max-width:340px;height:48px;border-radius:999px;border:0;background:#fff;color:#111;font:800 14px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:1.4px;cursor:pointer}
 #wigA .wa-go:disabled{opacity:.35}
-#wigA .wa-sk{margin-top:8px;border:0;background:none;color:#fff;opacity:.7;font:600 12px "Jost",system-ui,sans-serif;text-decoration:underline;cursor:pointer}
-#wigh{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translate(-50%,-8px);z-index:12;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:700 13px/1 "Jost",system-ui,sans-serif;letter-spacing:.4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s ease}
+#wigA .wa-sk{margin-top:8px;border:0;background:none;color:#fff;opacity:.7;font:600 12px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+#wigh{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translate(-50%,-8px);z-index:12;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:700 13px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s ease}
 #wigh.show{opacity:1;transform:translate(-50%,0)}
 .camon.cvid:not(.camprev) #shutter i{background:#ff3b30;box-shadow:0 0 14px rgba(255,59,48,.55)}
 @media (prefers-reduced-motion:reduce){#mpill,#mpill span{transition-duration:.01s}}
@@ -914,9 +914,9 @@ li:first-child>.nrow{border-top:0}
 #bphoto .tm{position:absolute;inset:0;display:none;place-items:center;color:#fff;pointer-events:none}
 .camon:not(.camprev) #bphoto .tm{display:grid}
 .camon #bphoto svg.tmi{opacity:1}
-#bphoto .tmn{display:none;font:700 15px/1 "Jost",system-ui,sans-serif;letter-spacing:.2px}
+#bphoto .tmn{display:none;font:700 15px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.2px}
 #bphoto.tmset .tmn{display:block}#bphoto.tmset svg.tmi{display:none}
-.tmo{position:absolute;width:50px;height:50px;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(0,0,0,.22);color:#fff;font:700 15px/1 "Jost",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tmo{position:absolute;width:50px;height:50px;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(0,0,0,.22);color:#fff;font:700 15px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #row>button.tmo{opacity:0!important;pointer-events:none!important;transform:translateY(0) scale(.2)!important;transition:transform .5s cubic-bezier(.34,1.6,.55,1),opacity .25s ease,background .3s,color .3s!important}
 .tmo.on{background:rgba(255,255,255,.92);color:#16161a}
 #row.tmopen>button.tmo{opacity:1!important;pointer-events:auto!important;transform:translateY(calc(var(--k)*-58px)) scale(1)!important}
@@ -925,7 +925,7 @@ li:first-child>.nrow{border-top:0}
 .tmo.tmx{background:rgba(20,20,24,.55);color:#fff}
 #row.tmopen>button.tmo[data-s="3"]{transition-delay:0s!important}#row.tmopen>button.tmo[data-s="5"]{transition-delay:.04s!important}#row.tmopen>button.tmo[data-s="10"]{transition-delay:.08s!important}
 .camprev #row>button.tmo,.camrec #row>button.tmo{display:none!important}
-#tcd{position:absolute;left:50%;top:40%;z-index:48;transform:translate(-50%,-50%);font:700 120px/1 "Jost",system-ui,sans-serif;color:#fff;text-shadow:none;filter:none;pointer-events:none;opacity:0}
+#tcd{position:absolute;left:50%;top:40%;z-index:48;transform:translate(-50%,-50%);font:700 120px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;color:#fff;text-shadow:none;filter:none;pointer-events:none;opacity:0}
 #tcd.pop{animation:tcdp .9s cubic-bezier(.2,.8,.3,1) both}
 @keyframes tcdp{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}25%{opacity:1}100%{opacity:.9;transform:translate(-50%,-50%) scale(1)}}
 #cam.cmswap #lvf,#cam.cmswap #lvb{filter:blur(18px)}
@@ -1070,7 +1070,7 @@ html.dk #stage #tref.push,html.dk #stage #tref:active{box-shadow:inset 0 0 0 1px
 #stpb svg{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 #stpb:active{opacity:.45}
 #stage.inroll:not(.backok):not(.editing) #stpb.on{display:grid}
-#stp{position:absolute;inset:0;z-index:44;overflow:hidden;opacity:0;transition:opacity .24s ease;--sti:#15171a;font-family:"Jost","Futura","Avenir Next",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#stp{position:absolute;inset:0;z-index:44;overflow:hidden;opacity:0;transition:opacity .24s ease;--sti:#15171a;font-family:-apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 #stp.on{opacity:1}
 .stbg{position:absolute;inset:0;background:#999 center/cover no-repeat}
 .stgl{background:linear-gradient(160deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.08) 42%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.22) 100%);-webkit-backdrop-filter:blur(8px) saturate(180%) brightness(1.08);backdrop-filter:blur(8px) saturate(180%) brightness(1.08);border:1px solid rgba(255,255,255,.6);box-shadow:inset 1px 1.5px 1px rgba(255,255,255,.8),inset -1px -1.5px 1px rgba(255,255,255,.35),inset 0 0 14px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.22);color:var(--sti)}
@@ -1078,13 +1078,13 @@ html.dk #stage #tref.push,html.dk #stage #tref:active{box-shadow:inset 0 0 0 1px
 .stbk svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .stsg{position:absolute;left:50%;top:calc(var(--sat) + 12px);width:200px;height:34px;margin-left:-100px;border-radius:17px;display:flex;z-index:2}
 .stsg .th{position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/3);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.26));box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 2px 8px rgba(0,0,0,.18);transition:transform .3s cubic-bezier(.3,.9,.3,1)}
-.stsg button{position:relative;flex:1;border:0;padding:0;white-space:nowrap;background:transparent;color:inherit;font:500 12.5px "Jost","Futura",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stsg button{position:relative;flex:1;border:0;padding:0;white-space:nowrap;background:transparent;color:inherit;font:500 12.5px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .stpv{position:absolute;left:0;right:0;top:calc(var(--sat) + 54px);bottom:calc(var(--sab,0px) + 206px);display:flex;align-items:center;justify-content:center}
 .stcv{display:block;cursor:pointer;touch-action:manipulation}
 .stwh{position:absolute;left:0;right:0;bottom:calc(var(--sab,0px) + 86px);height:112px;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;padding:0 calc(50% - 53px);box-sizing:border-box;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
 .stwh::-webkit-scrollbar{display:none}
 .stc{flex:none;width:50px;height:50px;margin:0 14px;border-radius:50%;border:0;padding:0;background:center/cover no-repeat;scroll-snap-align:center;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(0,0,0,.12),0 3px 10px rgba(0,0,0,.18);cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
-.stgo{position:absolute;left:50%;bottom:calc(var(--sab,0px) + 20px);width:232px;height:54px;margin-left:-116px;border-radius:27px;display:flex;align-items:center;justify-content:center;font:600 18px "Jost","Futura",system-ui,sans-serif;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.stgo{position:absolute;left:50%;bottom:calc(var(--sab,0px) + 20px);width:232px;height:54px;margin-left:-116px;border-radius:27px;display:flex;align-items:center;justify-content:center;font:600 18px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent;transition:transform .15s}
 .stgo:active{transform:scale(.96)}
 .stpg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px}
 .stpi{position:relative;overflow:hidden;aspect-ratio:3/4;width:100%;border:0;padding:0;background:#ccc center/cover no-repeat;cursor:pointer}
@@ -1092,7 +1092,7 @@ html.dk #stage #tref.push,html.dk #stage #tref:active{box-shadow:inset 0 0 0 1px
 .stpi .stpb{position:absolute;left:6px;bottom:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center}
 .stpi .stpb svg{fill:currentColor;stroke:none}
 #stvh{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;overflow:hidden;z-index:-1}
-.stlb{position:absolute;left:50%;top:calc(var(--sat) + 12px);height:34px;max-width:230px;transform:translateX(-50%);padding:0 16px;border-radius:17px;display:flex;align-items:center;font:500 13px "Jost","Futura",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.stlb{position:absolute;left:50%;top:calc(var(--sat) + 12px);height:34px;max-width:230px;transform:translateX(-50%);padding:0 16px;border-radius:17px;display:flex;align-items:center;font:500 13px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
 .stin{position:absolute;right:12px;top:calc(var(--sat) + 10px);width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
 #stage.stcap #slit,#stage.stcap #chead{display:none}
 #stcov{position:absolute;inset:0;z-index:70;background:#0b0b0c;opacity:0;transition:opacity .22s ease;pointer-events:auto}
@@ -1102,33 +1102,33 @@ html.dk #stage #tref.push,html.dk #stage #tref:active{box-shadow:inset 0 0 0 1px
 #strv{position:absolute;inset:0;z-index:65;background:#0b0b0c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
 #strv .m{max-width:90%;max-height:70%;border-radius:18px;object-fit:contain;background:#000}
 #strv .b{display:flex;gap:14px}
-#strv button{height:48px;min-width:132px;padding:0 26px;border-radius:24px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:600 16px 'Jost',system-ui,sans-serif;cursor:pointer}
+#strv button{height:48px;min-width:132px;padding:0 26px;border-radius:24px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:600 16px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer}
 #strv button.u{background:#fff;color:#111;border-color:#fff}
 .stga{top:calc(var(--sat) + 54px)}
 .stin svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sxw{padding:4px 16px calc(var(--sab,0px) + 34px)}
-.sxw h3{font:600 12px "Jost",system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;opacity:.5;margin:22px 4px 10px}
+.sxw h3{font:600 12px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;opacity:.5;margin:22px 4px 10px}
 .sxn{display:flex;gap:10px}
-.sxn button{flex:1;height:92px;border-radius:16px;border:1.5px dashed rgba(127,127,127,.55);background:transparent;color:inherit;font:600 14px "Jost",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sxn button{flex:1;height:92px;border-radius:16px;border:1.5px dashed rgba(127,127,127,.55);background:transparent;color:inherit;font:600 14px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sxn button i{display:flex;gap:3px;align-items:center}
 .sxn button i b{display:block;background:currentColor;opacity:.6;border-radius:2px}
 .sxi{display:flex;align-items:center;gap:14px;padding:10px 8px 10px 12px;border-radius:16px;background:rgba(127,127,127,.1);margin-bottom:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sxt{flex:none;height:96px;border-radius:8px;display:block;background:#999}
 .sxav{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover;background:#bbb}
 .sxm{flex:1;min-width:0}
-.sxm b{display:block;font:600 16px "Jost",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sxm small{display:block;opacity:.6;font:400 13px "Jost",system-ui,sans-serif;margin-top:4px}
+.sxm b{display:block;font:600 16px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sxm small{display:block;opacity:.6;font:400 13px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;margin-top:4px}
 .sxk{flex:none;width:38px;height:38px;border:0;padding:0;background:transparent;color:inherit;opacity:.5;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .sxk svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sxv{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:rgba(42,90,156,.14);margin-bottom:10px}
 .sxv img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}
-.sxv span{flex:1;font:400 15px/1.25 "Jost",system-ui,sans-serif}
-.sxe{opacity:.55;font:400 14px/1.45 "Jost",system-ui,sans-serif;padding:2px 4px}
+.sxv span{flex:1;font:400 15px/1.25 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
+.sxe{opacity:.55;font:400 14px/1.45 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;padding:2px 4px}
 .sxpk{display:flex;gap:3px;padding:3px 3px 0}
-.sxcam{flex:1;height:64px;border:0;border-radius:0;background:rgba(127,127,127,.16);color:inherit;display:flex;align-items:center;justify-content:center;gap:10px;font:600 15px "Jost",system-ui,sans-serif;cursor:pointer}
+.sxcam{flex:1;height:64px;border:0;border-radius:0;background:rgba(127,127,127,.16);color:inherit;display:flex;align-items:center;justify-content:center;gap:10px;font:600 15px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer}
 .sxcam svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sxcam.red{color:#d23a3a}
-#stcam{position:absolute;inset:0;z-index:70;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-family:"Jost","Futura",system-ui,sans-serif;touch-action:none}
+#stcam{position:absolute;inset:0;z-index:70;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-family:-apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;touch-action:none}
 #stcam .vf{position:relative;width:calc(100% - 24px);max-width:520px;aspect-ratio:1;border-radius:22px;overflow:hidden;background:#111}
 #stcam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #stcam video.mir{transform:scaleX(-1)}
@@ -1394,14 +1394,14 @@ function wmImg(){
 var WMI=null;if(typeof wmImg==="function")wmImg().then(function(i){WMI=i});
 function hdrMid(x,col,cx,cy,k,txt){var wm=WMI;
   if(wm&&wm.naturalWidth){var wh=9*k,ww=wh*wm.naturalWidth/wm.naturalHeight,t=document.createElement("canvas");t.width=Math.ceil(ww);t.height=Math.ceil(wh);var tx=t.getContext("2d");tx.drawImage(wm,0,0,t.width,t.height);tx.globalCompositeOperation="source-in";tx.fillStyle=col;tx.fillRect(0,0,t.width,t.height);x.drawImage(t,cx-t.width/2,cy-t.height/2)}
-  else{x.textAlign="center";x.fillText(txt||"MoMENT",cx,cy)}}
+  else{x.textAlign="center";if(!txt||txt==="MoMENT")x.font=x.font.replace(/^600 /,"").replace(/px .*$/,"px 'Archivo Black','Arial Black',Arial,sans-serif");x.fillText(txt||"MoMENT",cx,cy)}}
 function fcPaint(x,W,Hh,P,HH,BW,BH,h,k,wm){
   var cs=getComputedStyle(document.documentElement),paper=(cs.getPropertyValue("--paper")||"#fbfbf9").trim(),blue=(cs.getPropertyValue("--blue")||"#2a5a9c").trim();
   x.fillStyle=paper;x.fillRect(0,0,W,Hh);x.fillStyle=blue;x.textBaseline="middle";var y=HH*.58;
-  x.font=(14*k)+"px 'Archivo Black','Arial Black',Arial,sans-serif";x.textAlign="left";x.fillText(h.u,P,y);
-  x.font=(12*k)+"px 'Archivo Black','Arial Black',Arial,sans-serif";x.textAlign="center";
+  x.font="600 "+(14*k)+"px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif";x.textAlign="left";x.fillText(h.u,P,y);
+  x.font="600 "+(12*k)+"px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif";x.textAlign="center";
   if(wm){var wh=11*k,ww=wh*wm.naturalWidth/wm.naturalHeight,t=document.createElement("canvas");t.width=Math.ceil(ww);t.height=Math.ceil(wh);var tx=t.getContext("2d");tx.drawImage(wm,0,0,t.width,t.height);tx.globalCompositeOperation="source-in";tx.fillStyle=blue;tx.fillRect(0,0,t.width,t.height);x.drawImage(t,W/2-t.width/2,y-t.height/2)}
-  else x.fillText("MoMENT",W/2,y);
+  else{x.font=x.font.replace(/^600 /,"").replace(/px .*$/,"px 'Archivo Black','Arial Black',Arial,sans-serif");x.fillText("MoMENT",W/2,y)}
   x.textAlign="right";x.fillText(h.d,W-P,y)}
 function fcDraw(x,src,sw,sh,bx,by,BW,BH,f){
   x.save();x.beginPath();x.rect(bx,by,BW,BH);x.clip();
@@ -2319,7 +2319,7 @@ function pvPrep(o){
     if(st===0){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(a,G.S,G.T,G.BW,G.BH)}
     else{x.drawImage(b,0,0,c.width,c.height);if(st===1){x.strokeStyle="#fff";x.lineWidth=2*k;x.strokeRect((camR.l+1)*k,(camR.t+1)*k,(camR.w-2)*k,(camR.h-2)*k)}}
     if(st<2){var mx=G?function(v){return G.S+(v-camR.l)*G.k}:function(v){return v*k},my=G?function(v){return G.T+(v-camR.t)*G.k}:function(v){return v*k},fk=G?G.k:k;
-      x.fillStyle=st===0?"#355794":"#8ea8ea";x.font=(11*fk)+"px 'Archivo Black','Arial Black',Arial,sans-serif";x.textBaseline="middle";
+      x.fillStyle=st===0?"#355794":"#8ea8ea";x.font="600 "+(11*fk)+"px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif";x.textBaseline="middle";
       x.textAlign="left";x.fillText(hs[0].t,G?G.S:mx(hs[0].l),my(hs[0].y));hdrMid(x,st===0?"#355794":"#8ea8ea",G?G.S+G.BW/2:mx((hs[1].l+hs[1].r)/2),my(hs[1].y),fk,hs[1].t);x.textAlign="right";x.fillText(hs[2].t,G?G.S+G.BW:mx(hs[2].r),my(hs[2].y))}
     c.toBlob(function(bl){if(pv===o)o.out[st]=bl},"image/jpeg",.92)})}
   a.onload=b.onload=go;a.src=o.crop;b.src=o.full;
@@ -2401,7 +2401,7 @@ function pvRender(o,st){
   var done=false,mr=null,chunks=[],asrc=null,vf=0,raf=0,killT=0,lt0=0;
   function wigCur(){var L=o.wigLive,k=L.seq[Math.floor((performance.now()-lt0)/L.step)%L.seq.length];return L.frames[st===0?"a":"b"][k]}
   function header(){var mx=G?function(v){return G.S+(v-camR.l)*G.k}:function(v){return v*k},my=G?function(v){return G.T+(v-camR.t)*G.k}:function(v){return v*k},fk=G?G.k:k;
-    x.fillStyle=st===0?"#355794":"#8ea8ea";x.font=(11*fk)+"px 'Archivo Black','Arial Black',Arial,sans-serif";x.textBaseline="middle";
+    x.fillStyle=st===0?"#355794":"#8ea8ea";x.font="600 "+(11*fk)+"px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif";x.textBaseline="middle";
     x.textAlign="left";x.fillText(hs[0].t,G?G.S:mx(hs[0].l),my(hs[0].y));hdrMid(x,st===0?"#355794":"#8ea8ea",G?G.S+G.BW/2:mx((hs[1].l+hs[1].r)/2),my(hs[1].y),fk,hs[1].t);x.textAlign="right";x.fillText(hs[2].t,G?G.S+G.BW:mx(hs[2].r),my(hs[2].y))}
   function frame(){
     var S=o.wigLive?wigCur():rv;if(done||!(S.videoWidth||S.width))return;
@@ -2465,7 +2465,7 @@ function startRec(){
   /* the framed looks (white page / picture + outline) are recorded at the same time as the video, so saving needs no waiting */
   var XW=540,XK=XW/camR.W,XH=2*Math.round(camR.H*XK/2),G0=wgeo(720,camR.h/camR.w),rc0=cam.getBoundingClientRect(),
   XH_=[$("chu"),chead.children[1],$("cht")].map(function(el){var b=el.getBoundingClientRect();return{t:el.textContent,l:b.left-rc0.left,r:b.right-rc0.left,y:b.top-rc0.top+b.height/2}});
-  function xhdr(cx,st){var g=st===0?G0:null,yy=function(v){return g?g.T+(v-camR.t)*g.k:v*XK},fk=g?g.k:XK;cx.fillStyle=st===0?"#355794":"#8ea8ea";cx.font=(11*fk)+"px 'Archivo Black','Arial Black',Arial,sans-serif";cx.textBaseline="middle";
+  function xhdr(cx,st){var g=st===0?G0:null,yy=function(v){return g?g.T+(v-camR.t)*g.k:v*XK},fk=g?g.k:XK;cx.fillStyle=st===0?"#355794":"#8ea8ea";cx.font="600 "+(11*fk)+"px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif";cx.textBaseline="middle";
     cx.textAlign="left";cx.fillText(XH_[0].t,g?g.S:XH_[0].l*XK,yy(XH_[0].y));hdrMid(cx,st===0?"#355794":"#8ea8ea",g?g.S+g.BW/2:(XH_[1].l+XH_[1].r)/2*XK,yy(XH_[1].y),fk,XH_[1].t);cx.textAlign="right";cx.fillText(XH_[2].t,g?g.S+g.BW:XH_[2].r*XK,yy(XH_[2].y))}
   r.ex=[0,1].map(function(st){var c=document.createElement("canvas");c.width=st===0?G0.W:XW;c.height=st===0?G0.H:XH;c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c);var cx=c.getContext("2d");if(st===0){cx.fillStyle="#fff";cx.fillRect(0,0,G0.W,G0.H);xhdr(cx,0)}return{st:st,c:c,x:cx,ch:[],done:true,mr:null}});
   r.nf=0;
