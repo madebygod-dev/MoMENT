@@ -2730,7 +2730,7 @@ function wigOff(g0,g,W,H,R,cx,cy,px,py){
   var ex=function(x,y){var v=E[x+","+y];return v===undefined?best:v};
   return{x:bx+sub(ex(bx-1,by),best,ex(bx+1,by)),y:by+sub(ex(bx,by-1),best,ex(bx,by+1)),e:best}}
 var wigS={shots:[],t:0,tor:false};
-function wigCount(){var c=$("wigc");if(!c){c=document.createElement("span");c.id="wigc";$("shutter").appendChild(c)}var on=camMode()==="wiggle"&&!pv&&camOpen;c.classList.toggle("on",on);c.textContent=String(4-wigS.shots.length)}
+function wigCount(){var c=$("wigc");if(!c){c=document.createElement("span");c.id="wigc";$("shutter").appendChild(c)}var on=camMode()==="wiggle"&&!pv&&camOpen;c.classList.toggle("on",on);c.textContent=String(6-wigS.shots.length)}
 function wigReset(){var ao=$("wigA");if(ao&&ao.parentNode)ao.parentNode.removeChild(ao);wigS.shots=[];wigS.anch=null;if(wigS.tor){torchSet(false);wigS.tor=false}wigCount()}
 /* after the last photo: pick the focus object (anchor) in every photo, so each one is lined up on the exact same spot */
 function wigAnchorOpen(shots,onGo,onCancel){
@@ -2764,7 +2764,7 @@ function wigShoot(){
   if(!camOpen||camBusy||pv||wigOn||rec)return;
   if(!camStream||!cfg.videoWidth||!window.MediaRecorder){toast("Sway isn't available here yet.");return}
   if(wigS.shots.length&&Date.now()-wigS.t>120000)wigReset();
-  var front=cam.classList.contains("front"),CVH=Math.round(800*camR.h/camR.w),FW=480,FH=2*Math.round(480*camR.H/camR.W/2),N=4;
+  var front=cam.classList.contains("front"),CVH=Math.round(800*camR.h/camR.w),FW=480,FH=2*Math.round(480*camR.H/camR.W/2),N=6;
   camBusy=true;
   /* flash: the phone's light stays on for the whole set of 4 so the light is the same in every photo; the front camera uses a white screen */
   var tor=false,delay=0,ff=$("cflash");
@@ -2772,7 +2772,7 @@ function wigShoot(){
   setTimeout(go,delay);
   function go(){
   if(!camOpen){camBusy=false;return}
-  var shots=wigS.shots=[],GAP=140,k=0,t0=Date.now();
+  var shots=wigS.shots=[],GAP=120,k=0,t0=Date.now();
   wigOn=true;camBusy=true;wigCount();wigGuideStop();
   wigHint("Sway your phone gently side to side\u2026",0);
   function fail(m){wigOn=false;camBusy=false;wigReset();var h=$("wigh");if(h)h.classList.remove("show");if(camFlash&&front){ff.style.transition="opacity .35s";ff.style.opacity=0}if(m)toast(m)}
@@ -2797,7 +2797,7 @@ function wigShoot(){
     var shots=wigS.shots.slice(),AP=(wigS.anch||[]).slice();wigS.shots=[];wigS.anch=null;if(wigS.tor){torchSet(false);wigS.tor=false}wigCount();
     for(var q=0;q<shots.length;q++)if(!AP[q])AP[q]={x:.5,y:.5};
     try{
-      /* steady the 4 photos: find how each one is shifted and tilted compared with the first, to a fraction of a pixel, and undo it */
+      /* steady the 6 photos: find how each one is shifted and tilted compared with the first, to a fraction of a pixel, and undo it */
       var AN=[-2,0,2].map(function(d){return d*Math.PI/180}),tr=[{x:0,y:0,a:0}];
       var W1=80,H1=Math.max(20,Math.round(80*CVH/800)),W2=200,H2=Math.max(50,Math.round(200*CVH/800));
       var PX=AP[0].x,PY=AP[0].y,g1=wigGray(shots[0].a,W1,H1,0,PX,PY),g2=wigGray(shots[0].a,W2,H2,0,PX,PY);
@@ -2807,23 +2807,17 @@ function wigShoot(){
         tr.push({x:o2.x/W2,y:o2.y/H2,a:best.an})}
       var Z=1.16;/* a little zoom hides the edges after sliding */
       function base(src,t,W,H){var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),dw=W*Z,dh=H*Z;x.translate(PX*W,PY*H);x.rotate(t.a);x.translate(-t.x*W,-t.y*H);x.drawImage(src,-PX*dw,-PY*dh,dw,dh);return c}
-      /* the subject (a soft oval in the middle) stays still; the rest slides sideways, because a real hand sway only gives a tiny 3D shift */
-      function mask(c){var W=c.width,H=c.height,f=document.createElement("canvas");f.width=W;f.height=H;var fx=f.getContext("2d");fx.drawImage(c,0,0);
-        fx.globalCompositeOperation="destination-in";fx.save();fx.translate(PX*W,PY*H);fx.scale(1,1.32);
-        var g=fx.createRadialGradient(0,0,W*.2,0,0,W*.42);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");fx.fillStyle=g;fx.fillRect(-W,-H,2*W,2*H);fx.restore();return f}
-      var B=shots.map(function(sh,i){var a=base(sh.a,tr[i],800,CVH),b=base(sh.b,tr[i],FW,FH);return{a:a,b:b,fa:mask(a),fb:mask(b)}});
+      var B=shots.map(function(sh,i){var a=base(sh.a,tr[i],800,CVH),b=base(sh.b,tr[i],FW,FH);return{a:a,b:b}});
       var cv=document.createElement("canvas");cv.width=800;cv.height=CVH;var cvF=document.createElement("canvas");cvF.width=FW;cvF.height=FH;
       [cv,cvF].forEach(function(c){c.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(c)});
-      function frame(c,key,fkey,u){var W=c.width,H=c.height,x=c.getContext("2d"),k=Math.min(N-2,Math.floor(u)),f=u-k,sp=-1+2*u/(N-1),dx=-W*.03+sp*W*.03;
-        x.globalAlpha=1;x.clearRect(0,0,W,H);
-        x.drawImage(B[k][key],dx,-H*.015,W*1.06,H*1.03);if(f>.001){x.globalAlpha=f;x.drawImage(B[k+1][key],dx,-H*.015,W*1.06,H*1.03)}
-        x.globalAlpha=1;x.drawImage(B[k][fkey],0,0);if(f>.001){x.globalAlpha=f;x.drawImage(B[k+1][fkey],0,0)}x.globalAlpha=1}
-      function draw(u){frame(cv,"a","fa",u);frame(cvF,"b","fb",u)}
-      var LIVE={frames:{a:[],b:[]},seq:[0,1,2,3,2,1],step:110,dur:110*6*7};
+      /* each photo is shown as it is (steadied on the tapped object): no blending, no cut-out, so no ghost edges */
+      function frame(c,key,u){var x=c.getContext("2d");x.globalAlpha=1;x.drawImage(B[Math.round(u)][key],0,0,c.width,c.height)}
+      function draw(u){frame(cv,"a",u);frame(cvF,"b",u)}
+      var SEQ=[0,1,2,3,4,5,4,3,2,1],CYCLES=4,LIVE={frames:{a:[],b:[]},seq:SEQ,step:110,dur:110*SEQ.length*CYCLES};
       for(var lk=0;lk<N;lk++){draw(lk);[["a",cv],["b",cvF]].forEach(function(pr){var cc=document.createElement("canvas");cc.width=pr[1].width;cc.height=pr[1].height;cc.getContext("2d").drawImage(pr[1],0,0);LIVE.frames[pr[0]].push(cc)})}
       draw(0);
       var poster=cvF.toDataURL("image/jpeg",.85),posterC=cv.toDataURL("image/jpeg",.85);
-      var mime=recMime(),STEP=110,SEQ=[0,1,2,3,2,1],CYCLES=7,DUR=STEP*SEQ.length*CYCLES;
+      var mime=recMime(),STEP=110,DUR=STEP*SEQ.length*CYCLES;
       function mk(c,bps){var ch=[],m;try{m=new MediaRecorder(c.captureStream(),mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps})}catch(e){m=new MediaRecorder(c.captureStream())}m.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};return{m:m,ch:ch,done:false}}
       var R1=mk(cv,3500000),R2=mk(cvF,1800000),fired=false;
       function fin(){if(!(R1.done&&R2.done)||fired)return;fired=true;
