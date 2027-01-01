@@ -8165,7 +8165,7 @@ EVENTS.sort(function(a,b){return evBase(b)-evBase(a)});
 var searching=false,qEl=$("q"),toastEl=$("toast"),toastT=0;
 var rsheet=$("rsheet"),rscroll=$("rscroll"),rin=$("rin"),rcount=$("rcount"),rhx=$("rhintx"),rl=$("rl"),rem=$("rem");
 var PEEK=54,rpull=PEEK,rmax=PEEK,rnat=PEEK;
-var PH={world:"Search people",friends:"Search rolls",events:"Search events"};
+var PH={world:"Search people",friends:"Search people",events:"Search events"};
 function scopeKey(){return state.cur==="friends"?"friends":state.cur==="events"?"events":"world"}
 function toast(m){toastEl.textContent=m;toastEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(function(){toastEl.style.opacity=0},3000)}
 function hueOf(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
@@ -8224,13 +8224,14 @@ function updateSearch(){
   var typed=qEl.value.trim(),raw=typed.toLowerCase().replace(/^@/,"");
   var realIn=Object.keys(REAL).map(function(h){return REAL[h]}),
     pool=sk==="events"?EVENTS:sk==="world"?(DEMO?DEMOS.concat(PEOPLE):[]).concat(SO.res.filter(function(p){return!state.blocked[p.h]})):(DEMO?PEOPLE:[]).filter(function(p){return p.f||state.added[p.h]}).concat((DEMO?DEMOS:[]).filter(function(p){return state.added[p.h]})).concat(realIn.filter(function(p){return state.added[p.h]}));
-  if(sk==="world")soSearch(raw);
+  if(sk==="friends"&&raw.length>=2){var seen={};pool=pool.filter(function(p){if(!p.h||seen[p.h])return false;seen[p.h]=1;return true}).concat(SO.res.filter(function(p){return !state.blocked[p.h]&&!seen[p.h]&&(seen[p.h]=1)}))}
+  if(sk==="world"||sk==="friends")soSearch(raw);
   var items=pool.filter(function(x){return !(x.h&&state.blocked[x.h])&&(!raw||x.n.toLowerCase().indexOf(raw)>-1||(x.h&&x.h.indexOf(raw)>-1))});
   var noun=sk==="events"?"events":sk==="friends"?"rolls":"people";
   rl.textContent="";rem.textContent="";
   if(!items.length){
-    if(!typed){rcount.textContent=sk==="events"?"No events yet":sk==="friends"?"No Rolls added yet":"Search for people by name or @username";rem.textContent=sk==="world"?"Type at least 2 letters.":""}
-    else if(sk==="world"&&SO.err){rcount.textContent="Search didn\u2019t work";rem.textContent=SO.err}
+    if(!typed){rcount.textContent=sk==="events"?"No events yet":sk==="friends"?"No Rolls added yet":"Search for people by name or @username";rem.textContent=sk==="world"?"Type at least 2 letters.":sk==="friends"?"Search any person by name or @username.":""}
+    else if((sk==="world"||sk==="friends")&&SO.err){rcount.textContent="Search didn\u2019t work";rem.textContent=SO.err}
     else{rcount.textContent="No "+noun+" match “"+typed+"”";
     rem.textContent="Check the spelling or try fewer letters."}rhx.style.display="none";
   }else{
