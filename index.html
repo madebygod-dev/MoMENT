@@ -906,6 +906,14 @@ li:first-child>.nrow{border-top:0}
 #wigA .wa-sk{margin-top:8px;border:0;background:none;color:#fff;opacity:.7;font:600 12px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 #wigh{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translate(-50%,-8px);z-index:12;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:700 13px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s ease}
 #wigh.show{opacity:1;transform:translate(-50%,0)}
+#wigg{position:absolute;z-index:12;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;color:#fff;background:rgba(8,8,10,.42);opacity:0;transition:opacity .3s ease;font-family:-apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif}
+#wigg.on{opacity:1}
+#wigg .wgt{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:0 9%;text-align:center;font:700 19px/1.32 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;text-shadow:0 1px 8px rgba(0,0,0,.55);transition:opacity .3s ease}
+#wigg .wga{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;transition:opacity .3s ease}
+#wigg .wga svg{width:86%;height:auto;max-height:70%;overflow:visible}
+#wigg .wga b{font:700 15px/1 -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;letter-spacing:.2px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+#wigg.an .wgt{opacity:0}#wigg.an .wga{opacity:1}
+
 .camon.cvid:not(.camprev) #shutter i{background:#ff3b30;box-shadow:0 0 14px rgba(255,59,48,.55)}
 @media (prefers-reduced-motion:reduce){#mpill,#mpill span{transition-duration:.01s}}
 
@@ -2606,7 +2614,7 @@ function camSetMode(m){
   if(evCapOn())evSetCap(m);else cmode=m;
   pillSync();
   if(camMode()===was)return;
-  var v=camMode()==="video";cam.classList.add("cmswap");camSetMode.t0=Date.now();clearTimeout(camSetMode.t);camSetMode.t=setTimeout(function(){cam.classList.remove("cmswap")},3000);cam.classList.toggle("vid",v);camLabels();lvSize();startCam();wigReset();if(camMode()==="wiggle")wigHint("Press the button, then sway your phone gently side to side. Keep your object in the middle.",3500);else{var wh=$("wigh");if(wh)wh.classList.remove("show")}
+  var v=camMode()==="video";cam.classList.add("cmswap");camSetMode.t0=Date.now();clearTimeout(camSetMode.t);camSetMode.t=setTimeout(function(){cam.classList.remove("cmswap")},3000);cam.classList.toggle("vid",v);camLabels();lvSize();startCam();wigReset();wigGuideStop();if(camMode()==="wiggle"){var wh0=$("wigh");if(wh0)wh0.classList.remove("show");setTimeout(wigGuide,60)}else{var wh=$("wigh");if(wh)wh.classList.remove("show")}
 }
 $("mpill").addEventListener("pointerdown",function(e){e.stopPropagation()});
 $("mpill").addEventListener("click",function(e){e.stopPropagation();camSetMode(camStep(1,true))});
@@ -2622,6 +2630,24 @@ cam.addEventListener("pointercancel",function(){swP=null});
 /* ---- wiggle: 4 quick shots while you sway, lined up on the middle, played back and forth as a short silent loop (an ordinary video moment) ---- */
 var wigOn=false;
 function wigHint(t,ms){var h=$("wigh");if(!h){h=document.createElement("div");h.id="wigh";h.setAttribute("aria-live","polite");cam.appendChild(h)}h.textContent=t;h.classList.add("show");clearTimeout(wigHint.t);if(ms)wigHint.t=setTimeout(function(){h.classList.remove("show")},ms)}
+/* how to sway: the words sit inside the white frame for 2 seconds, then a 2 second picture of the phone sweeping along a curve around the object, with arrows */
+function wigGuideStop(){clearTimeout(wigGuide.t1);clearTimeout(wigGuide.t2);clearTimeout(wigGuide.t3);cancelAnimationFrame(wigGuide.raf);var g=$("wigg");if(g&&g.parentNode)g.parentNode.removeChild(g)}
+function wigGuide(){
+  wigGuideStop();if(!camOpen||!camR||!camR.w)return;
+  var g=document.createElement("div");g.id="wigg";g.style.cssText="left:"+camR.l+"px;top:"+camR.t+"px;width:"+camR.w+"px;height:"+camR.h+"px";
+  g.innerHTML='<div class="wgt">Press the button, then sway your phone gently side to side. Keep your object in the middle.</div>'+
+  '<div class="wga"><svg viewBox="0 0 300 210" aria-hidden="true"><defs><marker id="wgm" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>'+
+  '<circle cx="150" cy="52" r="15" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="2"/><circle cx="150" cy="52" r="5" fill="#fff"/>'+
+  '<path id="wgp" d="M38 150 Q150 222 262 150" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" marker-start="url(#wgm)" marker-end="url(#wgm)"/>'+
+  '<g id="wgph"><rect x="-15" y="-26" width="30" height="52" rx="7" fill="rgba(20,20,22,.75)" stroke="#fff" stroke-width="2.5"/><circle cx="0" cy="-17" r="3" fill="#fff"/></g></svg><b>Sway side to side around your object</b></div>';
+  cam.appendChild(g);void g.offsetWidth;g.classList.add("on");
+  wigGuide.t1=setTimeout(function(){
+    g.classList.add("an");var path=g.querySelector("#wgp"),ph=g.querySelector("#wgph"),len=path.getTotalLength(),t0=performance.now();
+    (function step(){var p=Math.min(1,(performance.now()-t0)/2000),s=.5-.5*Math.cos(2*Math.PI*p),pt=path.getPointAtLength(s*len),ang=Math.atan2(150-pt.x,-(52-pt.y))*180/Math.PI;
+      ph.setAttribute("transform","translate("+pt.x+" "+pt.y+") rotate("+ang+")");
+      if(p<1)wigGuide.raf=requestAnimationFrame(step)})();
+    wigGuide.t2=setTimeout(function(){g.classList.remove("on");wigGuide.t3=setTimeout(wigGuideStop,350)},2000)},2000)}
+function wigGuide_(){}
 function wigGray(c,W,H,ang,px,py){var t=document.createElement("canvas");t.width=W;t.height=H;var x=t.getContext("2d");if(ang){x.translate(px*W,py*H);x.rotate(ang);x.translate(-px*W,-py*H)}x.drawImage(c,0,0,W,H);var d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(var i=0;i<W*H;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;return g}
 /* where does the middle of picture 0 sit in picture g? (brightness-normalised so the flash or exposure changes don't fool it); returns whole-pixel + fraction */
 function wigOff(g0,g,W,H,R,cx,cy,px,py){
@@ -2678,7 +2704,7 @@ function wigShoot(){
   function go(){
   if(!camOpen){camBusy=false;return}
   var shots=wigS.shots=[],GAP=230,k=0,t0=Date.now();
-  wigOn=true;camBusy=true;wigCount();
+  wigOn=true;camBusy=true;wigCount();wigGuideStop();
   wigHint("Sway your phone gently side to side\u2026",0);
   function fail(m){wigOn=false;camBusy=false;wigReset();var h=$("wigh");if(h)h.classList.remove("show");if(camFlash&&front){ff.style.transition="opacity .35s";ff.style.opacity=0}if(m)toast(m)}
   /* one press = 6 photos in about 1.15 seconds (one every 0.23 s) while the person sways */
