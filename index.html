@@ -1158,7 +1158,7 @@ html.dk #stage #tref.push,html.dk #stage #tref:active{box-shadow:inset 0 0 0 1px
 .stcv{display:block;cursor:pointer;touch-action:manipulation}
 .stwh{position:absolute;left:0;right:0;bottom:calc(var(--sab,0px) + 86px);height:112px;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;padding:0 calc(50% - 53px);box-sizing:border-box;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
 .stwh::-webkit-scrollbar{display:none}
-.stc{flex:none;width:50px;height:50px;margin:0 14px;border-radius:50%;border:0;padding:0;background:center/cover no-repeat;scroll-snap-align:center;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(0,0,0,.12),0 3px 10px rgba(0,0,0,.18);cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
+.stbc{flex:none;width:50px;height:50px;margin:0 14px;border-radius:50%;border:0;padding:0;background:center/cover no-repeat;scroll-snap-align:center;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(0,0,0,.12),0 3px 10px rgba(0,0,0,.18);cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
 .stgo{position:absolute;left:50%;bottom:calc(var(--sab,0px) + 20px);width:232px;height:54px;margin-left:-116px;border-radius:27px;display:flex;align-items:center;justify-content:center;font:600 18px -apple-system,BlinkMacSystemFont,SF Pro Text,Helvetica Neue,system-ui,sans-serif;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent;transition:transform .15s}
 .stgo:active{transform:scale(.96)}
 .stpg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px}
@@ -6554,8 +6554,11 @@ function confirmBlock(h){
 }
 function frameMenu(btn,d,f){
   var h=frameHandle(f);if(!h)return;
-  popMenu(btn,[{label:"Save moment",icon:"dl",fn:function(){var fr=(d&&d._f)||f;if(fr)saveMoment(fr)}},{label:"Report moment",icon:"flag",fn:function(){openReport("moment",h,f)}},{label:"Block @"+h,icon:"block",red:1,fn:function(){confirmBlock(h)}}],false,d);
+  popMenu(btn,(REAL[h]&&REAL[h].priv&&REAL[h].nosave?[]:[{label:"Save moment",icon:"dl",fn:function(){var fr=(d&&d._f)||f;if(fr)savePerm(REAL[h],h,function(){saveMoment(fr)})}}]).concat([{label:"Report moment",icon:"flag",fn:function(){openReport("moment",h,f)}},{label:"Block @"+h,icon:"block",red:1,fn:function(){confirmBlock(h)}}]),false,d);
 }
+/* a private Roll can switch off saving: check the server before saving someone else’s moment */
+function savePerm(P,h,go){if(!P||!P.uid||!P.real||!P.priv){go();return}
+  soCall("/rest/v1/profiles?id=eq."+P.uid+"&select=allow_save",{}).then(function(x){var o=x.ok&&x.j&&x.j[0];if(o&&typeof o.allow_save==="boolean")P.nosave=!o.allow_save;if(P.nosave)toast("@"+h+" doesn’t allow others to save their moments.");else go()})}
 function profileMenu(btn,P){
   var items=[];
   if(state.added[P.h])items.push({label:"Remove Roll",icon:"minus",fn:function(){delete state.added[P.h];if(state.pend)delete state.pend[P.h];if(P.real)soRemove(P);save();RCACHE={};fillRoll(P);toast("Removed from your Rolls")}});
@@ -6666,7 +6669,7 @@ oss:{t:"Open Source Software Notices",s:[
 };
 
 /* ====================== settings ====================== */
-function SET(){var s=state.set=state.set||{};s.nt=s.nt||{react:true,add:true,ev:true};if(s.priv==null)s.priv=false;return s}
+function SET(){var s=state.set=state.set||{};s.nt=s.nt||{react:true,add:true,ev:true};if(s.priv==null)s.priv=false;if(s.nosave==null)s.nosave=false;return s}
 /* ---- light / dark appearance: Settings > Appearance (System follows the phone) ---- */
 function themePref(){try{return localStorage.getItem("moment-theme")==="dark"?"dark":"light"}catch(e){return"light"}}
 function isDark(){return document.documentElement.classList.contains("dk")}
@@ -6938,7 +6941,7 @@ function evPushAll(){var r=upRec();if(!r)return;
       if(x.status===0)return;
       toast("Couldn\u2019t save that change.");evPull(1)})})}
 function soPushPrivate(){var r=upRec();if(!r)return;var S=SET();if(!S.pdirty)return;
-  soCall("/rest/v1/profiles?id=eq."+r.uid,{method:"PATCH",body:{is_private:!!S.priv}}).then(function(x){if(x.ok){S.pdirty=0;save()}})}
+  soCall("/rest/v1/profiles?id=eq."+r.uid,{method:"PATCH",body:{is_private:!!S.priv,allow_save:!(S.priv&&S.nosave)}}).then(function(x){if(x.ok){S.pdirty=0;save()}})}
 function soAnswer(P,accept,cb){
   soCall("/rest/v1/rpc/"+(accept?"approve_roll":"decline_roll"),{method:"POST",body:{who:P.uid}}).then(function(x){
     if(x.ok){var r=upRec();if(r&&accept)soCounts(r.uid,null);cb(true)}else cb(false)})}
@@ -6981,7 +6984,9 @@ function pgReactors(fr,i,shown){
 }
 function pgPrivate(){
   evPush({title:"Private Roll",build:function(b){var w=mk("div","stw");b.appendChild(w);var c=mk("div","stc pad");
-    c.appendChild(stSwitch("Private Roll","With a private Roll, only people you approve can add your Roll and see your moments. Your moments stay out of Discover. People who already have your Roll will not be affected.",function(){return SET().priv},function(v){SET().priv=v;SET().pdirty=1;save();soPushPrivate()}));
+    c.appendChild(stSwitch("Private Roll","With a private Roll, only people you approve can add your Roll and see your moments. Your moments stay out of Discover. People who already have your Roll will not be affected.",function(){return SET().priv},function(v){SET().priv=v;SET().pdirty=1;save();soPushPrivate();if(c._sv)c._sv.style.display=v?"":"none"}));
+    c._sv=stSwitch("Allow others to save my moments","When this is off, people who can see your private Roll will not get the Save moment option on your moments. They can still take a screenshot.",function(){return !SET().nosave},function(v){SET().nosave=!v;SET().pdirty=1;save();soPushPrivate()});
+    c._sv.style.display=SET().priv?"":"none";c.appendChild(c._sv);
     w.appendChild(c);w.appendChild(mk("p","evnote","When someone asks to add your private Roll, you get a notification where you can accept or decline. You can also find them under Roll requests."))}})
 }
 function pgNotifSet(){
@@ -7479,7 +7484,7 @@ function openStrip(rec){
   go.type="button";go.onclick=function(e){e.stopPropagation();stShare()};
   /* endless color wheel: five copies of the colors; the one in the middle grows; after a stop it jumps back to the middle copy so it never ends */
   var N=STB.length,COPIES=5,PITCH=78,items=[];
-  for(var c=0;c<COPIES;c++)STB.forEach(function(B,i){var b=mk("button","stc");b.type="button";b.setAttribute("aria-label","Background");b.style.backgroundImage='url("'+B.t+'")';b.dataset.i=i;wh.appendChild(b);items.push(b)});
+  for(var c=0;c<COPIES;c++)STB.forEach(function(B,i){var b=mk("button","stbc");b.type="button";b.setAttribute("aria-label","Background");b.style.backgroundImage='url("'+B.t+'")';b.dataset.i=i;wh.appendChild(b);items.push(b)});
   function mid(){return wh.scrollLeft+wh.clientWidth/2}
   function nearest(){var m=mid(),bi=0,bd=1e9;for(var i=0;i<items.length;i++){var d=Math.abs(items[i].offsetLeft+25-m);if(d<bd){bd=d;bi=i}}return bi}
   var raf=0,idle=0;
@@ -7914,7 +7919,7 @@ var SO={res:[],q:"",tm:0,busy:0};
 function soCall(path,o){var r=upRec();if(!r)return Promise.resolve({ok:false,status:0,j:null,off:1});
   return rmToken(r).then(function(tok){if(!tok)return{ok:false,status:401,j:null};o=o||{};o.tok=tok;return rmCall(path,o)})}
 function soPerson(row){var h=row.username;if(!h)return null;
-  var P=REAL[h]||(REAL[h]={});P.n=row.display_name||h;P.h=h;P.uid=row.id;P.real=1;P.priv=!!row.is_private;if(row.avatar_url)P.av=row.avatar_url;P.c=0;P.vw=0;P.rl=0;
+  var P=REAL[h]||(REAL[h]={});P.n=row.display_name||h;P.h=h;P.uid=row.id;P.real=1;P.priv=!!row.is_private;if(typeof row.allow_save==="boolean")P.nosave=!row.allow_save;if(row.avatar_url)P.av=row.avatar_url;P.c=0;P.vw=0;P.rl=0;
   state.realp=state.realp||{};state.realp[h]={n:P.n,uid:P.uid,priv:P.priv,av:P.av||(state.realp[h]&&state.realp[h].av)||null};if(!P.av&&state.realp[h].av)P.av=state.realp[h].av;return P}
 function soLoad(){var m=state.realp||{};Object.keys(m).forEach(function(h){REAL[h]={n:m[h].n,h:h,uid:m[h].uid,real:1,priv:m[h].priv,av:m[h].av||undefined,c:0,vw:0,rl:0}})}
 function soSearch(q){clearTimeout(SO.tm);
@@ -7954,7 +7959,7 @@ function soPull(){var r=upRec();if(!r)return;
     Object.keys(REAL).forEach(function(h){var u=REAL[h].uid;if(st[u]==="active"){state.added[h]=1}else if(st[u]==="pending"){state.pend=state.pend||{};state.pend[h]=1;delete state.added[h]}else{delete state.added[h];delete (state.pend||{})[h]}});
     var miss=ids.filter(function(i){return!have[i]});
     if(!miss.length){save();return}
-    soCall("/rest/v1/profiles?select=id,username,display_name,is_private&id=in.("+miss.join(",")+")",{}).then(function(y){
+    soCall("/rest/v1/profiles?select=id,username,display_name,is_private,allow_save&id=in.("+miss.join(",")+")",{}).then(function(y){
       if(y.ok&&y.j&&y.j.map)y.j.forEach(function(row){var P=soPerson(row);if(P){if(st[row.id]==="active")state.added[P.h]=1;else{state.pend=state.pend||{};state.pend[P.h]=1}}});
       save();RCACHE={};if(searching&&!nmode&&!lmode)updateSearch()})})}
 soLoad();try{ncApply()}catch(e){}
@@ -7993,13 +7998,13 @@ function soPushProfile(){var r=upRec();if(!r||!state.prof)return Promise.resolve
     return soCall("/rest/v1/profiles?id=eq."+r.uid,{method:"PATCH",body:body}).then(function(x){if(x.ok){r.u=p.h;saveAuth()}return x})})}
 function soProfile(P){if(!P.uid)return;var c=SOP[P.uid];if(c&&Date.now()-c.t<120000)return;
   SOP[P.uid]={t:Date.now(),bio:c?c.bio:"",links:c?c.links:{},av:c?c.av:null};
-  soCall("/rest/v1/profiles?id=eq."+P.uid+"&select=display_name,bio,links,avatar_url",{}).then(function(r){
-    var o=r.ok&&r.j&&r.j[0];if(!o)return;
+  soCall("/rest/v1/profiles?id=eq."+P.uid+"&select=display_name,bio,links,avatar_url,allow_save",{}).then(function(r){
+    var o=r.ok&&r.j&&r.j[0];if(!o)return;if(typeof o.allow_save==="boolean")P.nosave=!o.allow_save;
     SOP[P.uid]={t:Date.now(),bio:o.bio||"",links:o.links||{},av:o.avatar_url||null};if(o.display_name)P.n=o.display_name;
     if(pvdP===P){var I=rollInfo(P);$("rname").textContent=I.n;$("rbio").textContent=I.bio;$("bprofile").style.backgroundImage="url("+I.av+")"}})}
 function soPullMe(){var r=upRec();if(!r)return;
-  soCall("/rest/v1/profiles?id=eq."+r.uid+"&select=bio,links,avatar_url,is_private",{}).then(function(x){
-    var o=x.ok&&x.j&&x.j[0];if(!o)return;if(!SET().pdirty&&typeof o.is_private==="boolean"&&SET().priv!==o.is_private){SET().priv=o.is_private;save()}if(!state.prof)return;var ch=0;
+  soCall("/rest/v1/profiles?id=eq."+r.uid+"&select=bio,links,avatar_url,is_private,allow_save",{}).then(function(x){
+    var o=x.ok&&x.j&&x.j[0];if(!o)return;if(!SET().pdirty&&typeof o.is_private==="boolean"&&SET().priv!==o.is_private){SET().priv=o.is_private;save()}if(!SET().pdirty&&typeof o.allow_save==="boolean"&&SET().priv&&SET().nosave!==!o.allow_save){SET().nosave=!o.allow_save;save()}if(!state.prof)return;var ch=0;
     if(!state.prof.bio&&o.bio){state.prof.bio=o.bio;MEP.bio=o.bio;ch=1}
     if(!Object.keys(state.prof.links||{}).length&&o.links&&Object.keys(o.links).length){state.prof.links=o.links;ch=1}
     if(!state.prof.av&&o.avatar_url){state.prof.av=o.avatar_url;MY_AV="url("+o.avatar_url+")";$("bprofile").style.backgroundImage=MY_AV;ch=1}
@@ -8366,7 +8371,7 @@ function evTick(){
 setInterval(evTick,2000);setTimeout(evTick,1500);
 /* host-only: show a count in the events tab as private ones stay out of the home list */
 /* tiny test hooks (prototype only): they go through the same checks as the camera */
-window.__frt={mkFrame:function(f,a){return mkFrame(f,a)},stub:function(r,c){upRec=r;soCall=c},st:function(){return state},flash:function(){flashPill()},rd:function(){render()},tgPick:function(o){tgPick(o)},tgSheet:function(f){tgSheet(f)},tgOf:function(f){return tgOf(f)},tgFooter:function(f,b){tgFooter(f,b)},frameCard:frameCard,frameVideo:frameVideo,pv:function(){return pv}};
+window.__frt={openSettings:function(){openSettings()},pgPrivate:function(){pgPrivate()},savePerm:function(P,h,g){savePerm(P,h,g)},mkFrame:function(f,a){return mkFrame(f,a)},stub:function(r,c){upRec=r;soCall=c},st:function(){return state},flash:function(){flashPill()},rd:function(){render()},tgPick:function(o){tgPick(o)},tgSheet:function(f){tgSheet(f)},tgOf:function(f){return tgOf(f)},tgFooter:function(f,b){tgFooter(f,b)},frameCard:frameCard,frameVideo:frameVideo,pv:function(){return pv}};
 window.__evtest={ownRoll:function(){RCACHE={};return rollFrames(MEP).filter(function(f){return f.evn}).map(function(f){var d=mkFrame(f,false),e=d.querySelector('.evin');return{evn:f.evn,tag:e?e.textContent:null,head:d.querySelector('.edge').textContent}})},fv:function(bl,f){return frameVideo(f,bl)},sm:function(f){return saveMoment(f)},pvs:function(by,name,ty){return pvShare(new Blob([new Uint8Array(by)],{type:ty}),name)},fb:function(by,t){var k=VIDS.push({w:1,h:1,d:""})-1;VURL[k]=URL.createObjectURL(new Blob([new Uint8Array(by)]));return frameBlob({k:k,t:t}).then(function(o){return{type:o.b.type,name:o.name}})},srv:srv,state:function(n){return evState(EV2.m[n])},meta:function(n){return EV2.m[n]},
   upload:function(n,kind){var ev=evByName(n);return ev?evUploadOk(ev,kind||"photo"):false},
   view:function(n){var ev=evByName(n);return ev?canView(ev.m,ME):false},
