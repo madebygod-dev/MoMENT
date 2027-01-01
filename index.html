@@ -1404,8 +1404,11 @@ function lsFill(x,txt,px,py,align,ls){
 /* header text exactly like the feed: name 10px bold, date 8.5px uppercase, wider letter spacing (sizes scale with k) */
 function fcHdrText(x,col,k,y,l,r,u,d){
   x.fillStyle=col;x.textBaseline="middle";
-  x.font="700 "+(10*k)+"px "+FSYS;lsFill(x,u,l,y,"left",.03*10*k);
-  x.font="500 "+(8.5*k)+"px "+FSYS;lsFill(x,String(d).toUpperCase(),r,y,"right",.09*8.5*k)}
+  var BW=r-l;
+  function fit(txt,wt,px,lsr,maxw){var s=px;for(var i=0;i<40;i++){x.font=wt+" "+s+"px "+FSYS;if(x.measureText(txt).width+lsr*s*Math.max(0,txt.length-1)<=maxw||s<px*.4)break;s*=.95}return s}
+  /* name stays left of the watermark, date right of it (inside 17% / 23% of the picture width) */
+  var us=fit(u,700,10*k,.03,BW*.174);x.font="700 "+us+"px "+FSYS;lsFill(x,u,l,y,"left",.03*us);
+  d=String(d).toUpperCase();var ds=fit(d,500,8.5*k,.09,BW*.234);x.font="500 "+ds+"px "+FSYS;lsFill(x,d,r,y,"right",.09*ds)}
 function fcPaint(x,W,Hh,P,HH,BW,BH,h,k,wm){
   var cs=getComputedStyle(document.documentElement),paper=(cs.getPropertyValue("--paper")||"#fbfbf9").trim(),blue=(cs.getPropertyValue("--blue")||"#2a5a9c").trim();
   x.fillStyle=paper;x.fillRect(0,0,W,Hh);var y=HH*.58;
