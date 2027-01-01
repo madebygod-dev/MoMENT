@@ -1367,9 +1367,9 @@ function closeFm(){
   if(!fmEl)return;fmEl.classList.remove("show");fmFor=null;clearTimeout(fmT);
   var dl=fmEl.querySelector(".del");dl.classList.remove("sure");dl.lastChild.textContent="Delete moment";
 }
-function openFm(fr,btn){
-  var m=ensureFm();closeRx();fmFor=fr;
-  var sr=stage.getBoundingClientRect(),wr=$("win").getBoundingClientRect(),br=btn.getBoundingClientRect(),W=198,H=104;
+function openFm(fr,btn,saveOnly){
+  var m=ensureFm();closeRx();fmFor=fr;var dlb=m.querySelector(".del");if(dlb){dlb.style.display=saveOnly?"none":"";if(saveOnly)dlb.classList.remove("sure")}
+  var sr=stage.getBoundingClientRect(),wr=$("win").getBoundingClientRect(),br=btn.getBoundingClientRect(),W=198,H=saveOnly?58:104;
   var left=Math.max(8,Math.min(br.right-sr.left-W+4,sr.width-W-8)),top=br.top-sr.top-H-8,below=false;
   if(top<wr.top-sr.top+6){top=br.bottom-sr.top+8;below=true}
   m.style.left=left+"px";m.style.top=top+"px";m.classList.toggle("below",below);
@@ -1682,7 +1682,7 @@ function mkFrame(f,isNew){
     else{d.dataset.key=rkey(f);d._f=f}
     d.appendChild(iw);
     if(!f.ev){var fb=el("div");fb.className="fb";var bd=buildBadge(f,d.dataset.key);if(bd)fb.appendChild(bd);
-      var ownF=!!(f.me||f.by===MEP.h),inOwn=!!(eventView&&eventView.roll&&eventView.P&&eventView.P.me);if(ownF?inOwn:!!frameHandle(f)){var db=el("button");db.type="button";db.className="fdots"+(ownF?"":" oth");db.setAttribute("aria-label","Moment options");db.setAttribute("aria-haspopup","menu");db.innerHTML="<i></i><i></i><i></i>";db.addEventListener("pointerdown",function(){fmWas=!!(fmFor===d&&fmEl&&fmEl.classList.contains("show"));pmWas=!!(pmFor===d&&pmEl&&pmEl.classList.contains("show"))});db.onclick=function(ev4){ev4.stopPropagation();if(ownF){if(fmWas){fmWas=false;return}openFm(d,db)}else{if(pmWas){pmWas=false;return}frameMenu(db,d,f)}};fb.appendChild(db)}
+      var ownF=!!(f.me||f.by===MEP.h),inOwn=!!(eventView&&eventView.roll&&eventView.P&&eventView.P.me);if(ownF||!!frameHandle(f)){var db=el("button");db.type="button";db.className="fdots"+(ownF&&inOwn?"":" oth");db.setAttribute("aria-label","Moment options");db.setAttribute("aria-haspopup","menu");db.innerHTML="<i></i><i></i><i></i>";db.addEventListener("pointerdown",function(){fmWas=!!(fmFor===d&&fmEl&&fmEl.classList.contains("show"));pmWas=!!(pmFor===d&&pmEl&&pmEl.classList.contains("show"))});db.onclick=function(ev4){ev4.stopPropagation();if(ownF){if(fmWas){fmWas=false;return}openFm(d,db,!inOwn)}else{if(pmWas){pmWas=false;return}frameMenu(db,d,f)}};fb.appendChild(db)}
       d.appendChild(fb)}
     return d;
 }
@@ -8170,7 +8170,7 @@ function evTick(){
 setInterval(evTick,2000);setTimeout(evTick,1500);
 /* host-only: show a count in the events tab as private ones stay out of the home list */
 /* tiny test hooks (prototype only): they go through the same checks as the camera */
-window.__frt={frameCard:frameCard,frameVideo:frameVideo,pv:function(){return pv}};
+window.__frt={mkFrame:function(f,a){return mkFrame(f,a)},frameCard:frameCard,frameVideo:frameVideo,pv:function(){return pv}};
 window.__evtest={ownRoll:function(){RCACHE={};return rollFrames(MEP).filter(function(f){return f.evn}).map(function(f){var d=mkFrame(f,false),e=d.querySelector('.evin');return{evn:f.evn,tag:e?e.textContent:null,head:d.querySelector('.edge').textContent}})},fv:function(bl,f){return frameVideo(f,bl)},sm:function(f){return saveMoment(f)},pvs:function(by,name,ty){return pvShare(new Blob([new Uint8Array(by)],{type:ty}),name)},fb:function(by,t){var k=VIDS.push({w:1,h:1,d:""})-1;VURL[k]=URL.createObjectURL(new Blob([new Uint8Array(by)]));return frameBlob({k:k,t:t}).then(function(o){return{type:o.b.type,name:o.name}})},srv:srv,state:function(n){return evState(EV2.m[n])},meta:function(n){return EV2.m[n]},
   upload:function(n,kind){var ev=evByName(n);return ev?evUploadOk(ev,kind||"photo"):false},
   view:function(n){var ev=evByName(n);return ev?canView(ev.m,ME):false},
