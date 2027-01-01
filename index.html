@@ -360,6 +360,8 @@ html.dk #avz .avzi{background-color:#111;box-shadow:0 0 0 4px #000,0 0 0 5.5px v
 .gd .gt{position:relative;aspect-ratio:1/1;overflow:hidden;background:#888;-webkit-tap-highlight-color:transparent}
 .gd .gt.gx{background:transparent}
 .gd .gt img,.gd .gt video{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;pointer-events:none}
+.gd .gsh{position:absolute;left:7px;bottom:6px;width:18px;height:18px;color:rgba(255,255,255,.95);filter:drop-shadow(0 1px 3px rgba(0,0,0,.55));pointer-events:none;display:grid;place-items:center}
+.gd .gsh svg{width:17px;height:17px}
 .gd .gpl{position:absolute;right:7px;bottom:7px;width:0;height:0;border-left:11px solid rgba(255,255,255,.92);border-top:7px solid transparent;border-bottom:7px solid transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));pointer-events:none}
 #strip.floaty{background:transparent;filter:none}
 #strip.floaty .tail{display:none}
@@ -556,7 +558,9 @@ li:first-child>.nrow{border-top:0}
 .fdots{pointer-events:auto;margin-left:auto;flex:none;display:flex;align-items:center;gap:4px;height:30px;padding:0 2px 0 18px;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fdots i{display:block;width:5px;height:5px;border-radius:50%;background:#0a84ff}
 .fdots.oth{gap:3px}.fdots.oth i{width:4px;height:4px;background:#111}
-.fsw{pointer-events:auto;margin:0 auto;flex:none;display:flex;align-items:center;gap:4px;height:26px;padding:0 10px;border:0;border-radius:13px;background:rgba(0,0,0,.05);color:#555;font:600 11px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fb{position:relative}
+.fsw{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-38%);display:flex;align-items:center;gap:5px;padding:8px 10px;border:0;background:transparent;color:var(--blue);font:inherit;font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fsw svg{flex:none}
 .fsw:active{opacity:.5}
 #tgp{position:absolute;left:50%;top:0;width:54px;height:54px;margin-left:-27px;transform:translateY(6px);z-index:45;display:none;padding:0;border-radius:50%;border:0;color:#fff;cursor:pointer;background:#0a4fb0;box-shadow:0 2px 8px rgba(10,79,176,.35);place-items:center;opacity:0;transition:opacity .25s ease,transform .25s ease,background .3s ease;-webkit-tap-highlight-color:transparent}
 #tgp.show{display:grid;opacity:1;transform:none}
@@ -578,6 +582,15 @@ li:first-child>.nrow{border-top:0}
 .tgl span,.tkl span{display:flex;flex-direction:column;min-width:0;flex:1}
 .tgl b,.tkl b{font:650 14px system-ui,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tgl small,.tkl small{font:500 12px system-ui,-apple-system,sans-serif;opacity:.6}
+.tgo{display:flex;align-items:center}.tgo>button:first-child{flex:1;min-width:0}
+.tgl li button.tgrm{flex:none;width:auto;margin-left:6px;border:0;border-radius:999px;background:rgba(255,59,48,.12);color:#d4281e;padding:7px 12px;font:650 12px system-ui;cursor:pointer}
+#tgc{position:absolute;inset:0;z-index:80;display:grid;place-items:center;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
+#tgc.show{opacity:1;visibility:visible;transition:opacity .2s ease}
+.tgcb{width:min(300px,84%);background:var(--paper);color:var(--ink);border-radius:18px;padding:18px 16px 12px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.tgcb b{font:700 16px system-ui,-apple-system,sans-serif}
+.tgcb p{margin:8px 0 14px;font:500 13px/1.4 system-ui,-apple-system,sans-serif;opacity:.7}
+.tgcr{display:flex;gap:8px}.tgcr button{flex:1;height:40px;border:0;border-radius:12px;background:rgba(0,0,0,.07);color:inherit;font:650 14px system-ui;cursor:pointer}
+.tgcr button.red{background:#ff3b30;color:#fff}
 .tge{padding:18px;text-align:center;opacity:.6;font:500 13px system-ui}
 .tgst{font:600 11px system-ui;font-style:normal;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.07)}
 .tgst.accepted{background:#dff5e3;color:#1a7a33}.tgst.declined{background:#f7e0de;color:#b3261e}
@@ -1711,7 +1724,7 @@ function mkFrame(f,isNew){
       f.grid.forEach(function(g,ci){var c=el("div");c.className="gt"+(g?"":" gx");
         if(g){c.dataset.i=f.gis?f.gis[ci]:f.gi+ci;var gm;if(g.k!=null){gm=el("video");gm.muted=true;gm.playsInline=true;gm.setAttribute("playsinline","");gm.setAttribute("muted","");gm.preload="none";gm.dataset.k=g.k;gm.dataset.t="0.5";if(vload)vload.observe(gm);c.appendChild(gm);var pb=el("span");pb.className="gpl";c.appendChild(pb)}
         else{gm=el("img");gm.src=g.src||pool()[g.pi];gm.alt="Moment";gm.loading="lazy";c.appendChild(gm)}
-        styleMedia(gm,g)}
+        styleMedia(gm,g);if(g.sh||(typeof tgOf==="function"&&tgOf(g))){var gs=el("span");gs.className="gsh";gs.innerHTML=TGIC(16);c.appendChild(gs)}}
         gr.appendChild(c)});
       gd.appendChild(gr);gd._gd=1;return gd}
     if(f.mo){var md=el("div");md.className="fr mo";var bb=el("div");bb.className="mob";
@@ -7783,7 +7796,7 @@ function tgOf(f){if(!f)return null;var l=null;
 function tgMid(f){if(f.rid)return f.rid;var d=state.up&&state.up.d&&state.up.d[f.t];return d&&d.id||null}
 function tgFooter(f,fb){var l=tgOf(f);if(!l)return;
   var b=el("button");b.type="button";b.className="fsw";b.setAttribute("aria-label","Shared with "+l.length+" people");
-  b.innerHTML='<span>Shared with</span><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+  b.innerHTML='<span>Shared moment with</span><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
   b.addEventListener("pointerdown",function(e){e.stopPropagation()});
   b.onclick=function(e){e.stopPropagation();tgSheet(f)};fb.appendChild(b)}
 /* a frame that is already on screen gets its button without a redraw */
@@ -7820,7 +7833,16 @@ function tgRows(f,ul){ul.textContent="";var l=tgOf(f)||[],st=TGS[tgMid(f)]||{};
     var im=el("img");im.alt="";im.src=avOf(P);b.appendChild(im);var tx=el("span");tx.appendChild(el("b",p.n||p.h));tx.appendChild(el("small","@"+p.h));b.appendChild(tx);
     var s=p.s||st[p.u];if(f.me&&s){var z=el("em",s==="accepted"?"Accepted":s==="declined"?"Declined":"Waiting");z.className="tgst "+s;b.appendChild(z)}else if(f.me&&tgMid(f)){var z2=el("em","Waiting");z2.className="tgst pending";b.appendChild(z2)}
     b.onclick=function(){var sh=$("tgs");if(sh&&sh._close)sh._close();setTimeout(function(){try{enterRoll(P)}catch(e){}},360)};
-    li.appendChild(b);ul.appendChild(li)})}
+    li.appendChild(b);
+    if(f.me){li.className="tgo";var rb=el("button","Remove");rb.type="button";rb.className="tgrm";rb.setAttribute("aria-label","Remove @"+p.h);rb.onclick=function(e){e.stopPropagation();tgConfirm(p,function(){tgUntag(f,p);tgRefresh(f.t);tgRows(f,ul);if(!(tgOf(f)||[]).length){var sh=$("tgs");if(sh&&sh._close)sh._close()}})};li.appendChild(rb)}
+    ul.appendChild(li)})}
+/* "Remove @name?" box. Removing takes the moment off their profile too if they had accepted it. */
+function tgConfirm(p,yes){var root=cam.parentNode,w=el("div");w.id="tgc";var bx=el("div");bx.className="tgcb";
+  bx.appendChild(el("b","Remove @"+p.h+"?"));bx.appendChild(el("p","They will no longer be tagged in this moment. If they accepted it, it will also be removed from their profile."));
+  var row=el("div");row.className="tgcr";var no=el("button","Cancel");no.type="button";var ok=el("button","Remove");ok.type="button";ok.className="red";row.appendChild(no);row.appendChild(ok);bx.appendChild(row);w.appendChild(bx);root.appendChild(w);void w.offsetWidth;w.classList.add("show");
+  function c(){w.classList.remove("show");setTimeout(function(){if(w.parentNode)w.remove()},220)}
+  no.onclick=c;w.onclick=function(e){if(e.target===w)c()};ok.onclick=function(){c();yes()}}
+function TGIC(z){return '<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.6"/><path d="M2.8 20c.6-3.8 3.3-5.8 6.7-5.8s6.1 2 6.7 5.8"/><path d="M19 6v6M16 9h6"/></svg>'}
 /* the "Shared moment with" page: who is already in, remove people, search anyone and press Add */
 function tgPick(o){
   if(!upRec()){toast("Log in with a real account to share moments.");return}
@@ -7839,7 +7861,7 @@ function tgPick(o){
     if(!l.length){var e=el("li","Nobody yet. Search below to add people.");e.className="tke";inl.appendChild(e);return}
     l.forEach(function(p){var P=REAL[p.h]||personOf(p.h),li=el("li"),r=el("div");r.className="tkr";var im=el("img");im.alt="";im.src=avOf(P);r.appendChild(im);
       var tx=el("span");tx.appendChild(el("b",p.n||p.h));tx.appendChild(el("small","@"+p.h));r.appendChild(tx);
-      var rm=el("button","Remove");rm.type="button";rm.className="tkx";rm.setAttribute("aria-label","Remove @"+p.h);rm.onclick=function(){o.remove(p);drawIn();draw()};r.appendChild(rm);li.appendChild(r);inl.appendChild(li)})}
+      var rm=el("button","Remove");rm.type="button";rm.className="tkx";rm.setAttribute("aria-label","Remove @"+p.h);rm.onclick=function(){function go(){o.remove(p);drawIn();draw()}if(o.nc)go();else tgConfirm(p,go)};r.appendChild(rm);li.appendChild(r);inl.appendChild(li)})}
   function upd(){add.disabled=!order.length;add.textContent=order.length?"Add ("+order.length+")":"Add";chips.textContent="";
     order.forEach(function(u){var p=sel[u],c=el("button");c.type="button";c.textContent="@"+p.h+" \u00d7";c.onclick=function(){delete sel[u];order.splice(order.indexOf(u),1);upd();draw()};chips.appendChild(c)})}
   function draw(){ul.textContent="";var hm=have();res.forEach(function(P){var li=el("li"),b=el("button");b.type="button";var inn=!!hm[P.uid];b.className=inn?"in":(sel[P.uid]?"on":"");
@@ -7860,7 +7882,7 @@ function tgPick(o){
 /* the round "Shared moment with" button under the blue upload button */
 function tgPill(){var b=$("tgp");if(!b){b=el("button");b.id="tgp";b.type="button";b.setAttribute("aria-label","Shared moment with");
   b.innerHTML='<svg viewBox="0 0 28 24" width="28" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.4"/><path d="M1.6 20c.5-3.6 3-5.6 6.4-5.6s5.9 2 6.4 5.6"/><circle cx="16.6" cy="7.4" r="2.8"/><path d="M17.4 13.4c3.2-.1 5.3 1.6 5.8 4.6"/><path d="M23 1.6v5.6M20.2 4.4h5.6" stroke-width="2.2"/></svg><b></b>';
-  cam.appendChild(b);b.onclick=function(e){e.stopPropagation();if(!pv)return;var o=pv;tgPick({list:function(){return o.tg||[]},add:function(l){o.tg=(o.tg||[]).concat(l);tgPillTxt()},remove:function(p){o.tg=(o.tg||[]).filter(function(x){return x.u!==p.u});tgPillTxt()},done:tgPillTxt})}}return b}
+  cam.appendChild(b);b.onclick=function(e){e.stopPropagation();if(!pv)return;var o=pv;tgPick({list:function(){return o.tg||[]},nc:1,add:function(l){o.tg=(o.tg||[]).concat(l);tgPillTxt()},remove:function(p){o.tg=(o.tg||[]).filter(function(x){return x.u!==p.u});tgPillTxt()},done:tgPillTxt})}}return b}
 function tgPillTxt(){var b=$("tgp");if(!b)return;var l=(pv&&pv.tg)||[];b.classList.toggle("has",!!l.length);b.querySelector("b").textContent=l.length?String(l.length):"";b.setAttribute("aria-label",l.length?"Shared moment with "+l.length+" people":"Shared moment with")}
 function tgPvShow(){var b=tgPill();tgPillTxt();var cr=cam.getBoundingClientRect(),sr=$("shutter").getBoundingClientRect();b.style.top=Math.round(sr.bottom-cr.top+8)+"px";b.classList.add("show")}
 function tgPvHide(){var b=$("tgp");if(b)b.classList.remove("show")}
@@ -7886,7 +7908,7 @@ function tgRespond(n,yes,cb){soCall("/rest/v1/rpc/tag_respond",{method:"POST",bo
 /* moments people shared with me that I accepted: they show on my moments profile */
 function tgAccLoad(){var r=upRec();if(!r)return;
   soCall("/rest/v1/rpc/tagged_moments",{method:"POST",body:{p_user:r.uid}}).then(function(x){if(!x.ok||!x.j||!x.j.map)return;
-    soBuild(x.j,function(z){if(!REAL[z.username])soPerson({id:z.owner,username:z.username,display_name:z.display_name});return z.username}).then(function(fr){TGACC=fr;RCACHE={}})})}
+    soBuild(x.j,function(z){if(!REAL[z.username])soPerson({id:z.owner,username:z.username,display_name:z.display_name});return z.username}).then(function(fr){fr.forEach(function(f){f.sh=1});TGACC=fr;RCACHE={}})})}
 function tgMergeRoll(P,c){if(!upRec())return;
   soCall("/rest/v1/rpc/tagged_moments",{method:"POST",body:{p_user:P.uid}}).then(function(x){if(!x.ok||!x.j||!x.j.length)return;
     soBuild(x.j,function(z){if(!REAL[z.username])soPerson({id:z.owner,username:z.username,display_name:z.display_name});return z.username}).then(function(fr){
@@ -8641,7 +8663,7 @@ function updateNotif(){
     var P=(n.h===ME?MEP:personOf(n.h)),li=el("li"),row=el("button");row.className="nrow";row.type="button";
     var av=el("span");av.className="nav";var im=el("img");im.alt="";im.src=avOf(P);av.appendChild(im);
     var ty=el("span");ty.className="ntype";ty.innerHTML=n.type==="react"?'<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.8 6.4 4.8c2 0 3.7 1.1 5.6 3.2 1.9-2.1 3.6-3.2 5.6-3.2 3.4 0 5.5 3.5 4 6.9C19.5 16.4 12 21 12 21z"/></svg>':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C5 7.6 8.4 5.6 12 5.6s7 2 9.5 6.4C19 16.4 15.6 18.4 12 18.4S5 16.4 2.5 12z"/></svg>';av.appendChild(ty);
-    if(n.type==="ev")ty.innerHTML=ico("cal",12);else if(n.type==="st")ty.innerHTML=ico("strips",12);
+    if(n.type==="ev")ty.innerHTML=ico("cal",12);else if(n.type==="st")ty.innerHTML=ico("strips",12);else if(n.type==="tag"||n.type==="tagy")ty.innerHTML=TGIC(13);
     var tx=el("span");tx.className="ntx";if(n.type==="ev"&&n.h===ME){var wb=el("b");wb.innerHTML='<span class="wm" role="img" aria-label="MoMENT"></span>';tx.appendChild(wb)}else tx.appendChild(el("b","@"+P.h));
     if(n.type==="ev"){tx.appendChild(document.createTextNode(" "+(n.msg.indexOf("%")>-1?n.msg.replace("%","\u201c"+n.ev+"\u201d"):n.msg+" \u201c"+n.ev+"\u201d")))}
     else if(n.type==="st")tx.appendChild(document.createTextNode(" "+n.msg));
