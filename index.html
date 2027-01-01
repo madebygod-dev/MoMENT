@@ -2730,7 +2730,7 @@ function wigOff(g0,g,W,H,R,cx,cy,px,py){
   var ex=function(x,y){var v=E[x+","+y];return v===undefined?best:v};
   return{x:bx+sub(ex(bx-1,by),best,ex(bx+1,by)),y:by+sub(ex(bx,by-1),best,ex(bx,by+1)),e:best}}
 var wigS={shots:[],t:0,tor:false};
-function wigCount(){var c=$("wigc");if(!c){c=document.createElement("span");c.id="wigc";$("shutter").appendChild(c)}var on=camMode()==="wiggle"&&!pv&&camOpen;c.classList.toggle("on",on);c.textContent=String(6-wigS.shots.length)}
+function wigCount(){var c=$("wigc");if(!c){c=document.createElement("span");c.id="wigc";$("shutter").appendChild(c)}var on=camMode()==="wiggle"&&!pv&&camOpen;c.classList.toggle("on",on);c.textContent=String(4-wigS.shots.length)}
 function wigReset(){var ao=$("wigA");if(ao&&ao.parentNode)ao.parentNode.removeChild(ao);wigS.shots=[];wigS.anch=null;if(wigS.tor){torchSet(false);wigS.tor=false}wigCount()}
 /* after the last photo: pick the focus object (anchor) in every photo, so each one is lined up on the exact same spot */
 function wigAnchorOpen(shots,onGo,onCancel){
@@ -2764,7 +2764,7 @@ function wigShoot(){
   if(!camOpen||camBusy||pv||wigOn||rec)return;
   if(!camStream||!cfg.videoWidth||!window.MediaRecorder){toast("Sway isn't available here yet.");return}
   if(wigS.shots.length&&Date.now()-wigS.t>120000)wigReset();
-  var front=cam.classList.contains("front"),CVH=Math.round(800*camR.h/camR.w),FW=480,FH=2*Math.round(480*camR.H/camR.W/2),N=6;
+  var front=cam.classList.contains("front"),CVH=Math.round(800*camR.h/camR.w),FW=480,FH=2*Math.round(480*camR.H/camR.W/2),N=4;
   camBusy=true;
   /* flash: the phone's light stays on for the whole set of 4 so the light is the same in every photo; the front camera uses a white screen */
   var tor=false,delay=0,ff=$("cflash");
@@ -2772,11 +2772,11 @@ function wigShoot(){
   setTimeout(go,delay);
   function go(){
   if(!camOpen){camBusy=false;return}
-  var shots=wigS.shots=[],GAP=230,k=0,t0=Date.now();
+  var shots=wigS.shots=[],GAP=140,k=0,t0=Date.now();
   wigOn=true;camBusy=true;wigCount();wigGuideStop();
   wigHint("Sway your phone gently side to side\u2026",0);
   function fail(m){wigOn=false;camBusy=false;wigReset();var h=$("wigh");if(h)h.classList.remove("show");if(camFlash&&front){ff.style.transition="opacity .35s";ff.style.opacity=0}if(m)toast(m)}
-  /* one press = 6 photos in about 1.15 seconds (one every 0.23 s) while the person sways */
+  /* one press = 4 photos in about 0.45 seconds (one every 0.14 s) while the person sways */
   function tick(){
     if(!camOpen||pv){fail();return}
     try{var v=cfg;csDraw(v,front);fxApply(CSx,CS.width,CS.height,fxPh(FX[fxIdx]));var rc=csRect();
@@ -2819,11 +2819,11 @@ function wigShoot(){
         x.drawImage(B[k][key],dx,-H*.015,W*1.06,H*1.03);if(f>.001){x.globalAlpha=f;x.drawImage(B[k+1][key],dx,-H*.015,W*1.06,H*1.03)}
         x.globalAlpha=1;x.drawImage(B[k][fkey],0,0);if(f>.001){x.globalAlpha=f;x.drawImage(B[k+1][fkey],0,0)}x.globalAlpha=1}
       function draw(u){frame(cv,"a","fa",u);frame(cvF,"b","fb",u)}
-      var LIVE={frames:{a:[],b:[]},seq:[0,1,2,3,4,5,4,3,2,1],step:95,dur:95*10*5};
+      var LIVE={frames:{a:[],b:[]},seq:[0,1,2,3,2,1],step:110,dur:110*6*7};
       for(var lk=0;lk<N;lk++){draw(lk);[["a",cv],["b",cvF]].forEach(function(pr){var cc=document.createElement("canvas");cc.width=pr[1].width;cc.height=pr[1].height;cc.getContext("2d").drawImage(pr[1],0,0);LIVE.frames[pr[0]].push(cc)})}
       draw(0);
       var poster=cvF.toDataURL("image/jpeg",.85),posterC=cv.toDataURL("image/jpeg",.85);
-      var mime=recMime(),STEP=95,SEQ=[0,1,2,3,4,5,4,3,2,1],CYCLES=5,DUR=STEP*SEQ.length*CYCLES;
+      var mime=recMime(),STEP=110,SEQ=[0,1,2,3,2,1],CYCLES=7,DUR=STEP*SEQ.length*CYCLES;
       function mk(c,bps){var ch=[],m;try{m=new MediaRecorder(c.captureStream(),mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps})}catch(e){m=new MediaRecorder(c.captureStream())}m.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};return{m:m,ch:ch,done:false}}
       var R1=mk(cv,3500000),R2=mk(cvF,1800000),fired=false;
       function fin(){if(!(R1.done&&R2.done)||fired)return;fired=true;
