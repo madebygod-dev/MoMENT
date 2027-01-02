@@ -6695,6 +6695,7 @@ function openSettings(){
   evPush({title:"Settings and privacy",build:function(b,pg){
     var w=mk("div","stw");b.appendChild(w);var S=SET();
     stGroup(w,"Account",[stRow("user","Account",{fn:pgAccount})]);
+    stGroup(w,"Notifications",[stRow("bell","Notifications",{fn:pgNotifSet})]);
     stGroup(w,"Display",[stRow("moon","Appearance",{right:({system:"System",light:"Light",dark:"Dark"})[themePref()],fn:pgAppearance})]);
     stGroup(w,"Visibility",[
       stRow("lock","Private Roll",{right:S.priv?"On":"Off",fn:pgPrivate}),
