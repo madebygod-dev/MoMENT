@@ -6702,7 +6702,7 @@ function openSettings(){
       stRow("block","Blocked accounts",{right:String(Object.keys(state.blocked||{}).length),fn:openBlocked})]);
     stGroup(w,"Backup",[stRow("doc","Phone storage",{noChev:1,right:stoLabel(),sub:SAVEERR?"Your phone could not save everything ("+SAVEERR+"). Recent changes may not be remembered.":null}),stRow("doc","Moments backup",{noChev:1,right:upLabel(),sub:upSub()||null}),stRow("doc","Live updates",{noChev:1,right:rtLabel(),sub:upRec()?(RT.st==="on"?null:(RT.msg?"Live connection problem: "+RT.msg+". ":"")+"Updates still arrive every few seconds."):"Log in to get live updates."})]);     stGroup(w,"About",[stRow("doc","Terms and Policies",{fn:pgLegal})]);
     stGroup(w,"Login",[stRow("out","Log out",{red:1,noChev:1,fn:function(){
-      evConfirm("Log out?","You\u2019ll need to log in again to use MoMENT.","Log out",function(){var lr=myRec();if(lr&&lr.sess){rmCall("/auth/v1/logout",{method:"POST",tok:lr.sess.at,keep:true});delete lr.sess}AUTH.session=null;saveAuth();location.reload()},true)}})]);
+      evConfirm("Log out?","You\u2019ll need to log in again to use MoMENT.","Log out",function(){var lr=myRec();pushOff(lr).then(function(){if(lr&&lr.sess){rmCall("/auth/v1/logout",{method:"POST",tok:lr.sess.at,keep:true});delete lr.sess}AUTH.session=null;saveAuth();location.reload()})},true)}})]);
     w.appendChild(mk("div","stv","MoMENT v0.9 (prototype)"));
   }})
 }
@@ -6992,8 +6992,16 @@ function pgPrivate(){
 function pgNotifSet(){
   var rows=[["react","Reactions","When someone reacts to one of your moments"],["add","New viewers","When someone adds your Roll"],["ev","Events","Invitations, requests and live events"]];
   evPush({title:"Notifications",build:function(b){var w=mk("div","stw");b.appendChild(w);var c=mk("div","stc pad");
-    rows.forEach(function(r){c.appendChild(stSwitch(r[1],r[2],function(){return SET().nt[r[0]]!==false},function(v){SET().nt[r[0]]=v;save();try{updateNotif();updateBell()}catch(e){}}))});
-    w.appendChild(c);w.appendChild(mk("p","evnote","Turned-off types are hidden from your notifications. Phone push notifications will use these same choices."))}})
+    rows.forEach(function(r){c.appendChild(stSwitch(r[1],r[2],function(){return SET().nt[r[0]]!==false},function(v){SET().nt[r[0]]=v;save();try{updateNotif();updateBell()}catch(e){}try{pushSync()}catch(e){}}))});
+    w.appendChild(c);
+    var pn=mk("p","evnote","Turned-off types are hidden from your notifications and are not sent to your phone.");
+    if(pushP()){var pc=mk("div","stc");w.appendChild(pc);w.appendChild(pn);
+      var paint=function(st){pc.textContent="";if(st==="none")return;
+        pc.appendChild(stRow("bell","Phone notifications",{noChev:1,right:st==="granted"?"On":st==="denied"?"Off":"Turn on",sub:st==="denied"?"Turn them on in iPhone Settings > MoMENT > Notifications.":st==="ask"?"Get a notification on your phone for the types above.":"You get these on your lock screen.",fn:function(){
+          if(st==="ask")pushAsk(function(n){paint(n);if(n==="granted")toast("Phone notifications are on.")});
+          else if(st==="denied")toast("Turn them on in iPhone Settings > MoMENT > Notifications.")}}))};
+      pushStatus(paint)}
+    else w.appendChild(pn)}})
 }
 function pgAccount(){
   evPush({title:"Account",build:function(b,pg){var w=mk("div","stw");b.appendChild(w);var I=rollInfo(MEP);
@@ -8090,7 +8098,23 @@ function soLive(){var r=upRec();if(!r||document.hidden||SOF.busy)return;
     if(!rows.length)return;rows.forEach(function(m){SOF.pend[m.id]=1});
     soBuild(rows,function(r2){if(!REAL[r2.username])soPerson({id:r2.owner,username:r2.username,display_name:r2.display_name});return r2.username}).then(function(frs){
       rows.forEach(function(m){delete SOF.pend[m.id]});frs.forEach(function(f){var kind=f.k!=null?"video":"photo";if(SOF.ids[f.rid])return;SOF.ids[f.rid]=1;SOF.live[kind].unshift(f);state.unseen[kind]=(state.unseen[kind]||0)+1;RCACHE={};onArriveReal(f,kind)})})})}
-function soTick(){if(document.hidden||!upRec())return;soNotif();soLive();soRxLoad();soPushPrivate();evPull();evPushAll()}
+/* ---- phone push notifications (iPhone only: the app asks once, sends Apple's address for this phone to the server) ---- */
+var PUSH={tok:"",env:"production",uid:"",lis:0,state:""};
+function pushP(){try{var C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.PushReg;return P&&P.register?P:null}catch(e){return null}}
+function pushPrefs(){var n=(SET().nt)||{};return{react:n.react!==false,add:n.add!==false,ev:n.ev!==false,st:n.st!==false,tag:n.tag!==false}}
+function pushSync(){if(!PUSH.tok||!upRec())return Promise.resolve();return soCall("/rest/v1/rpc/push_register",{method:"POST",body:{p_token:PUSH.tok,p_env:PUSH.env,p_prefs:pushPrefs()}}).catch(function(){})}
+function pushStatus(cb){var p=pushP();if(!p){cb("none");return}try{p.status().then(function(x){PUSH.state=(x&&x.state)||"none";cb(PUSH.state)},function(){cb("none")})}catch(e){cb("none")}}
+/* asks the iPhone (first time only shows the "Allow notifications?" question) and saves the phone's address */
+function pushAsk(cb){var p=pushP();if(!p){cb&&cb("none");return}
+  if(!PUSH.lis){PUSH.lis=1;try{p.addListener("token",function(d){if(d&&d.token){PUSH.tok=d.token;PUSH.env=d.env||"production";pushSync()}})}catch(e){}}
+  try{p.register().then(function(x){PUSH.state=(x&&x.state)||"none";if(x&&x.token){PUSH.tok=x.token;PUSH.env=x.env||PUSH.env;pushSync()}cb&&cb(PUSH.state)},function(){cb&&cb("none")})}catch(e){cb&&cb("none")}}
+/* once per opening of the app, for the signed-in account: already allowed -> refresh the address; never asked -> ask once */
+function pushInit(){if(DEMO)return;var r=upRec(),p=pushP();if(!r||!p||PUSH.uid===r.uid)return;PUSH.uid=r.uid;
+  pushStatus(function(st){if(st==="granted")pushAsk();else if(st==="ask"&&!state.pushAsked){state.pushAsked=1;save();setTimeout(function(){pushAsk()},2500)}})}
+/* on log out: this phone stops getting this account's pushes */
+function pushOff(rec){return new Promise(function(done){if(!PUSH.tok||!rec||!rec.sess){done();return}var t=setTimeout(done,1500);
+  rmCall("/rest/v1/rpc/push_unregister",{method:"POST",tok:rec.sess.at,body:{p_token:PUSH.tok}}).then(function(){clearTimeout(t);done()},function(){clearTimeout(t);done()})})}
+function soTick(){if(document.hidden||!upRec())return;pushInit();soNotif();soLive();soRxLoad();soPushPrivate();evPull();evPushAll()}
 setInterval(function(){if(typeof RT!=="undefined"&&RT.st==="on"&&(RT.n=(RT.n+1)%4))return;soTick()},15000);document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(soTick,500)});
 setTimeout(soTick,2500);
 /* ---- Realtime (stage 2E): the server tells the app the moment something new happens ---- */
@@ -8371,7 +8395,7 @@ function evTick(){
 setInterval(evTick,2000);setTimeout(evTick,1500);
 /* host-only: show a count in the events tab as private ones stay out of the home list */
 /* tiny test hooks (prototype only): they go through the same checks as the camera */
-window.__frt={openSettings:function(){openSettings()},pgPrivate:function(){pgPrivate()},savePerm:function(P,h,g){savePerm(P,h,g)},mkFrame:function(f,a){return mkFrame(f,a)},stub:function(r,c){upRec=r;soCall=c},st:function(){return state},flash:function(){flashPill()},rd:function(){render()},tgPick:function(o){tgPick(o)},tgSheet:function(f){tgSheet(f)},tgOf:function(f){return tgOf(f)},tgFooter:function(f,b){tgFooter(f,b)},frameCard:frameCard,frameVideo:frameVideo,pv:function(){return pv}};
+window.__frt={openSettings:function(){openSettings()},setDemo:function(v){DEMO=v},pgNotif:function(){pgNotifSet()},pushInit:function(){pushInit()},pushOff:function(r){return pushOff(r)},PUSH:PUSH,pushSync:function(){return pushSync()},pgPrivate:function(){pgPrivate()},savePerm:function(P,h,g){savePerm(P,h,g)},mkFrame:function(f,a){return mkFrame(f,a)},stub:function(r,c){upRec=r;soCall=c},st:function(){return state},flash:function(){flashPill()},rd:function(){render()},tgPick:function(o){tgPick(o)},tgSheet:function(f){tgSheet(f)},tgOf:function(f){return tgOf(f)},tgFooter:function(f,b){tgFooter(f,b)},frameCard:frameCard,frameVideo:frameVideo,pv:function(){return pv}};
 window.__evtest={ownRoll:function(){RCACHE={};return rollFrames(MEP).filter(function(f){return f.evn}).map(function(f){var d=mkFrame(f,false),e=d.querySelector('.evin');return{evn:f.evn,tag:e?e.textContent:null,head:d.querySelector('.edge').textContent}})},fv:function(bl,f){return frameVideo(f,bl)},sm:function(f){return saveMoment(f)},pvs:function(by,name,ty){return pvShare(new Blob([new Uint8Array(by)],{type:ty}),name)},fb:function(by,t){var k=VIDS.push({w:1,h:1,d:""})-1;VURL[k]=URL.createObjectURL(new Blob([new Uint8Array(by)]));return frameBlob({k:k,t:t}).then(function(o){return{type:o.b.type,name:o.name}})},srv:srv,state:function(n){return evState(EV2.m[n])},meta:function(n){return EV2.m[n]},
   upload:function(n,kind){var ev=evByName(n);return ev?evUploadOk(ev,kind||"photo"):false},
   view:function(n){var ev=evByName(n);return ev?canView(ev.m,ME):false},
